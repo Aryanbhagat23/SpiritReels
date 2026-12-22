@@ -52,3 +52,14 @@ Plain sentences work on their own. Square brackets let you direct a line: `place
 ## Licence
 
 [GPL-3.0](LICENSE). You can use, change and share it, including commercially. If you share a changed version, you must share its source code too. Videos you make are yours. See [CREDITS](CREDITS.md) for the parts made by others.
+
+## SpiritPlay: make a game
+
+`game/` is a second tool that uses the same town, people and effects. Pick a hero, a hunter and one strange rule, and you get a 3D chase game that anyone can play from a link. The whole game is stored in the link, so there is no server and no account.
+
+- `recipe.js`: every choice, the checks on shared links, and the prompt for AI chats
+- `sim.js`: the rules of the game, with no drawing
+- `view.js`: the 3D picture
+- `app.js`: the page and the controls
+
+Tests: `node test/game.mjs` has a robot play every rule in every place and checks that each one can be won. `node test/gameui.mjs` uses the page with keyboard, mouse and touch (needs Playwright).

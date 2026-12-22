@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SpiritPlay: make your own 3D chase game</title>
+<meta name="description" content="Free and open source. Pick a hero, a hunter and one strange rule. Get a 3D game you can play and share with a link.">
+<meta property="og:title" content="SpiritPlay"><meta property="og:description" content="Make your own 3D chase game in your browser. Free, no coding, nothing to install."><meta property="og:image" content="https://aryanbhagat23.github.io/SpiritReels/media/game.jpg">
+<link rel="icon" href="../media/icon.svg"><link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"../vendor/three.module.js"}}</script></head>
+<body>
+<header class="top"><a class="logo" href="./"><img src="../media/icon.svg" alt="" width="30" height="30">SpiritPlay</a><nav><a href="../">Make a video instead</a><a href="https://github.com/Aryanbhagat23/SpiritReels">Source code</a></nav></header>
+<main>
+<section id="stage" class="stage" aria-label="Your game">
+ <canvas id="view" tabindex="-1"></canvas>
+ <div id="flash" class="flash"></div>
+ <div id="hud" class="hud" hidden>
+  <div class="bar"><span id="hearts" role="img"></span><span id="night"></span><span id="left"></span></div>
+  <p id="note" class="note" aria-live="polite"></p>
+  <button id="power" class="pad power" type="button"><i id="fill"></i><span id="pname"></span></button><button id="jump" class="pad jump" type="button">Jump</button><div id="stick" class="stick"><i></i></div>
+  <div class="tools"><button id="mute" type="button">Sound on</button><button id="quit" type="button">Stop</button></div>
+ </div>
+ <div id="card" class="card"><h1 id="ctitle"></h1><p id="cline"></p><p id="crule" class="rule"></p><div class="acts"><button id="play" class="btn main" type="button" disabled>Getting ready</button><button id="again" class="btn" type="button" hidden>Change the game</button></div><p id="keys" class="small"></p></div>
+</section>
+
+<section class="maker" id="maker">
+ <div class="head"><h2>Make your own</h2><div class="acts"><button class="btn" id="dice" type="button">Surprise me</button><button class="btn main" id="share" type="button">Copy the link to my game</button></div></div>
+ <p id="said" class="said" role="status"></p>
+ <div class="two"><fieldset><legend>Who are you?</legend><div class="faces" id="hero"></div></fieldset><fieldset><legend>Who is hunting you?</legend><div class="faces" id="hunter"></div></fieldset></div>
+ <fieldset><legend>What is the strange rule?</legend><div class="cards" id="rule"></div></fieldset>
+ <div class="two"><fieldset><legend>Where?</legend><div class="chips" id="place"></div></fieldset><fieldset><legend>What sky?</legend><div class="chips" id="sky"></div></fieldset></div>
+ <fieldset><legend>What is your power?</legend><div class="cards three" id="power_"></div></fieldset>
+ <div class="two"><fieldset><legend>What do you collect?</legend><div class="chips" id="item"></div></fieldset><fieldset><legend>What color is your spirit?</legend><div class="chips" id="color"></div></fieldset></div>
+ <div class="nums"><label>How many to collect<input type="range" id="count" min="3" max="10"><output></output></label><label>How many hunters<input type="range" id="hunters" min="1" max="3"><output></output></label><label>How fast they are<input type="range" id="speed" min="1" max="5"><output></output></label></div>
+ <div class="words"><label>Name of the game<input id="title" maxlength="40" autocomplete="off"></label><label>First line<input id="start" maxlength="110" autocomplete="off"></label><label>When you escape<input id="win" maxlength="90" autocomplete="off"></label><label>When you are caught<input id="lose" maxlength="90" autocomplete="off"></label></div>
+</section>
+
+<section class="ai"><div><h2>Or let an AI chat design it</h2><p>Type an idea. Copy the prompt into ChatGPT, Claude, Gemini or any other AI chat. Then paste its answer here.</p></div>
+ <div class="steps"><label>1. Your idea<input id="idea" maxlength="200" placeholder="A school where the mayor hunts you" autocomplete="off"></label><button class="btn" id="copy" type="button">Copy the prompt</button><label>2. The answer<textarea id="answer" rows="5" spellcheck="false" placeholder="Paste the answer from the AI chat"></textarea></label><button class="btn main" id="build" type="button">Build this game</button><p id="aisaid" role="status"></p></div></section>
+</main>
+<footer><p>SpiritPlay is free software under the GPL-3.0 licence. <a href="https://github.com/Aryanbhagat23/SpiritReels/blob/main/CREDITS.md">Credits</a></p><p>It is an independent project with its own characters. It is not made or approved by Roblox.</p></footer>
+<script type="module" src="app.js"></script></body></html>
