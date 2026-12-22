@@ -1,0 +1,24 @@
+title: Every Spirit Knelt To Me | The Boy With No Spirit, Part 1
+date:
+series: The Boy With No Spirit
+part: 1
+caption: Everyone in my town is born with a spirit behind them. Nobody has ever seen mine.\n\nWhat is standing behind him?\n\nOriginal story and music. Made with AI animation and voices.\n#shorts #anime #animation #story #supernatural
+---
+[place=street time=dusk who=leo do=turn mood=sad fx=none cam=pull] In my town, everyone is born with a spirit standing behind them.
+[place=street time=dusk who=girl do=powerup mood=happy fx=spirit:blue@girl cam=rise] Maya's can stop a river.
+[place=gate time=dusk who=rex do=powerup mood=angry fx=spirit:red@rex,aura:red@rex cam=low] Rex's can break a wall.
+[place=school time=day who=leo do=stand mood=sad fx=none cam=crash] And mine? There's nothing there.
+[place=school time=day who=rex,leo do=point,stand mood=angry,sad fx=spirit:red@rex says=rex cam=side] "Empty," Rex laughed. "Even dogs have one."
+[place=gate time=night who=leo do=sweep mood=sad fx=broom cam=orbit] So I got the job nobody wanted. Night guard at the gate.
+[place=gate time=night who=hollow do=land fx=calm cam=low hold=1.6]
+[place=gate time=night who=hollow do=stand fx=none cam=crash] That's where I met the Hollow. It eats spirits.
+[place=gate time=night who=rex,hollow do=dash,stand mood=angry fx=drop,versus,spirit:red@rex,aura:red@rex cam=side hold=1.1]
+[place=gate time=night who=rex,hollow do=strike,stand mood=angry fx=versus,aura:red@rex,speed cam=side] Rex hit it with everything he had.
+[place=gate time=night who=hollow,rex do=stand,fly mood=neutral,shock fx=versus,impact cam=low] It didn't even move.
+[place=gate time=night who=rex do=fall mood=shock fx=none cam=push] And his spirit was gone. Swallowed.
+[place=gate time=night who=girl,rex do=run mood=shock fx=speed cam=wide] Everybody ran.
+[place=gate time=night who=leo,hollow do=shock,stand mood=shock fx=versus,calm cam=tilt] Then it turned to me. The boy with nothing to eat.
+[place=gate time=night who=hollow do=lookup fx=none cam=close] It looked behind me.
+[place=gate time=night who=hollow do=lookup fx=none cam=low] Then it looked up. And up. And up.
+[place=gate time=night who=hollow,leo do=kneel,stand mood=neutral,shock fx=versus,drop cam=pull] And it knelt.
+[place=gate time=night who=leo do=turn mood=shock fx=giant says=spirit cam=behind] "Who... touched... my boy?"

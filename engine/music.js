@@ -1,0 +1,42 @@
+// Original dark phonk score and sound effects, made from scratch so no one else owns it. 48 kHz stereo.
+import {events} from './beats.js'
+const SR=48000,TAU=Math.PI*2
+let sd=7;const rn=()=>((sd=(sd*16807)%2147483647)/1073741823.5)-1
+const mtof=m=>440*2**((m-69)/12)
+const LP=()=>{let y=0;return(x,f)=>y+=(x-y)*(1-Math.exp(-TAU*f/SR))}
+const SVF=()=>{let l=0,b=0;return(x,f,q)=>{const k=2*Math.sin(Math.PI*Math.min(f,9000)/SR);l+=k*b;const h=x-l-q*b;b+=k*h;return [l,b,h]}}
+export function reverb(L,R,wet,size=1){const n=L.length,src=new Float32Array(n);for(let i=0;i<n;i++)src[i]=(L[i]+R[i])*.5;[L,R].forEach((o,c)=>{const acc=new Float32Array(n);for(const d0 of [1557,1617,1491,1422,1277,1356]){const d=Math.floor((d0+c*23)*size*1.9),b=new Float32Array(d);let p=0,z=0;for(let i=0;i<n;i++){const y=b[p];z=y*.62+z*.38;b[p]=src[i]+z*.86;p=(p+1)%d;acc[i]+=y}}for(const d of [556+c*11,441,341+c*7]){const b=new Float32Array(d);let p=0;for(let i=0;i<n;i++){const y=b[p],x=acc[i]-.5*y;b[p]=x;acc[i]=y+.5*x;p=(p+1)%d}}for(let i=0;i<n;i++)o[i]+=acc[i]*wet*.16})}
+export function score(shots,len){sd=7;const n=Math.ceil(len*SR),mk=()=>[new Float32Array(n),new Float32Array(n)],dry=mk(),wetB=mk(),low=new Float32Array(n)
+ const add=(b,at,d,f,g=1,pan=0)=>{const s=Math.round(at*SR),e=Math.min(n,s+Math.floor(d*SR)),l=g*Math.min(1,1-pan),r=g*Math.min(1,1+pan);for(let i=Math.max(0,s);i<e;i++){const v=f((i-s)/SR,(i-s)/SR/d);b[0][i]+=v*l;b[1][i]+=v*r}}
+ // sections: quiet until a "drop", back to quiet at "calm"
+ const sec=[{a:0,on:false}];for(const s of shots){const on=s.fx.includes('drop')?true:s.fx.includes('calm')?false:null;if(on!==null&&(on!==sec.at(-1).on||on))sec.push({a:s.t0,on})}sec.forEach((s,i)=>s.b=sec[i+1]?.a??len)
+ const BPM=130,S16=60/BPM/4,R0=30 // F sharp
+ const bell=(at,m,g,pan)=>{const f=mtof(m),v=SVF();let p1=0,p2=0;add(wetB,at,.55,t=>{p1+=f/SR;p2+=f*1.503/SR;const x=(p1%1<.5?1:-1)*.6+(p2%1<.5?1:-1)*.45;const e=Math.exp(-t*8)*.75+Math.exp(-t*45)*.5;return Math.tanh(v(x,Math.min(5200,f*2.6),.55)[1]*2.2*e)},g,pan)}
+ const kick=at=>add([low,low],at,.34,t=>{const f=46+150*Math.exp(-t*34);return Math.tanh(Math.sin(TAU*(46*t+150/34*(1-Math.exp(-t*34))))*Math.exp(-t*8)*2.6)*.5+(t<.004?rn()*.25:0)},.62)
+ const sub=(at,m,d)=>{const f=mtof(m);let ph=0;add([low,low],at,d,(t,u)=>{ph+=f*(1+.5*Math.exp(-t*30))/SR;return Math.tanh(Math.sin(TAU*ph)*3.4)*Math.min(1,t*200)*Math.min(1,(1-u)*12)*Math.exp(-t*1.4)},.23)}
+ const clap=(at,g)=>{const v=SVF();add(wetB,at,.3,t=>{const e=(t<.03?Math.exp(-((t*100)%1)*3):Math.exp(-(t-.03)*17));return v(rn(),1700,.8)[1]*e},g)}
+ const hat=(at,g,o,pan)=>{const v=SVF();add(dry,at,o?.2:.06,t=>v(rn(),8600,.9)[2]*Math.exp(-t*(o?16:75)),g,pan)}
+ const mel=[61,0,0,61,0,0,64,0,62,0,0,61,0,0,57,0, 61,0,0,61,0,0,66,0,64,0,62,0,61,0,57,56],sb=[0,-1,-1,0,-1,-1,0,-1,-1,0,-1,-1,3,-1,1,-1],rt=[0,0,-4,1]
+ for(const c of sec){const L=c.b-c.a
+  if(c.on){const steps=Math.floor(L/S16);for(let i=0;i<steps;i++){const at=c.a+i*S16,p=i%16,bar=Math.floor(i/16),lift=bar%8===7&&p>=12
+    if(!lift&&[0,3,6,10].includes(p)||(!lift&&bar%2&&p===13))kick(at);if(!lift&&sb[p]>=0){let d=1;while(d<5&&sb[(p+d)%16]<0)d++;sub(at,R0+rt[bar%4]+(p>11?sb[p]:0),d*S16*.95)}
+    if(p===4||p===12)clap(at,.55);if(lift)clap(at,.16+.08*(p-12));hat(at,p%4===2?.17:p%2?.06:.1,p%8===6,(p%4-1.5)*.2);const m=mel[i%32];if(m){bell(at,m+rt[bar%4]*(m<60?0:0),.3,-.18);bell(at+S16*3,m,.07,.5)}}
+   const v=[SVF(),SVF()],w=[41.8,54,61,66,69].map(mtof);for(let ch=0;ch<2;ch++){const ph=w.map((_,k)=>k*.37+ch*.2),o=[ch?new Float32Array(1):wetB[0],ch?wetB[1]:new Float32Array(1)][ch];for(let i=Math.floor(c.a*SR);i<Math.min(n,c.b*SR);i++){const t=Math.max(0,i/SR-c.a);let x=0;for(let k=0;k<5;k++){ph[k]+=w[k]*(1+.0035*Math.sin(t*(.7+k*.21)+ch*2))/SR;x+=(ph[k]%1)*2-1}o[i]+=v[ch](x,620+260*Math.sin(t*.5),.9)[0]*.028*Math.min(1,t*3)*(1-.6*Math.exp(-((t/(S16*4))%1)*5))}}}
+  else{// drone, breathing choir and lonely bells
+   const dr=[LP(),LP()],fm=[[SVF(),SVF()],[SVF(),SVF()]],nz=[LP(),LP()],w=[54,57,61,66].map(mtof),w2=[50,57,62,66].map(mtof);for(let ch=0;ch<2;ch++){const ph=[0,.3,.6,.9,.2,.5];for(let i=Math.floor(c.a*SR);i<Math.min(n,c.b*SR);i++){const t=Math.max(0,i/SR-c.a),g=Math.min(1,t*1.5)*Math.min(1,(c.b-c.a-t)*8);ph[4]+=mtof(30)*(1+.002*ch)/SR;ph[5]+=mtof(37)*(1-.002*ch)/SR;const d=dr[ch]((ph[4]%1)*2-1+((ph[5]%1)*2-1)*.5,150+90*Math.sin(t*.8));const ch2=Math.floor(t/3.7)%2,q=(t/3.7)%1,sw=Math.sin(Math.PI*q)**.7;let x=0;for(let k=0;k<4;k++){ph[k]+=(ch2?w2:w)[k]*(1+.004*Math.sin(t*4.6+k+ch))/SR;x+=(ph[k]%1)*2-1}const a=fm[ch][0](x,480,.28)[1]+fm[ch][1](x,880,.3)[1]*.55;wetB[ch][i]+=(d*.13+a*.026*sw+nz[ch](rn(),500)*.03)*g}}
+   for(let t=c.a+.15,k=0;t<c.b-.4;t+=.923,k++){add([low,low],t,.5,x=>Math.sin(TAU*47*x)*Math.exp(-x*13),.42);add([low,low],t+.2,.5,x=>Math.sin(TAU*42*x)*Math.exp(-x*15),.26);if(k%2===0){const m=[73,69,68,66,74,73,69,61][(k/2)%8],f=mtof(m);add(wetB,t,2.2,x=>(Math.sin(TAU*f*x)+.4*Math.sin(TAU*f*2.76*x)*Math.exp(-x*6))*Math.exp(-x*2.6),.075,k%4?.3:-.3)}}}
+  const nx=sec[sec.indexOf(c)+1];if(nx?.on){const d=Math.min(1.7,L*.7),v=SVF();add(wetB,nx.a-d,d-.07,(t,u)=>v(rn(),400+5200*u*u,.35)[1]*u*u*.6+Math.sin(TAU*(180*t+260*t*t/d))*u*u*.07,.5)}}
+ for(let k=0;k<sec.length;k++)if(sec[k].on){const a=Math.floor((sec[k].a-.07)*SR);for(let i=Math.max(0,a);i<Math.min(n,a+.07*SR);i++)for(const b of [dry[0],dry[1],low,wetB[0],wetB[1]])b[i]*=.05}
+ // sound effects
+ const fx=mk(),boom=(at,g)=>{let l=LP();add(fx,at,1.8,t=>Math.tanh((Math.sin(TAU*(38*t+95/9*(1-Math.exp(-t*9))))*Math.exp(-t*2.7)*1.5+l(rn(),900*Math.exp(-t*5)+80)*Math.exp(-t*3.2)*2.2)*1.3)*.7,g)},whoosh=(at,d,g,up=1)=>{const v=SVF();add(fx,at,d,(t,u)=>v(rn(),500+3200*Math.sin(Math.PI*(up?u**.7:u)),.4)[1]*Math.sin(Math.PI*u)**1.5,g)},shing=(at,g)=>add(fx,at,.9,t=>[2480,3710,5230,6890].reduce((a,f,k)=>a+Math.sin(TAU*f*t*(1+.004*k))*Math.exp(-t*(6+k*2)),0)*.16+rn()*Math.exp(-t*30)*.35,g),smack=(at,g)=>{const l=LP();add(fx,at,.35,t=>Math.tanh((Math.sin(TAU*(60*t+140/30*(1-Math.exp(-t*30))))*Math.exp(-t*11)*1.6+l(rn(),2600)*Math.exp(-t*26)*2))*.75,g)}
+ let prev='';for(const s of shots){const h=x=>s.fx.includes(x);if(s.place+s.time!==prev&&prev)whoosh(s.t0-.18,.4,.16);prev=s.place+s.time;if(h('drop'))boom(s.t0,.6)
+  for(const e of events(s)){const at=s.t0+e.t;if(e.k==='strike'){whoosh(at-.13,.18,.4);smack(at,.85)}else if(e.k==='dash'){whoosh(at-.32,.5,.75)}else if(e.k==='slash'){whoosh(at-.08,.16,.4);shing(at,.4)}else if(e.k==='blink')add(fx,at-.1,1.6,t=>Math.sin(TAU*(52-9*t)*t)*Math.exp(-t*2)*Math.min(1,t*20),.8);else if(e.k==='powerup'){whoosh(at-.6,.65,.45,0);boom(at,.8)}else if(e.k==='fly')smack(at,.8);else{if(e.k==='land'||e.k==='hand')whoosh(at-.4,.42,.6);boom(at,e.k==='flash'?.6:.9)}}
+  if(s.fx.some(f=>f.startsWith('aura'))){const v=SVF(),d=s.t1-s.t0;add(fx,s.t0,d,(t,u)=>v(rn(),240+90*Math.sin(t*23),.35)[1]*(.6+.4*Math.sin(t*61))*Math.min(1,t*6)*Math.min(1,(1-u)*6),.2)}
+  if(h('eye')||h('giant')){let a=0,b=.3;const l=LP();add(fx,s.t0,Math.min(2.8,s.t1-s.t0+.6),(t,u)=>{a+=36.7/SR;b+=55.4/SR;return Math.tanh(l((a%1)*2-1+(b%1)*2-1,130+900*Math.exp(-t*3)+260*u)*2.2)*Math.sin(Math.PI*u**.45)},.42)}
+  if(s.who.includes('hollow')||h('hollows')){if(!s.quiet){const v=SVF(),v2=SVF();let p=0;add(fx,s.t0+.1,1.1,(t,u)=>{p+=(74+26*Math.sin(t*9)-20*u+rn()*14)/SR;const x=(p%1)*2-1+rn()*.35;return Math.tanh((v(x,520,.25)[1]+v2(x,1150,.3)[1]*.7)*1.5)*Math.sin(Math.PI*u**.6)},.2)}}
+  if(h('bell'))add(fx,s.t0,2.4,t=>[1,2.01,2.76,5.4].reduce((a,k,j)=>a+Math.sin(TAU*220*k*t)*Math.exp(-t*(1.4+j))/(j+1),0),.13)
+  if(s.fx.some(f=>f.startsWith('number')))add(fx,s.t0,.35,t=>Math.sin(TAU*(660+(t>.09?330:0))*t)*Math.exp(-t*11),.12);if(h('redlight'))add(fx,s.t0,.6,t=>Math.sign(Math.sin(TAU*98*t))*Math.exp(-t*4),.06)}
+ reverb(wetB[0],wetB[1],.5,1.25);reverb(fx[0],fx[1],.28,1.1);const O=mk();for(let c=0;c<2;c++)for(let i=0;i<n;i++){const end=Math.min(1,(n-i)/SR/.5);O[c][i]=Math.tanh((dry[c][i]+wetB[c][i]+low[i])*1.15)*end;fx[c][i]=Math.tanh(fx[c][i])*end}
+ return {music:O,fx}}
+// Deep voice for the thing in the sky: slowed, doubled and echoed. 24 kHz in and out.
+export function deepVoice(a,rate=.74){const n=Math.floor(a.length/rate),o=new Float32Array(n+9600),at=(p)=>{const i=Math.floor(p),f=p-i;return (a[i]||0)*(1-f)+(a[i+1]||0)*f};for(let i=0;i<n;i++)o[i]=at(i*rate);const m=Float32Array.from(o);for(let i=0;i<o.length;i++){o[i]=Math.tanh((m[i]*1.1+(m[i-430]||0)*.45+at(i*rate*.985)*.45)*1.2)*.8;o[i]+=(o[i-2900]||0)*.24+(o[i-5300]||0)*.12}return o}

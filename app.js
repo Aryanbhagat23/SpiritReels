@@ -1,0 +1,94 @@
+import {VIDEOS,HOURS} from './config.js'
+import {make,previews,canMake,readStory,direct,time,Stopped} from './maker.js'
+import {PLACES,TIMES,ACTIONS,CAMERAS,CAST,COLORS} from './engine/director.js'
+const $=id=>document.getElementById(id),store={get(k){try{return JSON.parse(localStorage.getItem('spiritreel.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('spiritreel.'+k,JSON.stringify(v))}catch{}}}
+const STARTERS=[['The door that was not there',null],['The Boy With No Spirit, part 1','11 no spirit part 1'],['The Boy With No Spirit, part 3 (big fight)','13 no spirit part 3'],['One lie','01 one lie'],['The red streetlight','02 the red streetlight'],['My level says zero','03 my level says zero']]
+const FIRST=`title: The Door That Was Not There | Part 1
+series: The Hidden Door
+part: 1
+---
+[place=street time=night who=leo do=walk fx=calm cam=wide] Every night at midnight, a red door appears on my street.
+[place=street time=night who=leo,girl do=stand mood=shock says=girl cam=side] "Nobody who opens it comes back," Maya said.
+[place=street time=night who=leo do=stand mood=sad fx=door cam=low] Last night, I heard my brother behind it.
+[place=street time=blood who=hollow do=land fx=none cam=low hold=1.4]
+[place=street time=blood who=hollow do=stand fx=none cam=crash] Something was guarding it.
+[place=street time=blood who=leo do=powerup mood=angry fx=drop,spirit:blue@leo,aura:blue@leo cam=rise] So I woke up my spirit.
+[place=street time=blood who=leo,hollow do=strike,hit mood=angry fx=versus,aura:blue@leo,slash cam=spin] And I did not hold back.
+[place=street time=night who=leo do=turn mood=shock fx=giant,calm says=spirit cam=behind] "You opened the wrong door."`
+let busy=false,stop=false,url=null,out=null
+const setText=t=>{let m={meta:{},lines:[]};try{m=readStory(t)}catch{};extra=Object.fromEntries(Object.entries(m.meta).filter(([k])=>!['title','series','part'].includes(k)&&m.meta[k]));$('title').value=m.meta.title||'';$('series').value=m.meta.series||'';$('part').value=m.meta.part||'';$('story').value=m.lines.join('\n');changed()}
+let extra={};const one=x=>x.replace(/\s+/g,' ').trim()
+function full(){const m={...extra,title:one($('title').value),series:one($('series').value),part:$('series').value.trim()?($('part').value||'1'):''};return Object.entries(m).filter(([,v])=>v).map(([k,v])=>`${k}: ${v}`).join('\n')+'\n---\n'+$('story').value}
+function changed(){const t=$('story').value.trim();if(!t){$('count').textContent='';return}try{const {meta,lines}=readStory(full()),n=time(direct(lines),meta);$('count').textContent=`About ${Math.round(n)} seconds`+(n>60?'. Shorter stories usually hold people better.':'')}catch(e){$('count').textContent=e.message}}
+let st;const typed=()=>{changed();clearTimeout(st);$('saved').textContent='';st=setTimeout(()=>{store.set('draft',full());$('saved').textContent='Saved in this browser'},500)}
+for(const k of ['title','series','part','story'])$(k).addEventListener('input',typed)
+addEventListener('pagehide',()=>store.set('draft',full()))
+STARTERS.forEach(([n],i)=>$('starter').add(new Option(n,i)));$('starter').add(new Option('Empty page','x'))
+$('starter').selectedIndex=store.get('draft')?-1:0
+$('starter').onchange=async e=>{const old=full(),had=store.get('mine');if(had&&!confirm('Replace the story in the box?')){e.target.selectedIndex=-1;return}const v=e.target.value,f=v==='x'?'':STARTERS[v][1];try{setText(v==='x'?'':f?await (await fetch(`stories/${encodeURIComponent(f)}.txt`)).text():FIRST);store.set('mine',false);store.set('draft',full())}catch{say('That story could not be loaded. Check your connection and try again.',true)}}
+$('story').addEventListener('input',()=>store.set('mine',true))
+setText(store.get('draft')||FIRST)
+// ---- limit (kept in this browser, so it is a gentle limit and not a lock)
+const used=()=>(store.get('made')||[]).filter(t=>Date.now()-t<HOURS*36e5),room=()=>!VIDEOS||used().length<VIDEOS
+const when=()=>{const m=Math.ceil((Math.min(...used())+HOURS*36e5-Date.now())/6e4);return m>=60?`${Math.floor(m/60)} h ${m%60} min`:`${m} min`}
+function limits(){$('left').textContent=!VIDEOS?'':room()?`${VIDEOS-used().length} of ${VIDEOS} videos left. Previews are unlimited.`:`You have made ${VIDEOS} videos. The next one is ready in ${when()}. You can keep writing and previewing.`;$('go').disabled=busy||!room()||!able}
+$('limitq').hidden=!VIDEOS;$('limita').textContent=`You can make ${VIDEOS} videos every ${HOURS} hours on this site. If you want more, download the source code and run your own copy with no limit.`
+let able=true;canMake().then(c=>{able=c.ok;if(!able)say('This browser can write and preview stories, but it cannot make the video. Open this page in Chrome or Edge on a computer.',true);limits()});setInterval(()=>{if(!busy)limits()},30000);limits()
+// ---- status
+function say(t,bad){$('status').textContent=t;$('status').className=bad?'bad':''}
+function bar(x){$('barbox').hidden=x==null;if(x==null)return;$('bar').value=x}
+function lock(b){busy=b;stop=false;for(const k of ['look','starter'])$(k).disabled=b;$('stop').hidden=!b;limits()}
+$('stop').onclick=()=>{stop=true;say('Stopping…')};addEventListener('beforeunload',e=>{if(busy)e.preventDefault()})
+const fail=e=>{bar(null);e instanceof Stopped?say('Stopped. Nothing was saved.'):say(e.message||'Something went wrong. Reload the page and try again.',true);if(!(e instanceof Stopped))console.error(e)}
+const show=el=>{$('empty').hidden=true;$('result').hidden=el!==$('result');$('stage').querySelector('canvas')?.remove();if(el!==$('result')){$('result').pause();$('stage').append(el)}}
+$('look').onclick=async()=>{if(!$('story').value.trim())return say('Write a story first.',true);lock(true);bar(0);say('Setting up the scenes…');$('strip').replaceChildren();$('done').hidden=true
+  try{await previews(full(),(c,i,s,n)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',`Scene ${i+1}: ${s.text||'action'}`);b.append(c);b.onclick=()=>{for(const x of $('strip').children)x.setAttribute('aria-pressed',x===b);const k=document.createElement('canvas');k.width=c.width;k.height=c.height;k.getContext('2d').drawImage(c,0,0);show(k)};$('strip').append(b);$('strip').hidden=false;if(!i)b.click();bar((i+1)/n);say(`Scene ${i+1} of ${n}`)},()=>stop);bar(null);say('These are your scenes. Tap one to see it larger.')}catch(e){fail(e)}lock(false)}
+const mb=x=>Math.round(x*140)
+$('go').onclick=async()=>{if(!$('story').value.trim())return say('Write a story first.',true);if(!room())return limits();lock(true);bar(0);$('done').hidden=true;const t0=performance.now();let p0=0,wake=null
+  try{const file=$('music').files[0];let own;if(file){say('Reading your music…');const x=new OfflineAudioContext(2,1,48000);let b;try{b=await x.decodeAudioData(await file.arrayBuffer())}catch{throw Error('That music file could not be read. Use an MP3, M4A or WAV file.')}own=[...Array(Math.min(2,b.numberOfChannels)).keys()].map(c=>b.getChannelData(c).slice(0,48000*240))}
+    wake=await navigator.wakeLock?.request('screen').catch(()=>null)
+    const r=await make(full(),{own,stopped:()=>stop,on:(k,x,n)=>{if(stop)return
+      if(k==='load'){bar(x);say(n?'Starting the voice…':x<.999?`Getting the voice, first time only: ${mb(x)} of 140 MB`:'Starting the voice…')}
+      if(k==='voice'){bar(x*.2);say('Recording the voices…')}if(k==='music'){bar(.2);say('Making the music…')}
+      if(k==='picture'){if(!x){p0=performance.now();say('Drawing the first picture…')}bar(.22+x*.78);if(x>.02){const s=(performance.now()-p0)/x*(1-x)/1000;say(`Drawing: ${Math.floor(x*100)}%, ${s>90?`about ${Math.round(s/60)} minutes left`:s>10?`about ${Math.round(s/10)*10} seconds left`:'almost done'}.`+(n?' No graphics card was found, so this is slow.':''))}}}})
+    store.set('made',[...used(),Date.now()]);if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(r.blob);out=r;$('result').src=url;show($('result'));$('strip').hidden=true;$('save').href=url;$('save').download=(r.title.replace(/[^\p{L}\p{N} _-]+/gu,'').trim().slice(0,60)||'spiritreel')+'.mp4';$('done').hidden=false
+    $('note').textContent=`${Math.round(r.len)} seconds, ${(r.blob.size/1e6).toFixed(0)} MB.`+(r.aac?'':' This browser saved the sound in a format that Instagram may refuse. Use Chrome or Edge on Windows or Mac for the standard format.');bar(null);say(`Your video is ready. It took ${Math.max(1,Math.round((performance.now()-t0)/6e4))} min.`);out.sounded=true
+  }catch(e){fail(e)}wake?.release?.();lock(false)}
+async function copy(b,t){const o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{b.textContent='Could not copy'}setTimeout(()=>b.textContent=o,1800)}
+$('copycap').onclick=e=>out&&copy(e.target,out.title+(out.caption?'\n\n'+out.caption:''))
+const FXW=['drop','calm','spirit:blue@leo','aura:purple@leo','versus','slash','impact','speed','crowd','kneeling','hollows','giant','eye','blink','hand','redlight','rain','flash','bell','door','monster','dog']
+$('ask').onclick=e=>copy(e.target,`Write a 35 to 50 second supernatural anime-style story for a vertical video with block characters. My idea: [WRITE YOUR IDEA HERE]
+
+Rules:
+- First line is a hook. Short, simple sentences. 14 to 20 lines. End on a cliffhanger.
+- Original characters and story only. Do not use names from existing anime or games.
+- Every line starts with directions in square brackets, then what is said. Speech goes in "quotes" and the line needs says=NAME.
+- A line with action and no words needs hold=1.5 (seconds).
+- Use fx=drop when the heavy music starts and fx=calm when it goes quiet. Use fx=versus when two characters fight, and one action for each of them, such as do=strike,hit.
+
+Format:
+title: ...
+series: ...
+part: 1
+---
+[place=street time=night who=leo do=walk fx=calm cam=wide] Every night at midnight, a red door appears on my street.
+[place=street time=blood who=leo,hollow do=strike,hit mood=angry fx=versus,drop,aura:blue@leo cam=spin hold=1.5]
+
+Only use these words:
+place: ${PLACES.join(', ')}
+time: ${TIMES.join(', ')} (blood is a red sky)
+who: ${CAST.join(', ')} (1 to 3, separated by commas; hollow is the masked monster). says can also be spirit (a deep voice from the sky)
+do: ${ACTIONS.join(', ')}
+mood: neutral, happy, sad, angry, shock
+fx: ${FXW.join(', ')}, none. spirit and aura need a colour and a character. Colours: ${COLORS.join(', ')}
+cam: ${CAMERAS.join(', ')}
+
+Reply with the story text only.`)
+// ---- word buttons: put a direction into the line under the cursor
+const GROUPS=[['Place','place',PLACES],['Time','time',TIMES],['Who','who',CAST],['Action','do',ACTIONS],['Effect','fx',FXW],['Camera','cam',CAMERAS]]
+function put(k,v){const a=$('story'),t=a.value,c=a.selectionStart,s=t.lastIndexOf('\n',c-1)+1,e=(t.indexOf('\n',c)+1||t.length+1)-1;let l=t.slice(s,e);const m=l.match(/^\[([^\]]*)\]\s*/);let p=m?m[1].split(/\s+/).filter(Boolean):[];const body=m?l.slice(m[0].length):l,i=p.findIndex(x=>x.startsWith(k+'=')),list=['who','do','fx'].includes(k)
+  if(i<0)p.push(`${k}=${v}`);else{const old=p[i].slice(k.length+1).split(',').filter(x=>x!=='none');p[i]=`${k}=`+(list?(old.includes(v)&&k!=='do'?old.filter(x=>x!==v):[...old,v].slice(k==='fx'?-6:-3)).join(','):v);if(p[i]===k+'=')p.splice(i,1)}
+  l=(p.length?`[${p.join(' ')}] `:'')+body;a.value=t.slice(0,s)+l+t.slice(e);const q=s+l.length;a.setSelectionRange(q,q);store.set('mine',true);typed();$('saved').textContent=''}
+for(const [n,k,v] of GROUPS){const d=document.createElement('div'),h=document.createElement('h3'),r=document.createElement('div');h.textContent=n;for(const x of v){const b=document.createElement('button');b.type='button';b.textContent=x;b.onclick=()=>{put(k,x);b.textContent='Added';setTimeout(()=>b.textContent=x,700)};r.append(b)}d.append(h,r);$('words').append(d)}
+// On GitHub Pages the source link points at the repository by itself.
+const gh=location.hostname.match(/^([\w-]+)\.github\.io$/);if(gh){const r=location.pathname.split('/')[1]||location.hostname;$('source').href=`https://github.com/${gh[1]}/${r}`}

@@ -1,0 +1,18 @@
+title: The Streetlight Picks One Person a Night
+date:
+caption: In my town, one streetlight turns red every night.\n\nWould you have told the town?\n\nMade with AI animation and voices.\n#shorts #animation #story #inmytown
+---
+[place=street time=night who=leo do=shock fx=redlight cam=push] In my town, one streetlight turns red every night. Whoever it's outside has to leave by morning.
+[place=street time=day who=guard,girl do=sad fx=none cam=wide] The baker. My teacher. The twins next door. Gone.
+[place=room time=dusk who=dad,leo do=idle mood=happy fx=none says=dad] But in ten years, it has never stopped at our house. "We're just lucky," says Dad.
+[place=room time=night who=leo do=sad fx=none cam=orbit] Last night I couldn't sleep, so I watched the lights. Green. Green. Green.
+[place=street time=night who=leo do=shock fx=redlight cam=low] Red. Right outside my window.
+[place=street time=night who=leo do=run fx=redlight cam=wide] I grabbed a torch and ran out. If there's a light, there's a wire.
+[place=street time=night who=leo do=walk fx=none cam=side] I followed it past the baker's empty shop.
+[place=school time=night who=leo do=walk fx=none cam=push] Past the school.
+[place=plaza time=night who=leo do=run fx=none cam=wide] Around the whole town.
+[place=street time=night who=leo do=shock fx=door cam=side] And back to my own front door.
+[place=basement time=night who=leo do=idle mood=shock fx=none cam=wall] Under our floor, there was a room. One chair. One switch for every house.
+[place=basement time=night who=dad do=sad fx=switch cam=low] And Dad, holding ours. His hands were shaking.
+[place=basement time=night who=dad,leo do=sad fx=switch says=dad] "I've moved it away from you every night for ten years." "Tonight I was too slow."
+[place=basement time=night who=leo,dad do=shock mood=shock fx=redlight,switch cam=wall] Behind him, the switch for our house clicked by itself.

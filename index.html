@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpiritReels: turn a story into an animated Short</title>
+<meta name="description" content="Free and open source. Write a story, press one button, and get a voiced, animated vertical video with music and captions.">
+<meta property="og:title" content="SpiritReels"><meta property="og:description" content="Write a story. Get an animated Short. Free and open source."><meta property="og:image" content="media/sample.jpg">
+<link rel="icon" href="media/icon.svg"><link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
+<body>
+<header class="top"><a class="logo" href="#top"><img src="media/icon.svg" alt="" width="30" height="30">SpiritReels</a><nav><a href="#make">Make a video</a><a href="#guide">Story guide</a><a href="#questions">Questions</a><a id="source" href="README.md">Source code</a></nav></header>
+<main id="top">
+<section class="hero"><div><h1>Write a story.<br>Get an animated Short.</h1><p class="lead">Type your script and press one button. SpiritReels adds the block characters, voices, dark music, sound effects and captions, then gives you a vertical video ready to post.</p><p><a class="btn main" href="#make">Make a video</a></p><p class="small">Free and open source. No sign-up. Your story stays on your computer.</p></div>
+<video class="phone" src="media/sample.mp4" poster="media/sample.jpg" autoplay muted loop playsinline aria-label="Sample: a boy and his giant purple spirit fight a monster"></video></section>
+
+<section id="make" class="make"><div class="left"><h2>Make a video</h2>
+<div class="row"><label class="grow">Start from<select id="starter"></select></label><button class="btn" id="ask" type="button">Copy a prompt for an AI chat</button></div>
+<div class="grid"><label class="wide">Video title<input id="title" maxlength="100" autocomplete="off"></label><label>Series name (optional)<input id="series" maxlength="40" autocomplete="off"></label><label>Part<input id="part" type="number" min="1" max="999" inputmode="numeric"></label></div>
+<label for="story">Your story, one moment per line</label><textarea id="story" spellcheck="true" maxlength="9000" rows="15"></textarea>
+<div class="small line"><span id="count"></span><span id="saved"></span></div>
+<details class="music"><summary>Add places, actions, effects and cameras</summary><p class="small">Click a line in your story, then tap a word to add it to that line.</p><div id="words" class="words"></div></details>
+<details class="music"><summary>Use my own music</summary><p class="small">Leave this empty to use the built-in dark music. Only add music you have the right to use.</p><input id="music" type="file" accept="audio/*" aria-label="Music file"></details>
+<div class="row"><button class="btn" id="look" type="button">Preview the scenes</button><button class="btn main" id="go" type="button">Make my video</button><button class="btn" id="stop" type="button" hidden>Stop</button></div>
+<p class="small" id="left"></p>
+<div id="status" role="status" aria-live="polite"></div><div id="barbox" hidden><progress id="bar" max="1" value="0" aria-label="Progress"></progress></div><div id="strip" class="strip" hidden></div></div>
+<div class="right"><div id="stage" class="stage"><p id="empty">Your scenes and your finished video appear here.</p><video id="result" controls playsinline hidden></video></div>
+<div id="done" hidden><a class="btn main" id="save">Download the video</a><button class="btn" id="copycap" type="button">Copy the title and caption</button><p class="small" id="note"></p></div></div>
+</section>
+
+<section id="guide" class="guide"><h2>How to write a story</h2>
+<ol class="steps"><li><b>Write plain sentences.</b> Each line is one moment. SpiritReels reads words like “school”, “night” or “ran” and picks a scene.</li><li><b>Put speech in quotes.</b> The character who is named in the line says it, in their own voice.</li><li><b>Direct the big moments.</b> Start a line with square brackets to choose the place, time, people, action, effects and camera.</li><li><b>End on a question.</b> Fill in the series name and part, and the video closes with “Part 2”.</li></ol>
+<pre class="ex"><code>[place=street time=night who=leo do=powerup fx=drop,spirit:purple@leo cam=low] That was the night it woke up.</code></pre>
+</section>
+
+<section id="questions" class="faq"><h2>Questions</h2>
+<details open><summary>How long does it take?</summary><p>The first video downloads the voice (about 140 MB), which is then kept in your browser. After that, the time depends on your computer. A graphics card makes it much faster. Keep the tab open while it works.</p></details>
+<details><summary>Which browser do I need?</summary><p>Chrome or Edge on a Windows or Mac computer. Phones can write and preview a story, but may not manage to make the video.</p></details>
+<details><summary>Can I post the videos and earn money from them?</summary><p>The built-in music and scenes were made for this project, so you can use them in your videos. You are responsible for your story and for any music you add. Each platform decides which videos can earn. Turn on the platform’s AI label when it applies, because the voices are computer-made.</p></details>
+<details id="limitq"><summary>Why is there a limit?</summary><p id="limita"></p></details>
+<details><summary>Is this connected to Roblox?</summary><p>No. SpiritReels is an independent project with its own characters. It is not made or approved by Roblox.</p></details></section>
+</main>
+<footer><p>SpiritReels is free software under the GPL-3.0 licence. <a href="CREDITS.md">Credits</a></p></footer>
+<div class="hold" aria-hidden="true"><canvas id="c"></canvas></div>
+<script type="module" src="app.js"></script></body></html>

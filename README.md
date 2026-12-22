@@ -1,0 +1,54 @@
+# SpiritReels
+
+**Write a story. Get an animated Short.**
+
+Type a script, press one button, and SpiritReels makes a vertical 1080 × 1920 video with block characters, voices, dark music, sound effects and captions. It runs completely in the browser: no server, no account, no fees.
+
+![A scene from a video made with SpiritReels](media/sample.jpg)
+
+**[Open the website](https://aryanbhagat23.github.io/SpiritReels/)**
+
+## Put your own copy online (free)
+
+1. Press **Fork** at the top of this page.
+2. In your copy, open **Settings**, then **Pages**.
+3. Under **Branch**, choose `main` and `/ (root)`, then press **Save**.
+4. Wait a few minutes. Your site is at `https://YOUR-NAME.github.io/SpiritReels/`.
+
+## Run it on your computer
+
+You need [Node.js](https://nodejs.org).
+
+```bash
+node test/serve.mjs
+```
+
+Then open `http://localhost:8080` in Chrome or Edge.
+
+## Write a story
+
+```
+title: The Door That Was Not There | Part 1
+series: The Hidden Door
+part: 1
+---
+Every night at midnight, a red door appears on my street.
+[place=street time=blood who=leo do=powerup fx=drop,spirit:blue@leo cam=rise] So I woke up my spirit.
+[place=street time=blood who=leo,hollow do=strike,hit fx=versus,slash cam=spin hold=1.5]
+```
+
+Plain sentences work on their own. Square brackets let you direct a line: `place`, `time`, `who`, `do`, `mood`, `fx`, `cam`, and `says` for the speaker. A line without words needs `hold=` and a number of seconds. The site lists every word you can use.
+
+## Settings
+
+`config.js` sets how many videos a visitor can make and how often. Use `VIDEOS=0` for no limit. The count is kept in the visitor's browser, so it is a gentle limit and not a lock.
+
+## Good to know
+
+- Chrome or Edge on Windows or Mac works best. A graphics card makes it much faster.
+- The first video downloads about 140 MB for the voice, which the browser keeps.
+- Turn on each platform's AI label when it applies. The voices are computer-made.
+
+## Licence
+
+[GPL-3.0](LICENSE). You can use, change and share it, including commercially. If you share a changed version, you must share its source code too. Videos you make are yours. See [CREDITS](CREDITS.md) for the parts made by others.

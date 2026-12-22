@@ -1,0 +1,15 @@
+title: In My Town, You Get One Lie
+date:
+caption: In my town, you only get one lie in your whole life.\n\nWhat would you use your one lie on?\n\nMade with AI animation and voices.\n#shorts #animation #story #inmytown
+---
+[place=street time=dusk who=leo do=sad fx=number:0 cam=push] In my town, you only get one lie in your whole life. I used mine this morning.
+[place=street time=day who=leo,girl,brother do=idle mood=happy fx=number:1@leo,number:1@girl,number:1@brother cam=wide] Everyone is born with a number one above their head. Tell a lie, and it turns to zero. Forever.
+[place=room time=day who=leo,mum do=shock fx=number:0@leo says=mum] At breakfast, Mum saw it. "Leo. What did you say?" I grabbed my bag and ran.
+[place=street time=day who=leo do=run fx=number:0,crowd cam=wide] But zeros glow. By noon, the whole street was following me.
+[place=school time=day who=leo,girl do=sad fx=number:0 says=girl] "Did you steal? Did you cheat?" My best friend stopped walking next to me.
+[place=plaza time=dusk who=leo do=shock fx=bell cam=bell] Then the bell rang. When the bell rings, a zero has to confess.
+[place=plaza who=mayor,leo do=raise fx=crowd,number:0@leo says=mayor cam=low] The mayor pointed at my zero. "Tell them your lie."
+[place=plaza who=leo,brother do=sad fx=crowd says=leo cam=push] I looked at my little brother. He had been sick all year. "I told him he was going to get better."
+[place=plaza who=leo do=sad fx=crowd cam=wide] Nobody spoke.
+[place=plaza who=brother do=sad fx=number:0 says=brother cam=close] Then my brother finally looked up. His number was zero too. "I told him I believed it."
+[place=plaza time=night who=mayor,leo,brother do=sad fx=crowd,number:0@leo,number:0@brother cam=orbit] And one by one, everyone in town stopped staring at our numbers.

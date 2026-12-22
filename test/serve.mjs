@@ -1,0 +1,5 @@
+// A tiny local web server: node test/serve.mjs [port]
+import http from 'node:http';import fs from 'node:fs';import path from 'node:path'
+const ROOT=path.resolve(import.meta.dirname,'..'),T={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html; charset=utf-8','.css':'text/css','.wasm':'application/wasm','.woff2':'font/woff2','.jpg':'image/jpeg','.png':'image/png','.txt':'text/plain; charset=utf-8','.svg':'image/svg+xml','.mp4':'video/mp4'}
+export const serve=port=>new Promise(ok=>{const s=http.createServer((q,r)=>{let f=path.normalize(path.join(ROOT,decodeURIComponent(new URL(q.url,'http://x').pathname)));if(!f.startsWith(ROOT))return r.writeHead(403).end();if(f.endsWith(path.sep)||f===ROOT)f=path.join(f,'index.html');if(!fs.existsSync(f)||fs.statSync(f).isDirectory())return r.writeHead(404).end();r.writeHead(200,{'content-type':T[path.extname(f)]||'application/octet-stream','content-length':fs.statSync(f).size});fs.createReadStream(f).pipe(r)}).listen(port,'127.0.0.1',()=>ok(s))})
+if(process.argv[1]===import.meta.filename){const p=+process.argv[2]||8080;await serve(p);console.log(`Open http://localhost:${p}/`)}

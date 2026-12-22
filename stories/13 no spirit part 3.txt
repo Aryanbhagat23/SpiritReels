@@ -1,0 +1,26 @@
+title: It Saved Everyone. Then Mum Forgot Me | The Boy With No Spirit, Part 3
+date:
+series: The Boy With No Spirit
+part: 3
+caption: I said its name, and it saved the whole town. It never told me the price.\n\nWould you have said it?\n\nOriginal story and music. Made with AI animation and voices.\n#shorts #anime #animation #story #supernatural
+---
+[place=street time=night who=leo do=stand fx=eye,drop says=spirit cam=sky] The moon opened. "You finally looked."
+[place=street time=night who=leo do=fall mood=shock fx=calm says=leo cam=low] "What are you?"
+[place=street time=night who=leo do=shock mood=shock fx=giant says=spirit cam=behind] "I am what stands behind you. I am too big to see."
+[place=street time=blood who=leo do=turn mood=shock fx=none cam=pull] Then the sky went red. The Hollow had brought its family.
+[place=street time=blood who=hollow do=stand fx=hollows,drop cam=low hold=1.4]
+[place=street time=blood who=girl,hollow do=strike,hit mood=angry fx=versus,spirit:blue@girl,aura:blue@girl cam=side] Maya fought first.
+[place=street time=blood who=hollow,girl do=strike,fly mood=neutral,shock fx=versus,slash cam=low] She lasted nine seconds.
+[place=street time=blood who=leo do=shock mood=shock fx=calm says=spirit cam=crash] "Say my name," said the sky. "I will come closer."
+[place=street time=blood who=leo do=stand mood=sad fx=none says=spirit cam=push] "But every time... someone forgets yours."
+[place=street time=blood who=girl do=fall mood=sad fx=none cam=side] I looked at Maya. I didn't even think.
+[place=street time=blood who=leo do=powerup mood=angry fx=drop,aura:purple@leo,spirit:purple@leo cam=rise hold=2.6]
+[place=street time=blood who=leo,hollow do=dash,stand mood=angry fx=versus,aura:purple@leo,speed cam=side hold=1.1]
+[place=street time=blood who=leo,hollow do=strike,hit mood=angry fx=versus,aura:purple@leo,spirit:purple@leo cam=side hold=2.3]
+[place=street time=blood who=leo,hollow do=strike,hit mood=angry fx=versus,aura:purple@leo,slash cam=spin hold=1.8]
+[place=street time=blood who=hollow do=shock fx=hollows,hand cam=wide hold=1.7]
+[place=street time=night who=leo do=float mood=neutral fx=aura:purple@leo,spirit:purple@leo cam=low] In one breath, they were gone. The whole town was safe.
+[place=street time=night who=leo do=run mood=happy fx=calm,door cam=side] I ran home to tell Mum.
+[place=street time=night who=mum do=stand mood=neutral fx=door says=mum cam=push] She opened the door and smiled. "Hello, sweetheart."
+[place=street time=night who=mum do=stand mood=neutral fx=none says=mum cam=close] "Are you lost?"
+[place=street time=night who=leo do=sad mood=shock fx=none cam=crash hold=1.2]

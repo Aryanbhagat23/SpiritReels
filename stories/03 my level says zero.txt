@@ -1,0 +1,17 @@
+title: My Level Says Zero
+date:
+caption: Everyone's level floats above their head. Mine has always said zero.\n\nWhat level are you today?\n\nMade with AI animation and voices.\n#shorts #animation #story #inmytown
+---
+[place=gate time=dusk who=leo do=sad fx=number:0 cam=push] In my town, everyone's level floats above their head. Mine has always said zero.
+[place=gate time=day who=rex,girl do=idle mood=happy fx=number:20@rex,number:10@girl cam=low] Level twenties pick the teams. Level tens carry the bags.
+[place=gate time=day who=leo do=sweep mood=sad fx=number:0,broom cam=side] Level zero sweeps the floor.
+[place=street time=night who=leo do=punch fx=none cam=low] So every night, when the town goes to sleep, I train. A hundred punches. A thousand. Ten thousand.
+[place=room time=day who=leo do=sad fx=number:0 cam=close] Every morning, I look up. Zero.
+[place=gate time=dusk who=rex,leo do=point mood=angry fx=number:40 says=rex cam=low] "Give up," said Rex. Level forty. "The number never lies."
+[place=gate time=night who=leo,rex do=shock fx=flash,monster cam=low] Then the gate exploded.
+[place=gate time=night who=rex,girl do=run fx=monster,number:90@monster cam=wide] The monster's number was ninety. Rex dropped his sword and ran. Everybody ran.
+[place=gate time=night who=leo do=shock fx=monster,broom cam=low] I couldn't. My broom was still in there.
+[place=gate time=night who=leo do=punch fx=flash,monster cam=low] So I closed my eyes and threw one punch.
+[place=gate time=dusk who=leo do=shock fx=nowall cam=wide] Silence. When I looked, there was no monster. There was no wall behind it, either.
+[place=gate time=dusk who=guard,leo do=raise fx=nowall cam=push] The oldest guard walked up to me and wiped the dust off my number.
+[place=gate time=dusk who=leo,guard do=shock fx=number:10000@leo,nowall cam=low] There was a one in front of the zero. And he was still wiping.
