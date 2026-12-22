@@ -16,7 +16,7 @@
 <div class="grid"><label class="wide">Video title<input id="title" maxlength="100" autocomplete="off"></label><label>Series name (optional)<input id="series" maxlength="40" autocomplete="off"></label><label>Part<input id="part" type="number" min="1" max="999" inputmode="numeric"></label></div>
 <label for="story">Your story, one moment per line</label><textarea id="story" spellcheck="true" maxlength="9000" rows="15"></textarea>
 <div class="small line"><span id="count"></span><span id="saved"></span></div>
-<details class="music"><summary>Add places, actions, effects and cameras</summary><p class="small">Click a line in your story, then tap a word to add it to that line.</p><div id="words" class="words"></div></details>
+<details class="music"><summary>Add places, actions, effects and cameras</summary><p class="small">Click a line in your story, then tap a word to add it to that line.</p><p id="now" class="now" aria-live="polite" hidden></p><div id="words" class="words"></div></details>
 <details class="music"><summary>Use my own music</summary><p class="small">Leave this empty to use the built-in dark music. Only add music you have the right to use.</p><input id="music" type="file" accept="audio/*" aria-label="Music file"></details>
 <div class="row"><button class="btn" id="look" type="button">Preview the scenes</button><button class="btn main" id="go" type="button">Make my video</button><button class="btn" id="stop" type="button" hidden>Stop</button></div>
 <p class="small" id="left"></p>
