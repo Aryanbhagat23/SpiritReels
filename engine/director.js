@@ -3,10 +3,10 @@ export const VOICES={leo:6,mum:3,dad:9,brother:4,girl:1,rex:5,mayor:10,guard:9,m
 export const CAST=Object.keys(VOICES).filter(x=>!['narrator','spirit'].includes(x))
 export const PLACES=['street','room','plaza','gate','school','basement','shrine']
 export const TIMES=['day','dusk','night','blood']
-export const ACTIONS=['idle','walk','run','talk','sad','punch','sweep','shock','raise','point','strike','dash','hit','fly','land','jump','float','powerup','kneel','fall','turn','lookup','stand']
-export const FX=['number','redlight','bell','door','monster','flash','rain','dog','broom','crowd','switch','nowall','spirit','aura','kneeling','hollows','eye','blink','tears','giant','hand','slash','impact','speed','versus','drop','calm']
+export const ACTIONS=['idle','walk','run','talk','sad','punch','sweep','shock','raise','point','strike','dash','hit','fly','land','jump','float','powerup','kneel','fall','turn','lookup','stand','combo','stagger','block','dodge','kick','launch','clash','beam','teleport','struck']
+export const FX=['number','redlight','bell','door','monster','flash','rain','dog','broom','crowd','switch','nowall','spirit','aura','kneeling','hollows','eye','blink','tears','giant','hand','slash','impact','speed','versus','drop','calm','slow','crater']
 export const COLORS=['red','blue','gold','green','purple','white']
-export const CAMERAS=['push','wide','close','closeside','low','orbit','side','top','bell','wall','sky','behind','spin','rise','crash','pull','tilt','fly']
+export const CAMERAS=['push','wide','close','closeside','low','orbit','side','top','bell','wall','sky','behind','spin','rise','crash','pull','tilt','fly','eyes','fist']
 export function readStory(text){
   text=text.replace(/^\uFEFF/,'').replace(/\r/g,'')
   const cut=text.search(/^---\s*$/m),meta={}

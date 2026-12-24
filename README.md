@@ -39,6 +39,8 @@ Every night at midnight, a red door appears on my street.
 
 Plain sentences work on their own. Square brackets let you direct a line: `place`, `time`, `who`, `do`, `mood`, `fx`, `cam`, and `says` for the speaker. A line without words needs `hold=` and a number of seconds. The site lists every word you can use.
 
+Fights use `fx=versus` and one action for each person, for example `do=combo,stagger`, `do=kick,launch`, `do=teleport,struck` or `do=beam,block`. The starter story "Count Mine" is a full example.
+
 ## Settings
 
 `config.js` sets how many videos a visitor can make and how often. Use `VIDEOS=0` for no limit. The count is kept in the visitor's browser, so it is a gentle limit and not a lock.

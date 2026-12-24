@@ -12,7 +12,7 @@
 <video class="phone" src="media/sample.mp4" poster="media/sample.jpg" autoplay muted loop playsinline aria-label="Sample: a boy and his giant purple spirit fight a monster"></video></section>
 
 <section id="make" class="make"><div class="left"><h2>Make a video</h2>
-<div class="row"><label class="grow">Start from<select id="starter"></select></label><button class="btn" id="ask" type="button">Copy a prompt for an AI chat</button></div>
+<div class="row"><label class="grow">Start from<select id="starter"></select></label><button class="btn" id="ask" type="button">Copy a story prompt for an AI chat</button><button class="btn" id="askfight" type="button">Copy the fight prompt</button></div>
 <div class="grid"><label class="wide">Video title<input id="title" maxlength="100" autocomplete="off"></label><label>Series name (optional)<input id="series" maxlength="40" autocomplete="off"></label><label>Part<input id="part" type="number" min="1" max="999" inputmode="numeric"></label></div>
 <label for="story">Your story, one moment per line</label><textarea id="story" spellcheck="true" maxlength="9000" rows="15"></textarea>
 <div class="small line"><span id="count"></span><span id="saved"></span></div>
@@ -28,6 +28,11 @@
 <section id="guide" class="guide"><h2>How to write a story</h2>
 <ol class="steps"><li><b>Write plain sentences.</b> Each line is one moment. SpiritReels reads words like “school”, “night” or “ran” and picks a scene.</li><li><b>Put speech in quotes.</b> The character who is named in the line says it, in their own voice.</li><li><b>Direct the big moments.</b> Start a line with square brackets to choose the place, time, people, action, effects and camera.</li><li><b>End on a question.</b> Fill in the series name and part, and the video closes with “Part 2”.</li></ol>
 <pre class="ex"><code>[place=street time=night who=leo do=powerup fx=drop,spirit:purple@leo cam=low] That was the night it woke up.</code></pre>
+<h3>How to write a fight</h3>
+<p>A fight needs two people, <code>fx=versus</code>, and one action for each of them. Moves work in pairs: one person hits and the other one reacts. Keep the same person first in every line, so they stay on the same side.</p>
+<ul class="pairs"><li><code>do=combo,stagger</code> Seven fast punches and a big one</li><li><code>do=kick,launch</code> A kick that sends them into the air</li><li><code>do=teleport,struck</code> Appears behind them</li><li><code>do=beam,block</code> A beam of energy, and they hold it</li><li><code>do=beam,beam</code> Two beams push each other</li><li><code>do=clash,clash</code> Two fists meet</li><li><code>do=strike,dodge</code> The punches miss</li></ul>
+<p>Use <code>cam=eyes</code> for the stare, <code>fx=slow</code> for one special hit, and <code>fx=drop</code> to start the heavy music.</p>
+<pre class="ex"><code>[place=street time=blood who=rex,leo do=combo,stagger fx=versus,drop,aura:red@rex cam=low hold=2.3]</code></pre>
 </section>
 
 <section id="questions" class="faq"><h2>Questions</h2>

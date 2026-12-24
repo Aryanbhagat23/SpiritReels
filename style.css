@@ -22,3 +22,5 @@ label{display:block;font-weight:600;font-size:15px}input,select,textarea{display
 .hold{position:fixed;left:-9999px;top:0;width:10px;height:10px;overflow:hidden}
 @media(max-width:860px){.hero,.make{grid-template-columns:minmax(0,1fr)}.right{position:static}nav a:not([href="game/"]):not(#source){display:none}nav{gap:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 24px;padding:0;margin:12px 0;list-style:none}.pairs code{display:block}.guide h3{margin:28px 0 6px}

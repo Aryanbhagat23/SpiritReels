@@ -2,7 +2,7 @@ import {VIDEOS,HOURS} from './config.js'
 import {make,previews,canMake,readStory,direct,time,Stopped} from './maker.js'
 import {PLACES,TIMES,ACTIONS,CAMERAS,CAST,COLORS} from './engine/director.js'
 const $=id=>document.getElementById(id),store={get(k){try{return JSON.parse(localStorage.getItem('spiritreel.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('spiritreel.'+k,JSON.stringify(v))}catch{}}}
-const STARTERS=[['The door that was not there',null],['The Boy With No Spirit, part 1','11 no spirit part 1'],['The Boy With No Spirit, part 3 (big fight)','13 no spirit part 3'],['One lie','01 one lie'],['The red streetlight','02 the red streetlight'],['My level says zero','03 my level says zero']]
+const STARTERS=[['The door that was not there',null],['The Boy With No Spirit, part 1','11 no spirit part 1'],['Count Mine (a full fight)','21 count mine'],['The Boy With No Spirit, part 3 (big fight)','13 no spirit part 3'],['One lie','01 one lie'],['The red streetlight','02 the red streetlight'],['My level says zero','03 my level says zero']]
 const FIRST=`title: The Door That Was Not There | Part 1
 series: The Hidden Door
 part: 1
@@ -56,7 +56,44 @@ $('go').onclick=async()=>{if(!$('story').value.trim())return say('Write a story 
   }catch(e){fail(e)}wake?.release?.();lock(false)}
 async function copy(b,t){const o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{b.textContent='Could not copy'}setTimeout(()=>b.textContent=o,1800)}
 $('copycap').onclick=e=>out&&copy(e.target,out.title+(out.caption?'\n\n'+out.caption:''))
-const FXW=['drop','calm','spirit:blue@leo','aura:purple@leo','versus','slash','impact','speed','crowd','kneeling','hollows','giant','eye','blink','hand','redlight','rain','flash','bell','door','monster','dog']
+const FXW=['drop','calm','spirit:blue@leo','aura:purple@leo','versus','slash','impact','speed','crowd','kneeling','hollows','giant','eye','blink','hand','redlight','rain','flash','bell','door','monster','dog','slow','crater']
+const WORDS=`Only use these words:
+place: ${PLACES.join(', ')}
+time: ${TIMES.join(', ')} (blood is a red sky)
+who: ${CAST.join(', ')} (1 to 3, separated by commas; hollow is the masked monster). says can also be spirit (a deep voice from the sky)
+do: ${ACTIONS.join(', ')}
+mood: neutral, happy, sad, angry, shock
+fx: ${FXW.join(', ')}, none. spirit and aura need a colour and a character. Colours: ${COLORS.join(', ')}
+cam: ${CAMERAS.join(', ')}
+
+Reply with the story text only.`
+$('askfight').onclick=e=>copy(e.target,`Write a 25 to 35 second anime-style fight for a vertical video with block characters. My two fighters and the reason they fight: [WRITE YOUR IDEA HERE]
+
+The fight has five parts, in this order:
+1. The stare. One short line of speech, then cam=eyes.
+2. The first hit. The hero is losing. Use combo with stagger.
+3. The silence. fx=calm, one very short line, cam=eyes.
+4. The answer. fx=drop, powerup, then two or three different moves. Use fx=slow on one of them only.
+5. The biggest hit, then a question. Do not say who won, or show that something worse is coming.
+
+Rules:
+- Original characters and story only. Do not use names from existing anime or games.
+- 11 to 15 lines. Every line starts with directions in square brackets. Speech goes in "quotes" and the line needs says=NAME.
+- A line with a fight move and no words needs hold=2 (seconds, 0.3 to 6).
+- In a fight, who has two people and fx has versus. do has one action for each of them. Keep the same person first in every fight line.
+- These moves belong together: combo with stagger, strike with hit or dodge, kick with launch, teleport with struck, beam with block or beam, clash with clash.
+- Give each fighter an aura in their own colour.
+
+Example:
+title: ...
+series: ...
+part: 1
+---
+[place=street time=dusk who=leo do=stand mood=neutral fx=none says=leo cam=eyes] "No."
+[place=street time=blood who=rex,leo do=combo,stagger mood=angry,shock fx=versus,drop,aura:red@rex cam=low hold=2.3]
+[place=street time=blood who=rex,leo do=launch,kick mood=shock,angry fx=versus,slow,aura:purple@leo cam=side hold=2.4]
+
+${WORDS}`)
 $('ask').onclick=e=>copy(e.target,`Write a 35 to 50 second supernatural anime-style story for a vertical video with block characters. My idea: [WRITE YOUR IDEA HERE]
 
 Rules:
@@ -74,16 +111,7 @@ part: 1
 [place=street time=night who=leo do=walk fx=calm cam=wide] Every night at midnight, a red door appears on my street.
 [place=street time=blood who=leo,hollow do=strike,hit mood=angry fx=versus,drop,aura:blue@leo cam=spin hold=1.5]
 
-Only use these words:
-place: ${PLACES.join(', ')}
-time: ${TIMES.join(', ')} (blood is a red sky)
-who: ${CAST.join(', ')} (1 to 3, separated by commas; hollow is the masked monster). says can also be spirit (a deep voice from the sky)
-do: ${ACTIONS.join(', ')}
-mood: neutral, happy, sad, angry, shock
-fx: ${FXW.join(', ')}, none. spirit and aura need a colour and a character. Colours: ${COLORS.join(', ')}
-cam: ${CAMERAS.join(', ')}
-
-Reply with the story text only.`)
+${WORDS}`)
 // ---- word buttons: put a direction into the line under the cursor
 const GROUPS=[['Place','place',PLACES],['Time','time',TIMES],['Who','who',CAST],['Action','do',ACTIONS],['Effect','fx',FXW],['Camera','cam',CAMERAS]]
 function put(k,v){const a=$('story'),t=a.value,c=a.selectionStart,s=t.lastIndexOf('\n',c-1)+1,e=(t.indexOf('\n',c)+1||t.length+1)-1;let l=t.slice(s,e);const m=l.match(/^\[([^\]]*)\]\s*/);let p=m?m[1].split(/\s+/).filter(Boolean):[];const body=m?l.slice(m[0].length):l,i=p.findIndex(x=>x.startsWith(k+'=')),list=['who','do','fx'].includes(k)

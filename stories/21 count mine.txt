@@ -1,0 +1,19 @@
+title: He Hit Me Seven Times. I Counted. | Count Mine, Part 1
+date:
+series: Count Mine
+part: 1
+caption: He hit me seven times. I was counting.\n\nWho wins this one?\n\nOriginal story and music. Made with AI animation and voices.\n#shorts #anime #animation #fight #story
+---
+[place=street time=dusk who=rex,leo do=point,stand mood=happy,sad fx=versus says=rex cam=side] "Kneel. Everyone kneels to me."
+[place=street time=dusk who=leo do=stand mood=angry fx=none says=leo cam=eyes] "No."
+[place=street time=blood who=rex do=powerup mood=angry fx=drop,spirit:red@rex,aura:red@rex cam=rise hold=1.6]
+[place=street time=blood who=rex,leo do=combo,stagger mood=happy,shock fx=versus,aura:red@rex cam=low hold=2.3]
+[place=street time=blood who=rex,leo do=stand,fall mood=happy,sad fx=versus,crater,calm cam=fist] He hit me seven times.
+[place=street time=blood who=leo do=stand mood=angry fx=none cam=eyes] I was counting.
+[place=street time=blood who=leo do=powerup mood=angry fx=drop,spirit:purple@leo,aura:purple@leo says=leo cam=rise] "Now count mine."
+[place=street time=blood who=rex,leo do=struck,teleport mood=shock,angry fx=versus,aura:purple@leo cam=wide hold=1.3]
+[place=street time=blood who=rex,leo do=stagger,combo mood=shock,angry fx=versus,aura:purple@leo cam=low hold=1.9]
+[place=street time=blood who=rex,leo do=launch,kick mood=shock,angry fx=versus,slow,aura:purple@leo cam=side hold=2.4]
+[place=street time=blood who=rex,leo do=beam,beam mood=angry fx=versus,aura:red@rex,aura:purple@leo cam=pull hold=2.3]
+[place=street time=night who=leo do=stand mood=sad fx=crater,calm cam=pull] When the dust was gone, only one of us was standing.
+[place=street time=night who=leo do=turn mood=shock fx=giant says=spirit cam=behind] "Good. That was only the first one."
