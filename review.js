@@ -29,10 +29,10 @@ function build(){box=document.createElement('dialog');box.className='review';box
 export function ask(why='Your rating and ideas decide what gets added next.'){if(!on)return Promise.resolve(true);if(!box)build();if(box.open)return Promise.resolve(false);box.querySelector('#rv-why').textContent=why;box.returnValue='';box.showModal();return new Promise(ok=>box.addEventListener('close',()=>ok(box.returnValue==='sent'),{once:true}))}
 // The first use is open to everyone. The second one needs a review, one time only.
 export const gate=async()=>!on||!get('used')||!!get('reviewed')||ask('You already used this once. Rate the site one time, and then you can keep using it.')
-// ---- Subscribe buttons, and a request before a video until the person has pressed one
-const SUB=CHANNEL&&CHANNEL+'?sub_confirmation=1',pressed=()=>{set('subscribe','1');hit('subscribe','Pressed Subscribe')}
+// ---- Subscribe buttons, and a request before a video. After a press it stays away for one day
+const SUB=CHANNEL&&CHANNEL+'?sub_confirmation=1',pressed=()=>{set('subscribe',Date.now());hit('subscribe','Pressed Subscribe')}
 for(const a of document.querySelectorAll('.subscribe'))if(SUB){a.href=SUB;a.target='_blank';a.rel='noopener';a.hidden=false;a.addEventListener('click',pressed)}
 let sub=null
-export function askSubscribe(){if(!SUB||get('subscribe'))return Promise.resolve();
+export function askSubscribe(){if(!SUB||Date.now()-(+get('subscribe')||0)<864e5)return Promise.resolve();
  if(!sub){sub=document.createElement('dialog');sub.className='review';sub.setAttribute('aria-labelledby','sb-t');sub.innerHTML=`<h2 id="sb-t">This site is free. Help it grow?</h2><p>One person makes it, on the YouTube channel Leozu. Subscribe to see new characters and how-to videos first.</p><div class="rv-acts"><button class="btn" type="button" id="sb-go">Continue to my video</button><a class="btn yt" id="sb-yes" target="_blank" rel="noopener">Subscribe on YouTube</a></div>`;document.body.append(sub);const y=sub.querySelector('#sb-yes');y.href=SUB;y.onclick=()=>{pressed();sub.querySelector('#sb-t').textContent='Thank you!'};sub.querySelector('#sb-go').onclick=()=>sub.close()}
- if(sub.open)return Promise.resolve();sub.showModal();return new Promise(ok=>sub.addEventListener('close',()=>ok(),{once:true}))}
+ if(sub.open)return Promise.resolve();sub.querySelector('#sb-t').textContent='This site is free. Help it grow?';sub.showModal();return new Promise(ok=>sub.addEventListener('close',()=>ok(),{once:true}))}
