@@ -164,3 +164,5 @@ function put(k,v){const a=$('story'),t=a.value,c=a.selectionStart,s=t.lastIndexO
 for(const [n,k,v] of GROUPS){const d=document.createElement('div'),h=document.createElement('h3'),r=document.createElement('div');h.textContent=n;for(const x of v){const b=document.createElement('button');b.type='button';b.textContent=x;b.onclick=()=>{put(k,x);b.textContent='Added';setTimeout(()=>b.textContent=x,700)};r.append(b)}d.append(h,r);$('words').append(d)}
 // On GitHub Pages the source link points at the repository by itself.
 const gh=location.hostname.match(/^([\w-]+)\.github\.io$/);if(gh){const r=location.pathname.split('/')[1]||location.hostname;$('source').href=`https://github.com/${gh[1]}/${r}`}
+// the sample video only plays while it can be seen
+{const v=document.querySelector('video.phone');if(v)new IntersectionObserver(([e])=>{if(e.isIntersecting)v.play().catch(()=>{});else v.pause()},{threshold:.1}).observe(v)}

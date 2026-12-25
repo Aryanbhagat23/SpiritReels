@@ -1,6 +1,7 @@
 // A game is a small list of choices. This file knows every choice, checks them, and packs them into a link.
 export const HEROES={leo:'Leo',girl:'Maya',rex:'Rex',brother:'Milo',mum:'Mum',dad:'Dad',rival:'Kai',guard:'Guard',mayor:'Mayor'}
 export const HUNTERS={hollow:'The Hollow',monster:'Shadow giant',rival:'Kai',mayor:'Mayor',guard:'Guard',rex:'Rex',girl:'Maya',leo:'Leo'}
+export const FACES=[...new Set([...Object.keys(HEROES),...Object.keys(HUNTERS)])] // the order in media/faces.jpg
 export const PLACES={street:'Street',plaza:'Town square',shrine:'Forest shrine',school:'School hall'}
 export const SKIES={day:'Day',dusk:'Sunset',night:'Night',blood:'Red sky'}
 export const RULES={eye:['The moon is an eye','When it opens, do not move.'],lamp:['Only light is safe','They cannot enter the light, but each light burns out.'],look:['Do not turn around','They only move behind your back.'],chase:['Just run','They never stop chasing you.']}
