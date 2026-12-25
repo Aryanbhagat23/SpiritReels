@@ -1,4 +1,5 @@
 import {VIDEOS,HOURS} from './config.js'
+import {hit,used as usedOnce,gate,ask as review} from './review.js'
 import {make,previews,canMake,readStory,direct,time,Stopped} from './maker.js'
 import {PLACES,TIMES,ACTIONS,CAMERAS,CAST,COLORS} from './engine/director.js'
 const $=id=>document.getElementById(id),store={get(k){try{return JSON.parse(localStorage.getItem('spiritreel.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('spiritreel.'+k,JSON.stringify(v))}catch{}}}
@@ -41,17 +42,17 @@ function lock(b){busy=b;stop=false;for(const k of ['look','starter'])$(k).disabl
 $('stop').onclick=()=>{stop=true;say('Stopping…')};addEventListener('beforeunload',e=>{if(busy)e.preventDefault()})
 const fail=e=>{bar(null);e instanceof Stopped?say('Stopped. Nothing was saved.'):say(e.message||'Something went wrong. Reload the page and try again.',true);if(!(e instanceof Stopped))console.error(e)}
 const show=el=>{$('empty').hidden=true;$('result').hidden=el!==$('result');$('stage').querySelector('canvas')?.remove();if(el!==$('result')){$('result').pause();$('stage').append(el)}}
-$('look').onclick=async()=>{if(!$('story').value.trim())return say('Write a story first.',true);lock(true);bar(0);say('Setting up the scenes…');$('strip').replaceChildren();$('done').hidden=true
+$('look').onclick=async()=>{if(!$('story').value.trim())return say('Write a story first.',true);hit('preview','Previewed the scenes');lock(true);bar(0);say('Setting up the scenes…');$('strip').replaceChildren();$('done').hidden=true
   try{await previews(full(),(c,i,s,n)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',`Scene ${i+1}: ${s.text||'action'}`);b.append(c);b.onclick=()=>{for(const x of $('strip').children)x.setAttribute('aria-pressed',x===b);const k=document.createElement('canvas');k.width=c.width;k.height=c.height;k.getContext('2d').drawImage(c,0,0);show(k)};$('strip').append(b);$('strip').hidden=false;if(!i)b.click();bar((i+1)/n);say(`Scene ${i+1} of ${n}`)},()=>stop);bar(null);say('These are your scenes. Tap one to see it larger.')}catch(e){fail(e)}lock(false)}
 const mb=x=>Math.round(x*140)
-$('go').onclick=async()=>{if(!$('story').value.trim())return say('Write a story first.',true);if(!room())return limits();lock(true);bar(0);$('done').hidden=true;const t0=performance.now();let p0=0,wake=null
+$('go').onclick=async()=>{if(!$('story').value.trim())return say('Write a story first.',true);if(!room())return limits();if(!await gate())return say('Give a star rating to make your next video.');hit('make-video','Pressed Make my video');lock(true);bar(0);$('done').hidden=true;const t0=performance.now();let p0=0,wake=null
   try{const file=$('music').files[0];let own;if(file){say('Reading your music…');const x=new OfflineAudioContext(2,1,48000);let b;try{b=await x.decodeAudioData(await file.arrayBuffer())}catch{throw Error('That music file could not be read. Use an MP3, M4A or WAV file.')}own=[...Array(Math.min(2,b.numberOfChannels)).keys()].map(c=>b.getChannelData(c).slice(0,48000*240))}
     wake=await navigator.wakeLock?.request('screen').catch(()=>null)
     const r=await make(full(),{own,stopped:()=>stop,on:(k,x,n)=>{if(stop)return
       if(k==='load'){bar(x);say(n?'Starting the voice…':x<.999?`Getting the voice, first time only: ${mb(x)} of 140 MB`:'Starting the voice…')}
       if(k==='voice'){bar(x*.2);say('Recording the voices…')}if(k==='music'){bar(.2);say('Making the music…')}
       if(k==='picture'){if(!x){p0=performance.now();say('Drawing the first picture…')}bar(.22+x*.78);if(x>.02){const s=(performance.now()-p0)/x*(1-x)/1000;say(`Drawing: ${Math.floor(x*100)}%, ${s>90?`about ${Math.round(s/60)} minutes left`:s>10?`about ${Math.round(s/10)*10} seconds left`:'almost done'}.`+(n?' No graphics card was found, so this is slow.':''))}}}})
-    store.set('made',[...used(),Date.now()]);if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(r.blob);out=r;$('result').src=url;show($('result'));$('strip').hidden=true;$('save').href=url;$('save').download=(r.title.replace(/[^\p{L}\p{N} _-]+/gu,'').trim().slice(0,60)||'spiritreel')+'.mp4';$('done').hidden=false
+    store.set('made',[...used(),Date.now()]);usedOnce();hit('video-finished','Finished a video');if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(r.blob);out=r;$('result').src=url;show($('result'));$('strip').hidden=true;$('save').href=url;$('save').download=(r.title.replace(/[^\p{L}\p{N} _-]+/gu,'').trim().slice(0,60)||'spiritreel')+'.mp4';$('done').hidden=false
     $('note').textContent=`${Math.round(r.len)} seconds, ${(r.blob.size/1e6).toFixed(0)} MB.`+(r.aac?'':' This browser saved the sound in a format that Instagram may refuse. Use Chrome or Edge on Windows or Mac for the standard format.');bar(null);say(`Your video is ready. It took ${Math.max(1,Math.round((performance.now()-t0)/6e4))} min.`);out.sounded=true
   }catch(e){fail(e)}wake?.release?.();lock(false)}
 async function copy(b,t){const o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{b.textContent='Could not copy'}setTimeout(()=>b.textContent=o,1800)}
@@ -67,6 +68,8 @@ fx: ${FXW.join(', ')}, none. spirit and aura need a colour and a character. Colo
 cam: ${CAMERAS.join(', ')}
 
 Reply with the story text only.`
+$('rate').onclick=async()=>{if(await review())$('rate').textContent='Thank you for your review'}
+for(const [k,n] of [['ask','copy-story-prompt'],['askfight','copy-fight-prompt'],['save','download-video']])$(k).addEventListener('click',()=>hit(n))
 $('askfight').onclick=e=>copy(e.target,`Write a 25 to 35 second anime-style fight for a vertical video with block characters. My two fighters and the reason they fight: [WRITE YOUR IDEA HERE]
 
 The fight has five parts, in this order:

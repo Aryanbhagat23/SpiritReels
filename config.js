@@ -1,3 +1,7 @@
 // Settings for your copy of SpiritReels.
 export const VIDEOS=3      // how many videos one visitor can make in each period. Use 0 for no limit.
 export const HOURS=24      // length of that period
+// Visitor counter (goatcounter.com) and star reviews. They only work on the address in HOME, so a copy of this site never sends anything to it.
+// In your own copy: put your own address and GoatCounter code here, or leave COUNTER empty to turn both off.
+export const HOME='aryanbhagat23.github.io'
+export const COUNTER='aryan9825'

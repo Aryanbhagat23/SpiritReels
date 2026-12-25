@@ -45,6 +45,8 @@ Fights use `fx=versus` and one action for each person, for example `do=combo,sta
 
 `config.js` sets how many videos a visitor can make and how often. Use `VIDEOS=0` for no limit. The count is kept in the visitor's browser, so it is a gentle limit and not a lock.
 
+The same file has the address and code of the visitor counter ([GoatCounter](https://www.goatcounter.com/), no cookies) and the star reviews. They only run on the original website, so your copy sends nothing. Before a second video or shared game, visitors are asked for one star rating.
+
 ## Good to know
 
 - Chrome or Edge on Windows or Mac works best. A graphics card makes it much faster.

@@ -1,5 +1,6 @@
 import {HEROES,HUNTERS,PLACES,SKIES,RULES,POWERS,ITEMS,COLORS,EXAMPLES,clean,pack,unpack,readAnswer,prompt} from './recipe.js'
 import {begin,step,bot} from './sim.js'
+import {hit,used,gate,ask} from '../review.js'
 import * as snd from './sound.js'
 const $=i=>document.getElementById(i),stage=$('stage'),cv=$('view'),SW={purple:'#9a3dff',blue:'#2f9bff',red:'#ff2a3a',gold:'#ffb81f',green:'#2fe07a',white:'#dfe9ff'},SETS={hero:HEROES,hunter:HUNTERS,place:PLACES,sky:SKIES,rule:RULES,power:POWERS,item:ITEMS,color:COLORS}
 let V,R,s=null,mode='title',t=0,best=0,noteT=0,clear=0,got=0
@@ -14,9 +15,10 @@ for(const k of ['count','hunters','speed','title','start','win','lose'])$(k).oni
 for(const k of ['title','start','win','lose'])$(k).onblur=show
 let ex=0;$('dice').onclick=()=>{ex++;const any=o=>{const k=Object.keys(o);return k[Math.random()*k.length|0]};if(ex<EXAMPLES.length)change(EXAMPLES[ex]);else{const o={};for(const k in SETS)o[k]=any(SETS[k]);while(o.hunter===o.hero)o.hunter=any(HUNTERS);change(o)}stage.scrollIntoView({block:'nearest'})}
 const copy=async(x,el,ok)=>{try{await navigator.clipboard.writeText(x);el.textContent=ok}catch{el.textContent=x}}
-const link=()=>location.origin+location.pathname+'#g='+pack(R);$('share').onclick=()=>copy(link(),$('said'),'Copied. Anyone who opens the link can play your game.')
+const link=()=>location.origin+location.pathname+'#g='+pack(R);let sent='';$('share').onclick=async()=>{const l=link();if(l!==sent&&!await gate())return $('said').textContent='Give a star rating to share your next game.';sent=l;hit('share-game','Copied a game link');await copy(l,$('said'),'Copied. Anyone who opens the link can play your game.');used()}
+$('rate').onclick=async()=>{if(await ask())$('rate').textContent='Thank you for your review'}
 $('copy').onclick=()=>{$('aisaid').className='';copy(prompt($('idea').value),$('aisaid'),'Copied. Paste it into an AI chat.')}
-$('build').onclick=()=>{const r=readAnswer($('answer').value),a=$('aisaid');a.className=r?'':'bad';a.textContent=r?`“${r.title}” is ready.`:'I could not find a game in that text. Copy the whole answer, from { to }.';if(r){change(r);stage.scrollIntoView()}}
+$('build').onclick=async()=>{const r=readAnswer($('answer').value),a=$('aisaid');if(r&&!await gate()){a.className='';a.textContent='Give a star rating to build your next game.';return}if(r)hit('build-game','Built a game from an AI answer');a.className=r?'':'bad';a.textContent=r?`“${r.title}” is ready.`:'I could not find a game in that text. Copy the whole answer, from { to }.';if(r){change(r);stage.scrollIntoView()}}
 // ---------- playing
 const key={},I={mx:0,mz:0,jump:false,power:false,yaw:Math.PI,half:1};let drag=null,st=null,look=0
 const MAP={KeyW:'u',ArrowUp:'u',KeyS:'d',ArrowDown:'d',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r'}
@@ -32,7 +34,7 @@ function hud(){const h=$('hearts');if(h.childElementCount!==3)h.replaceChildren(
 function go(night=0,hearts=3){if(night===0)clear=0;s=begin(R,night,hearts,game.seed??(Math.random()*1e6|0));mode='play';got=0;V.use(R);V.yaw=Math.PI;V.pitch=.42;I.jump=I.power=false;stage.classList.add('on');document.body.style.overflow='hidden';$('card').hidden=true;$('hud').hidden=false;flash();hud();note(night?`Night ${night+1}`:FIRST[R.rule],2.4,true);snd.tune('heavy');fit()}
 function title(){mode='title';s=null;stage.classList.remove('on');document.body.style.overflow='';$('hud').hidden=true;$('card').hidden=false;$('again').hidden=true;$('play').textContent='Play';flash();show();V.use(R);snd.tune('calm');fit()}
 function over(win){mode='over';$('hud').hidden=true;$('card').hidden=false;flash();$('ctitle').textContent=win?'You escaped':'They got you';$('cline').textContent=win?R.win:R.lose;const k='best:'+pack(R);let b=0;try{b=+localStorage[k]||0;if(win&&(!b||clear<b)){localStorage[k]=clear.toFixed(1);b=clear}}catch{}$('crule').textContent=win?`Your time: ${clear.toFixed(1)} seconds. Best: ${b.toFixed(1)}.`:`You reached night ${s.night+1} of 3.`;$('keys').textContent='';$('play').textContent='Play again';$('again').hidden=false;$('play').focus({preventScroll:true});snd.tune('calm')}
-$('play').onclick=()=>{snd.unlock();go()};$('again').onclick=()=>{title();$('maker').scrollIntoView()}
+$('play').onclick=()=>{snd.unlock();hit('play-game',shared?'Played a shared game':'Played a game');go()};$('again').onclick=()=>{title();$('maker').scrollIntoView()}
 let endT=0
 function tick(dt,auto){t+=dt;if(mode==='title'){V.title(t,dt);return}
  if(mode==='play'){if(auto)Object.assign(I,auto);else{const x=(key.r?1:0)-(key.l?1:0)+(st?.x||0),y=(key.d?1:0)-(key.u?1:0)+(st?.y||0),fx=Math.sin(V.yaw),fz=Math.cos(V.yaw);I.mx=-fz*x-fx*y;I.mz=fx*x-fz*y;look-=dt;if(look<0&&!drag&&(x||y)&&R.rule!=='look'){const w=(Math.atan2(I.mx,I.mz)-V.yaw+Math.PI*5)%(Math.PI*2)-Math.PI;if(Math.abs(w)<2.5)V.yaw+=w*Math.min(1,dt*1.5)}}
