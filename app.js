@@ -1,5 +1,5 @@
 import {VIDEOS,HOURS} from './config.js'
-import {hit,used as usedOnce,gate,ask as review} from './review.js'
+import {hit,used as usedOnce,gate,ask as review,askSubscribe} from './review.js'
 import {make,previews,canMake,readStory,direct,time,Stopped} from './maker.js'
 import {COLOR_NAMES,SKINS,STYLES,WEARS,HATS,SIZES,VOICE_NAMES,EXTRAS} from './engine/custom.js'
 import {PLACES,TIMES,ACTIONS,CAMERAS,CAST,COLORS} from './engine/director.js'
@@ -48,7 +48,7 @@ const show=el=>{$('empty').hidden=true;$('result').hidden=el!==$('result');$('st
 $('look').onclick=async()=>{if(!$('story').value.trim())return say('Write a story first.',true);hit('preview','Previewed the scenes');lock(true);bar(0);say('Setting up the scenes…');$('strip').replaceChildren();$('done').hidden=true
   try{await previews(full(),(c,i,s,n)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',`Scene ${i+1}: ${s.text||'action'}`);b.append(c);b.onclick=()=>{for(const x of $('strip').children)x.setAttribute('aria-pressed',x===b);const k=document.createElement('canvas');k.width=c.width;k.height=c.height;k.getContext('2d').drawImage(c,0,0);show(k)};$('strip').append(b);$('strip').hidden=false;if(!i)b.click();bar((i+1)/n);say(`Scene ${i+1} of ${n}`)},()=>stop);bar(null);say('These are your scenes. Tap one to see it larger.')}catch(e){fail(e)}lock(false)}
 const mb=x=>Math.round(x*140)
-$('go').onclick=async()=>{if(!$('story').value.trim())return say('Write a story first.',true);if(!room())return limits();if(!await gate())return say('Give a star rating to make your next video.');hit('make-video','Pressed Make my video');lock(true);bar(0);$('done').hidden=true;const t0=performance.now();let p0=0,wake=null
+$('go').onclick=async()=>{if(!$('story').value.trim())return say('Write a story first.',true);if(!room())return limits();if(!await gate())return say('Give a star rating to make your next video.');lock(true);await askSubscribe();hit('make-video','Pressed Make my video');lock(true);bar(0);$('done').hidden=true;const t0=performance.now();let p0=0,wake=null
   try{const file=$('music').files[0];let own;if(file){say('Reading your music…');const x=new OfflineAudioContext(2,1,48000);let b;try{b=await x.decodeAudioData(await file.arrayBuffer())}catch{throw Error('That music file could not be read. Use an MP3, M4A or WAV file.')}own=[...Array(Math.min(2,b.numberOfChannels)).keys()].map(c=>b.getChannelData(c).slice(0,48000*240))}
     wake=await navigator.wakeLock?.request('screen').catch(()=>null)
     const r=await make(full(),{own,stopped:()=>stop,on:(k,x,n)=>{if(stop)return

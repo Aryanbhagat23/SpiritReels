@@ -5,3 +5,6 @@ export const HOURS=24      // length of that period
 // In your own copy: put your own address and GoatCounter code here, or leave COUNTER empty to turn both off.
 export const HOME='aryanbhagat23.github.io'
 export const COUNTER='aryan9825'
+// YouTube channel for the Subscribe buttons. Leave it empty to hide them.
+// Keep them a request: YouTube does not allow rewards or locked features in exchange for subscribing.
+export const CHANNEL='https://www.youtube.com/@leozzu'
