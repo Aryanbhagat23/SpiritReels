@@ -1,9 +1,10 @@
 import {VIDEOS,HOURS} from './config.js'
 import {hit,used as usedOnce,gate,ask as review} from './review.js'
 import {make,previews,canMake,readStory,direct,time,Stopped} from './maker.js'
+import {COLOR_NAMES,SKINS,STYLES,WEARS,HATS,SIZES,VOICE_NAMES,EXTRAS} from './engine/custom.js'
 import {PLACES,TIMES,ACTIONS,CAMERAS,CAST,COLORS} from './engine/director.js'
 const $=id=>document.getElementById(id),store={get(k){try{return JSON.parse(localStorage.getItem('spiritreel.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('spiritreel.'+k,JSON.stringify(v))}catch{}}}
-const STARTERS=[['The door that was not there',null],['The Boy With No Spirit, part 1','11 no spirit part 1'],['Count Mine (a full fight)','21 count mine'],['The Boy With No Spirit, part 3 (big fight)','13 no spirit part 3'],['One lie','01 one lie'],['The red streetlight','02 the red streetlight'],['My level says zero','03 my level says zero']]
+const STARTERS=[['The door that was not there',null],['The Boy With No Spirit, part 1','11 no spirit part 1'],['Count Mine (a full fight)','21 count mine'],['The Boy With No Spirit, part 3 (big fight)','13 no spirit part 3'],['I sold my brother to aliens (own characters)','31 sold my brother'],['One lie','01 one lie'],['The red streetlight','02 the red streetlight'],['My level says zero','03 my level says zero']]
 const FIRST=`title: The Door That Was Not There | Part 1
 series: The Hidden Door
 part: 1
@@ -17,17 +18,19 @@ part: 1
 [place=street time=blood who=leo,hollow do=strike,hit mood=angry fx=versus,aura:blue@leo,slash cam=spin] And I did not hold back.
 [place=street time=night who=leo do=turn mood=shock fx=giant,calm says=spirit cam=behind] "You opened the wrong door."`
 let busy=false,stop=false,url=null,out=null
-const setText=t=>{let m={meta:{},lines:[]};try{m=readStory(t)}catch{};extra=Object.fromEntries(Object.entries(m.meta).filter(([k])=>!['title','series','part'].includes(k)&&m.meta[k]));$('title').value=m.meta.title||'';$('series').value=m.meta.series||'';$('part').value=m.meta.part||'';$('story').value=m.lines.join('\n');changed()}
+const setText=t=>{let m={meta:{},lines:[],chars:[]};try{m=readStory(t)}catch{};extra=Object.fromEntries(Object.entries(m.meta).filter(([k])=>!['title','series','part','music'].includes(k)&&m.meta[k]));$('title').value=m.meta.title||'';$('series').value=m.meta.series||'';$('part').value=m.meta.part||'';$('tune').value=m.meta.music||'dark';$('story').value=[...m.chars.map(c=>c.line),...m.lines].join('\n');changed()}
 let extra={};const one=x=>x.replace(/\s+/g,' ').trim()
-function full(){const m={...extra,title:one($('title').value),series:one($('series').value),part:$('series').value.trim()?($('part').value||'1'):''};return Object.entries(m).filter(([,v])=>v).map(([k,v])=>`${k}: ${v}`).join('\n')+'\n---\n'+$('story').value}
-function changed(){const t=$('story').value.trim();if(!t){$('count').textContent='';return}try{const {meta,lines}=readStory(full()),n=time(direct(lines),meta);$('count').textContent=`About ${Math.round(n)} seconds`+(n>60?'. Shorter stories usually hold people better.':'')}catch(e){$('count').textContent=e.message}}
+function full(){const m={...extra,title:one($('title').value),series:one($('series').value),part:$('series').value.trim()?($('part').value||'1'):'',music:$('tune').value==='dark'?'':$('tune').value};return Object.entries(m).filter(([,v])=>v).map(([k,v])=>`${k}: ${v}`).join('\n')+'\n---\n'+$('story').value}
+function changed(){const t=$('story').value.trim();if(!t){$('count').textContent='';return}try{const {meta,lines,chars}=readStory(full()),n=time(direct(lines,chars),meta);$('count').textContent=`About ${Math.round(n)} seconds`+(n>60?'. Shorter stories usually hold people better.':'')}catch(e){$('count').textContent=e.message}}
 let st;const typed=()=>{changed();clearTimeout(st);$('saved').textContent='';st=setTimeout(()=>{store.set('draft',full());$('saved').textContent='Saved in this browser'},500)}
-for(const k of ['title','series','part','story'])$(k).addEventListener('input',typed)
+for(const k of ['title','series','part','tune','story'])$(k).addEventListener('input',typed)
 addEventListener('pagehide',()=>store.set('draft',full()))
 STARTERS.forEach(([n],i)=>$('starter').add(new Option(n,i)));$('starter').add(new Option('Empty page','x'))
 $('starter').selectedIndex=store.get('draft')?-1:0
 $('starter').onchange=async e=>{const old=full(),had=store.get('mine');if(had&&!confirm('Replace the story in the box?')){e.target.selectedIndex=-1;return}const v=e.target.value,f=v==='x'?'':STARTERS[v][1];try{setText(v==='x'?'':f?await (await fetch(`stories/${encodeURIComponent(f)}.txt`)).text():FIRST);store.set('mine',false);store.set('draft',full())}catch{say('That story could not be loaded. Check your connection and try again.',true)}}
-$('story').addEventListener('input',()=>store.set('mine',true))
+// A whole answer from an AI chat can be pasted into the story box: the title, series and part go to their own fields.
+function whole(){let v=$('story').value;const i=v.search(/^\s*(title|series|music|caption|character)\s*:/im);if(i<0||!/^---\s*$/m.test(v))return;v=v.slice(i);const end=v.search(/^\s*```\s*$/m);if(end>0)v=v.slice(0,end);try{readStory(v);setText(v);$('story').scrollTop=0}catch(e){$('count').textContent=e.message}}
+$('story').addEventListener('input',()=>{store.set('mine',true);whole()})
 setText(store.get('draft')||FIRST)
 // ---- limit (kept in this browser, so it is a gentle limit and not a lock)
 const used=()=>(store.get('made')||[]).filter(t=>Date.now()-t<HOURS*36e5),room=()=>!VIDEOS||used().length<VIDEOS
@@ -57,7 +60,7 @@ $('go').onclick=async()=>{if(!$('story').value.trim())return say('Write a story 
   }catch(e){fail(e)}wake?.release?.();lock(false)}
 async function copy(b,t){const o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{b.textContent='Could not copy'}setTimeout(()=>b.textContent=o,1800)}
 $('copycap').onclick=e=>out&&copy(e.target,out.title+(out.caption?'\n\n'+out.caption:''))
-const FXW=['drop','calm','spirit:blue@leo','aura:purple@leo','versus','slash','impact','speed','crowd','kneeling','hollows','giant','eye','blink','hand','redlight','rain','flash','bell','door','monster','dog','slow','crater']
+const FXW=['drop','calm','spirit:blue@leo','aura:purple@leo','versus','slash','impact','speed','crowd','kneeling','hollows','giant','eye','blink','hand','redlight','rain','flash','bell','door','monster','dog','slow','crater','ufo','money']
 const WORDS=`Only use these words:
 place: ${PLACES.join(', ')}
 time: ${TIMES.join(', ')} (blood is a red sky)
@@ -69,7 +72,7 @@ cam: ${CAMERAS.join(', ')}
 
 Reply with the story text only.`
 $('rate').onclick=async()=>{if(await review())$('rate').textContent='Thank you for your review'}
-for(const [k,n] of [['ask','copy-story-prompt'],['askfight','copy-fight-prompt'],['save','download-video']])$(k).addEventListener('click',()=>hit(n))
+for(const [k,n] of [['ask','copy-story-prompt'],['askown','copy-character-prompt'],['askfight','copy-fight-prompt'],['save','download-video']])$(k).addEventListener('click',()=>hit(n))
 $('askfight').onclick=e=>copy(e.target,`Write a 25 to 35 second anime-style fight for a vertical video with block characters. My two fighters and the reason they fight: [WRITE YOUR IDEA HERE]
 
 The fight has five parts, in this order:
@@ -115,6 +118,44 @@ part: 1
 [place=street time=blood who=leo,hollow do=strike,hit mood=angry fx=versus,drop,aura:blue@leo cam=spin hold=1.5]
 
 ${WORDS}`)
+$('askown').onclick=e=>copy(e.target,`Write a funny 20 to 30 second Short with block characters that you design. My idea: [WRITE YOUR IDEA HERE]
+
+The story has four parts:
+1. A strange first line that nobody expects.
+2. It gets worse.
+3. A surprise.
+4. A last line that goes back to the first line, so people watch it again.
+
+Rules:
+- Original characters and story only. Do not copy anyone from a game, an anime or a film.
+- First, design 2 or 3 characters. One line for each, before the story. Give every character one thing people remember: a colour, a hat, a size.
+- Then 8 to 10 story lines. Short, simple sentences. Every line starts with directions in square brackets.
+- Speech goes in "quotes" and the line needs says=NAME.
+- Speech is always shown close to the face. To show something big (ufo, money, a fall), use a line without words and with hold=1.6 (seconds), or a line without quotes.
+- With two people, do has one action for each of them.
+
+A character line uses only these words:
+character: NAME (one word, 2 to 12 letters, not a name from the who list below)
+skin: ${Object.keys(SKINS).join(', ')}
+hair, tips, eyes, top, legs, shoes: ${Object.keys(COLOR_NAMES).join(', ')}, or a code like #ff7a1f
+style: ${STYLES.join(', ')} (the hair)
+wear: ${WEARS.join(', ')}
+hat: ${HATS.join(', ')}
+size: ${Object.keys(SIZES).join(', ')}
+voice: ${Object.keys(VOICE_NAMES).join(', ')}
+extra: ${EXTRAS.join(', ')}
+music: funny, happy or dark
+
+Format:
+title: ...
+music: funny
+character: max hair=black tips=blue style=messy wear=hoodie top=blue eyes=blue voice=boy
+character: zib skin=green style=none wear=suit top=purple size=big voice=tough extra=antennas
+---
+[place=street time=night who=max do=stand mood=happy fx=none says=max cam=close] "I sold my brother to aliens."
+[place=street time=night who=max,zib do=point,shock mood=happy fx=ufo cam=wide hold=1.6]
+
+${WORDS.replace('who: ','who: your own characters, or ')}`)
 // ---- word buttons: put a direction into the line under the cursor
 const GROUPS=[['Place','place',PLACES],['Time','time',TIMES],['Who','who',CAST],['Action','do',ACTIONS],['Effect','fx',FXW],['Camera','cam',CAMERAS]]
 function put(k,v){const a=$('story'),t=a.value,c=a.selectionStart,s=t.lastIndexOf('\n',c-1)+1,e=(t.indexOf('\n',c)+1||t.length+1)-1;let l=t.slice(s,e);const m=l.match(/^\[([^\]]*)\]\s*/);let p=m?m[1].split(/\s+/).filter(Boolean):[];const body=m?l.slice(m[0].length):l,i=p.findIndex(x=>x.startsWith(k+'=')),list=['who','do','fx'].includes(k)

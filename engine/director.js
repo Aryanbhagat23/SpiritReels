@@ -1,19 +1,26 @@
 // Reads a story file and turns every sentence into a shot.
+import {readCharacter,MOST} from './custom.js'
 export const VOICES={leo:6,mum:3,dad:9,brother:4,girl:1,rex:5,mayor:10,guard:9,monster:10,hollow:5,rival:5,spirit:9,narrator:6}
-export const CAST=Object.keys(VOICES).filter(x=>!['narrator','spirit'].includes(x))
+const BUILT=Object.keys(VOICES).filter(x=>!['narrator','spirit'].includes(x))
+export const CAST=BUILT
 export const PLACES=['street','room','plaza','gate','school','basement','shrine']
 export const TIMES=['day','dusk','night','blood']
 export const ACTIONS=['idle','walk','run','talk','sad','punch','sweep','shock','raise','point','strike','dash','hit','fly','land','jump','float','powerup','kneel','fall','turn','lookup','stand','combo','stagger','block','dodge','kick','launch','clash','beam','teleport','struck']
-export const FX=['number','redlight','bell','door','monster','flash','rain','dog','broom','crowd','switch','nowall','spirit','aura','kneeling','hollows','eye','blink','tears','giant','hand','slash','impact','speed','versus','drop','calm','slow','crater']
+export const FX=['number','redlight','bell','door','monster','flash','rain','dog','broom','crowd','switch','nowall','spirit','aura','kneeling','hollows','eye','blink','tears','giant','hand','slash','impact','speed','versus','drop','calm','slow','crater','ufo','money']
+export const MUSIC=['dark','funny','happy']
 export const COLORS=['red','blue','gold','green','purple','white']
 export const CAMERAS=['push','wide','close','closeside','low','orbit','side','top','bell','wall','sky','behind','spin','rise','crash','pull','tilt','fly','eyes','fist']
 export function readStory(text){
-  text=text.replace(/^\uFEFF/,'').replace(/\r/g,'')
+  text=text.replace(/^\uFEFF/,'').replace(/\r/g,'').replace(/^\s*```\w*\s*$/gm,'')
   const cut=text.search(/^---\s*$/m),meta={}
   if(cut>=0)for(const l of text.slice(0,cut).split('\n')){const m=l.match(/^(\w+)\s*:\s*(.*)$/);if(m)meta[m[1].toLowerCase()]=m[2].trim()}
   const lines=(cut>=0?text.slice(cut).replace(/^---\s*/,''):text).split('\n').map(s=>s.trim()).filter(Boolean)
-  if(!lines.length)throw Error('The story has no lines after the --- line.')
-  return {meta,lines}}
+  const own=/^character\s*:\s*/i,chars=[];for(const l of text.split('\n').map(s=>s.trim()).filter(s=>own.test(s)))chars.push({...readCharacter(l.replace(own,''),[...Object.keys(VOICES),...chars.map(c=>c.name)]),line:l})
+  if(chars.length>MOST)throw Error(`A story can have ${MOST} of your own characters.`)
+  if(meta.music&&!MUSIC.includes(meta.music=meta.music.toLowerCase()))throw Error(`Unknown music "${meta.music}". Use ${MUSIC.join(', ')}.`)
+  const said=lines.filter(l=>!own.test(l));delete meta.character
+  if(!said.length)throw Error('The story has no lines after the --- line.')
+  return {meta,lines:said,chars}}
 const has=(s,...w)=>w.some(x=>new RegExp('\\b('+x+')\\b','i').test(s))
 function tags(l){const o={};const m=l.match(/^\[([^\]]*)\]\s*/);if(m)for(const p of m[1].split(/\s+/)){const i=p.indexOf('=');if(i>0)o[p.slice(0,i).toLowerCase()]=p.slice(i+1).toLowerCase()}return [o,m?l.slice(m[0].length):l]}
 function guess(s,st){
@@ -25,28 +32,29 @@ function guess(s,st){
   if(has(s,'under our floor','basement','underground','tunnel'))st.place='basement'
   if(has(s,'night','midnight','dark','sleep'))st.time='night'
   if(has(s,'morning','breakfast','noon','school'))st.time='day'}
-function people(s){const w=[];for(const [k,r] of [['mum','mum|mom|mother'],['dad','dad|father'],['brother','brother'],['girl','girl|sister|maya'],['rex','rex|bully|rival'],['mayor','mayor'],['guard','guard|old man']])if(has(s,r))w.push(k)
+function people(s,own=[]){const w=own.filter(k=>has(s,k));for(const [k,r] of [['mum','mum|mom|mother'],['dad','dad|father'],['brother','brother'],['girl','girl|sister|maya'],['rex','rex|bully|rival'],['mayor','mayor'],['guard','guard|old man']])if(has(s,r))w.push(k)
   if(has(s,'I','me','my','we','our')||!w.length)w.unshift('leo');return w.slice(0,3)}
 function act(s){if(has(s,'ran','run','running','followed','chase'))return 'run';if(has(s,'walk','walked','went','comes?','came'))return 'walk';if(has(s,'punch','hit','threw','throw'))return 'punch';if(has(s,'sweeps?','swept','broom'))return 'sweep';if(has(s,'shaking','sad','cry','crying','alone','nobody'))return 'sad';if(has(s,'exploded','vanish','gone','never','forever','silence'))return 'shock';return 'idle'}
 function effects(s){const f=[];const n=s.match(/\b(\d{1,5})\b/);if(has(s,'number','level','wrist'))f.push('number:'+(n?n[1]:'0'));if(has(s,'rain','raining'))f.push('rain');if(has(s,'bell rang','bell rings','bell'))f.push('bell');if(has(s,'monster'))f.push('monster');if(has(s,'exploded','punch'))f.push('flash');if(has(s,'dog'))f.push('dog');if(has(s,'broom','sweeps?'))f.push('broom');if(has(s,'everybody','everyone','whole street','whole town','crowd'))f.push('crowd');if(has(s,'red'))f.push('redlight');if(has(s,'door'))f.push('door');if(has(s,'switch'))f.push('switch');return f}
 const CAMS=['push','wide','close','low','orbit','side']
-export function direct(lines){
+export function direct(lines,chars=[]){
+  const own=chars.map(c=>c.name),CAST=[...BUILT,...own]
   const st={place:'street',time:'dusk'},out=[];let c=0
   lines.forEach((raw,li)=>{
     const [t,l]=tags(raw);guess(l,st)
-    if(t.place){if(!PLACES.includes(t.place))throw Error(`Line ${li+1}: unknown place "${t.place}". Use ${PLACES.join(', ')}.`);st.place=t.place}
-    if(t.time){if(!TIMES.includes(t.time))throw Error(`Line ${li+1}: unknown time "${t.time}". Use ${TIMES.join(', ')}.`);st.time=t.time}
-    if(t.cam&&!CAMERAS.includes(t.cam))throw Error(`Line ${li+1}: unknown camera "${t.cam}". Use ${CAMERAS.join(', ')}.`)
-    const who=t.who?t.who.split(','):people(l);for(const w of who)if(!CAST.includes(w))throw Error(`Line ${li+1}: unknown character "${w}". Use ${CAST.join(', ')}.`)
-    for(const f of (t.fx||'').split(','))if(f&&f!=='none'&&!FX.includes(f.split(':')[0]))throw Error(`Line ${li+1}: unknown effect "${f}". Use ${FX.join(', ')}.`)
-    for(const f of (t.fx||'').split(','))if(/^(spirit|aura)/.test(f)){const [,c,w]=f.match(/^\w+:(\w+)@(\w+)$/)||[];if(!COLORS.includes(c)||!CAST.includes(w))throw Error(`Line ${li+1}: write "${f.split(':')[0]}" as ${f.split(':')[0]}:blue@leo. Colours: ${COLORS.join(', ')}.`)}
-    const dos=t.do?t.do.split(','):[];for(const a of dos)if(!ACTIONS.includes(a))throw Error(`Line ${li+1}: unknown action "${a}". Use ${ACTIONS.join(', ')}.`)
+    if(t.place){if(!PLACES.includes(t.place))throw Error(`Line ${li+1+chars.length}: unknown place "${t.place}". Use ${PLACES.join(', ')}.`);st.place=t.place}
+    if(t.time){if(!TIMES.includes(t.time))throw Error(`Line ${li+1+chars.length}: unknown time "${t.time}". Use ${TIMES.join(', ')}.`);st.time=t.time}
+    if(t.cam&&!CAMERAS.includes(t.cam))throw Error(`Line ${li+1+chars.length}: unknown camera "${t.cam}". Use ${CAMERAS.join(', ')}.`)
+    const who=t.who?t.who.split(','):people(l,own);for(const w of who)if(!CAST.includes(w))throw Error(`Line ${li+1+chars.length}: unknown character "${w}". Use ${CAST.join(', ')}.`)
+    for(const f of (t.fx||'').split(','))if(f&&f!=='none'&&!FX.includes(f.split(':')[0]))throw Error(`Line ${li+1+chars.length}: unknown effect "${f}". Use ${FX.join(', ')}.`)
+    for(const f of (t.fx||'').split(','))if(/^(spirit|aura)/.test(f)){const [,c,w]=f.match(/^\w+:(\w+)@(\w+)$/)||[];if(!COLORS.includes(c)||!CAST.includes(w))throw Error(`Line ${li+1+chars.length}: write "${f.split(':')[0]}" as ${f.split(':')[0]}:blue@leo. Colours: ${COLORS.join(', ')}.`)}
+    const dos=t.do?t.do.split(','):[];for(const a of dos)if(!ACTIONS.includes(a))throw Error(`Line ${li+1+chars.length}: unknown action "${a}". Use ${ACTIONS.join(', ')}.`)
     const fxs=t.fx?t.fx.split(',').filter(x=>x!=='none'):null,once=['drop','calm','blink','hand','slash','impact','flash']
-    if(!l.trim()){const h=+t.hold;if(!(h>=.3&&h<=6))throw Error(`Line ${li+1}: a line without words needs hold=1.5 (seconds, 0.3 to 6).`);const a=dos.length?dos:['idle'];out.push({text:'',hold:h,quote:false,voice:'narrator',place:st.place,time:st.time,who,act:a[0],acts:a,mood:t.mood||'',fx:fxs||[],cam:t.cam||CAMS[c++%CAMS.length]});return}
+    if(!l.trim()){const h=+t.hold;if(!(h>=.3&&h<=6))throw Error(`Line ${li+1+chars.length}: a line without words needs hold=1.5 (seconds, 0.3 to 6).`);const a=dos.length?dos:['idle'];out.push({text:'',hold:h,quote:false,voice:'narrator',place:st.place,time:st.time,who,act:a[0],acts:a,mood:t.mood||'',fx:fxs||[],cam:t.cam||CAMS[c++%CAMS.length]});return}
     const units=[];for(const part of l.split(/([“"][^”"]+[”"])/)){if(!part.trim())continue;const q=/^[“"]/.test(part.trim())
       const clean=part.replace(/[“”"]/g,'').trim();if(!/\w/.test(clean))continue
       for(const s of clean.match(/[^.!?…]+[.!?…]*/g)||[clean]){const x=s.trim();if(!/\w/.test(x))continue;const p=units.at(-1);if(p&&p.q===q&&(x.length<14||p.x.length<14)&&p.x.length+x.length<46)p.x+=' '+x;else units.push({x,q})}}
-    const spk=t.says||people(l).find(w=>w!=='leo')||'leo';if(spk!=='spirit'&&!CAST.includes(spk))throw Error(`Line ${li+1}: unknown speaker "${spk}".`)
+    const spk=t.says||people(l,own).find(w=>w!=='leo')||'leo';if(spk!=='spirit'&&!CAST.includes(spk))throw Error(`Line ${li+1+chars.length}: unknown speaker "${spk}".`)
     units.forEach((u,i)=>{const far=spk==='spirit',on=u.q&&!far,ac=on?['talk']:dos.length?dos:[act(l)],cam=((i===0||far)&&t.cam)||(on?(c%2?'close':'closeside'):CAMS[c%CAMS.length]);c++
       out.push({text:u.x,quote:u.q,voice:u.q?spk:'narrator',place:st.place,time:st.time,who:on?[spk]:who,carry:!on&&i>0&&ac.some(a=>['fall','turn','kneel','land','powerup','float','fly','jump'].includes(a)),
         act:ac[0],acts:ac,mood:t.mood||(u.q&&['sad','shock'].includes(dos[0])?dos[0]:''),fx:fxs?fxs.filter(f=>i===0||!once.includes(f)):effects(l),cam})})})

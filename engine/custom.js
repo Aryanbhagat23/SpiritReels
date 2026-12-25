@@ -1,0 +1,22 @@
+// Characters written in the story: "character: tim hair=#b8501a style=messy top=orange size=small voice=kid"
+export const COLOR_NAMES={black:'#1c1a24',white:'#f2f2f6',grey:'#8b8b94',red:'#d8343a',orange:'#ff7a1f',yellow:'#ffc93a',green:'#3fae5a',blue:'#2f6fd6',navy:'#1c2748',cyan:'#38c8e8',purple:'#7a4fd8',pink:'#ff6fa8',brown:'#6b3f26',blond:'#e8c060'}
+export const SKINS={light:'#fbdcc0',peach:'#f6c8a0',tan:'#e2a679',brown:'#b97a50',dark:'#8a5636',green:'#74dd72',blue:'#6cb8f0',purple:'#a98af0',red:'#e8605a',grey:'#b8bac8',gold:'#f0c040'}
+export const STYLES=['short','messy','long','pony','none']
+export const WEARS=['suit','hoodie','blouse','plaid','stripe','varsity','police','plain']
+export const HATS=['none','beanie','top','police']
+export const SIZES={small:.78,normal:1,big:1.15,giant:1.42}
+export const VOICE_NAMES={boy:6,kid:4,girl:1,woman:3,man:9,tough:5,old:10}
+export const EXTRAS=['none','glasses','beard','lashes','blush','antennas','horns','ears','crown']
+export const MOST=4
+const FIELDS=['skin','hair','tips','style','eyes','wear','top','legs','shoes','hat','size','voice','extra']
+export function readCharacter(text,taken=[]){
+  const [raw='',...parts]=text.trim().toLowerCase().split(/\s+/),name=raw.replace(/[,;]$/,''),bad=m=>{throw Error(`Character "${name}": ${m}`)}
+  if(!/^[a-z]{2,12}$/.test(name))throw Error('A character needs a one-word name with 2 to 12 letters, for example: character: tim hair=brown top=orange')
+  if(taken.includes(name))bad('that name is already used. Pick another name.')
+  const v={};for(const p of parts){const i=p.indexOf('='),k=p.slice(0,i),x=p.slice(i+1).replace(/[,;]$/,'');if(i<1||!x)bad(`"${p}" should look like hair=brown.`);if(!FIELDS.includes(k))bad(`unknown word "${k}". Use ${FIELDS.join(', ')}.`);v[k]=x}
+  const color=(k,d,names=COLOR_NAMES)=>{const x=v[k]??d;if(Object.hasOwn(names,x))return names[x];if(/^#[0-9a-f]{6}$/.test(x))return x;return bad(`unknown ${k} colour "${x}". Use ${Object.keys(names).join(', ')}, or a code like #ff7a1f.`)}
+  const pick=(k,d,list)=>{const x=v[k]??d;return list.includes(x)?x:bad(`unknown ${k} "${x}". Use ${list.join(', ')}.`)}
+  const extra=(v.extra||'none').split(',').filter(Boolean);for(const x of extra)if(!EXTRAS.includes(x))bad(`unknown extra "${x}". Use ${EXTRAS.join(', ')}.`)
+  const style=pick('style','messy',STYLES),hat=pick('hat','none',HATS),has=x=>extra.includes(x)?1:0,top=color('top','blue')
+  return {name,sid:VOICE_NAMES[pick('voice','boy',Object.keys(VOICE_NAMES))],look:{id:'own-'+name,letter:name[0].toUpperCase(),skin:parseInt(color('skin','peach',SKINS).slice(1),16),eye:color('eyes','blue'),hair:color('hair','brown'),...(v.tips?{hair2:color('tips')}:{}),style:style==='none'?'short':style,bald:style==='none',
+    wear:pick('wear','hoodie',WEARS),top,trim:'#f2f2f6',legs:color('legs','navy'),...(v.shoes?{shoe:color('shoes')}:{}),...(hat!=='none'?{hat,hatc:top}:{}),glasses:has('glasses'),beard:has('beard'),lash:has('lashes'),blush:has('blush'),antennas:has('antennas'),horns:has('horns'),ears:has('ears'),crown:has('crown'),s:SIZES[pick('size','normal',Object.keys(SIZES))]}}}

@@ -1,0 +1,16 @@
+title: I Sold My Brother To Aliens
+music: funny
+caption: What should I sell next?\n\n#shorts #animation #funny #story
+character: max hair=black tips=blue style=messy wear=hoodie top=blue eyes=blue voice=boy
+character: tim hair=#b8501a tips=orange style=messy wear=hoodie top=orange eyes=green size=small voice=kid extra=blush
+character: zib skin=green style=none wear=suit top=purple legs=purple eyes=purple size=big voice=tough extra=antennas
+---
+[place=street time=night who=max do=stand mood=happy fx=none says=max cam=close] "I sold my brother to aliens."
+[place=street time=night who=max,tim do=point,float mood=happy,shock fx=ufo cam=wide hold=1.7]
+[place=street time=night who=max do=stand mood=happy fx=none says=max cam=closeside] "For one dollar."
+[place=street time=night who=zib do=stand mood=angry fx=none says=zib cam=close] "No refunds."
+[place=street time=day who=max,zib do=shock,land mood=shock,sad fx=impact cam=wide] The next morning, they came back.
+[place=street time=day who=tim do=raise mood=happy fx=none says=tim cam=close] "I painted their spaceship!"
+[place=street time=day who=zib do=sad mood=sad fx=none says=zib cam=closeside] "Take him back. Please."
+[place=street time=day who=max do=raise mood=happy fx=money cam=low] They paid me one hundred dollars.
+[place=street time=night who=max do=stand mood=happy fx=none says=max cam=close] "So, I sold him again."

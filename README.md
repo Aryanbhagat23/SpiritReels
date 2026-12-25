@@ -39,6 +39,8 @@ Every night at midnight, a red door appears on my street.
 
 Plain sentences work on their own. Square brackets let you direct a line: `place`, `time`, `who`, `do`, `mood`, `fx`, `cam`, and `says` for the speaker. A line without words needs `hold=` and a number of seconds. The site lists every word you can use.
 
+Make your own people with a `character:` line above the story, for example `character: zib skin=green style=none top=purple size=big voice=tough extra=antennas`. `engine/custom.js` has every word it understands.
+
 Fights use `fx=versus` and one action for each person, for example `do=combo,stagger`, `do=kick,launch`, `do=teleport,struck` or `do=beam,block`. The starter story "Count Mine" is a full example.
 
 ## Settings
