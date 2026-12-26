@@ -4,8 +4,9 @@ import {town,rnd,LAMP,WIN} from './town.js'
 import * as A from './aura.js'
 import {events,rate} from './beats.js'
 const {w:W=1080,h:H=1920}=window.STAGE||{},WIDE=W>H,out=document.getElementById('c');out.width=W;out.height=H
-const g2=out.getContext('2d'),R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}),gx=R.getContext(),di=gx.getExtension('WEBGL_debug_renderer_info'),soft=/swiftshader|llvmpipe|basic render|software/i.test(gx.getParameter(di?di.UNMASKED_RENDERER_WEBGL:gx.RENDERER))
-window.soft=soft;R.setSize(soft?W*2/3:W,soft?H*2/3:H,false);g2.imageSmoothingQuality='high';R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.toneMapping=T.NeutralToneMapping
+const g2=out.getContext('2d'),R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}),gx=window.GL=R.getContext(),di=gx.getExtension('WEBGL_debug_renderer_info'),soft=/swiftshader|llvmpipe|basic render|software/i.test(gx.getParameter(di?di.UNMASKED_RENDERER_WEBGL:gx.RENDERER))
+window.soft=soft;const lite=soft||window.LIGHT;R.setSize(lite?W*2/3:W,lite?H*2/3:H,false);let back=null;R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();back={};back.p=new Promise(r=>back.ok=r)});R.domElement.addEventListener('webglcontextrestored',()=>{const b=back;back=null;b?.ok(true)});
+const whole=async()=>{if(back&&!await Promise.race([back.p,new Promise(r=>setTimeout(r,12000))]))throw Object.assign(Error('The graphics of this device ran out of memory. Close other tabs, reload the page and try again.'),{lost:true})};g2.imageSmoothingQuality='high';R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.toneMapping=T.NeutralToneMapping
 await document.fonts.load('800 90px Poppins')
 const IM={};await Promise.all(['asphalt','paving','brick','brick2','grass','wood','plaster','roof','planks','square'].flatMap(n=>[n,n+'_n']).concat('cloth','denim','sky_day','sky_dusk').map(n=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{IM[n]=i;ok()};i.onerror=()=>no(Error('missing picture '+n));i.src=new URL('../assets/',import.meta.url)+`${n}.jpg`})))
 setImages(IM);const S=new T.Scene(),cam=new T.PerspectiveCamera(58,W/H,.1,400),P=town(IM,S)
@@ -112,7 +113,7 @@ for(const k in nums)nums[k].visible=false
  const sh=(('flash' in fx||'monster' in fx)?.2*Math.max(.1,1-(t-s.t0)*1.5):0)+shake,lim={room:9.3,school:9,basement:8.5}[s.place]||40;p[0]=Math.max(-lim,Math.min(lim,p[0]))+Math.sin(t*1.1)*.06
  cam.fov=fv;cam.updateProjectionMatrix();cam.position.set(p[0]+Math.sin(t*61)*sh,p[1]+Math.cos(t*53)*sh,p[2]);cam.lookAt(...l);cam.rotateZ(s.cam==='tilt'?.16:s.cam==='crash'?-.05:0);cam.updateMatrixWorld();fill.position.set(p[0]-2,p[1]+1.5,p[2]-1);fill.color.set(red?0xffc0c0:s.time==='blood'?0xffd8d0:s.time==='night'?0xdfe6ff:0xfff4e8);fill.intensity=s.time==='blood'?85:s.time==='night'?(cl?42:65):s.place==='basement'?60:26
  return {fx,ev,tl,acts,lead,vs}}
-window.frame=async t=>{let i=shots.findIndex(s=>t<s.t1);if(i<0)i=shots.length-1;const s=shots[i],u=Math.min(1,Math.max(0,(t-s.t0)/(s.t1-s.t0))),{fx,ev,tl,acts,lead,vs}=setup(s,i,t,u);R.render(S,cam);g2.drawImage(R.domElement,0,0,W,H)
+window.frame=async t=>{await whole();let i=shots.findIndex(s=>t<s.t1);if(i<0)i=shots.length-1;const s=shots[i],u=Math.min(1,Math.max(0,(t-s.t0)/(s.t1-s.t0))),{fx,ev,tl,acts,lead,vs}=setup(s,i,t,u);R.render(S,cam);if(gx.isContextLost()){await new Promise(r=>setTimeout(r,50));return window.frame(t)}g2.drawImage(R.domElement,0,0,W,H)
  const mag=marks.length||acts.includes('beam')||s.fx.some(f=>/^(spirit|eye|blink|giant|hand|slash|impact|speed|hollows)/.test(f)),nite=['night','blood'].includes(s.time)
  const rush=(acts[0]==='dash'||acts[0]==='clash')&&tl<.4/rate(s)?1:acts[0]==='run'&&'speed' in fx?.5:0;if(rush){g2.save();g2.globalAlpha=.32*rush;const z=s.cam==='side'?0:1;for(let k=1;k<4;k++){const e=1+.035*k*z;g2.drawImage(out,W/2-W/2*e+(z?0:k*16),H*.45-H*.45*e,W*e,H*e)}g2.restore()}
  if(mag||nite){gs.filter='brightness(.82) contrast(2.6) saturate(1.5) blur(4px)';gs.drawImage(out,0,0,135,240);gs.filter='none';g2.save();g2.globalCompositeOperation='screen';g2.globalAlpha=nite?(mag?.5:.25):.2;g2.drawImage(small,0,0,W,H);g2.restore()}

@@ -5,14 +5,20 @@ export {readStory,direct}
 export const FPS=24,RATE=24000
 const {w:W=1080,h:H=1920}=window.STAGE||{}
 export class Stopped extends Error{}
-let vw,seq=0;const wait=new Map()
-function voice(q,onLoad){
-  if(!vw){vw=new Worker(new URL('./voice.worker.js',import.meta.url),{type:'module'});vw.onerror=e=>{for(const w of wait.values())w.no(Error('The voice could not start. '+(e.message||'Reload the page and try again.')));wait.clear();vw=null}
-    vw.onmessage=e=>{const d=e.data;if(d.t==='load'){for(const w of wait.values())w.onLoad?.(d);return}const w=wait.get(d.id);wait.delete(d.id);d.t==='error'?w?.no(Error(d.error)):w?.ok(d)}}
-  return new Promise((ok,no)=>{const id=++seq;wait.set(id,{ok,no,onLoad});vw.postMessage({id,...q})})}
+// Phones have little memory, so they load one big thing at a time and draw smaller.
+export const PHONE=navigator.userAgentData?.mobile??/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+let seq=0;const crew=[]
+function hire(i){const w=new Worker(new URL('./voice.worker.js',import.meta.url),{type:'module'}),me=crew[i]={w,jobs:new Map()}
+  const lose=m=>{if(crew[i]===me)crew[i]=null;w.terminate();for(const j of me.jobs.values())j.no(m);me.jobs.clear()};me.lose=lose
+  w.onerror=e=>lose(Error('The voice could not start. '+(e.message||'Reload the page and try again.')))
+  w.onmessage=e=>{const d=e.data;if(d.t==='load'||d.t==='retry'){for(const j of me.jobs.values())j.onLoad?.(d);return}const j=me.jobs.get(d.id);me.jobs.delete(d.id);d.t==='error'?j?.no(Error(d.error)):j?.ok(d)};return me}
+const voice=(q,onLoad,i=0)=>new Promise((ok,no)=>{const id=++seq,me=crew[i]||hire(i);me.jobs.set(id,{ok,no,onLoad});me.w.postMessage({id,...q})})
+export const closeVoices=()=>{for(const c of [...crew])c?.lose(new Stopped())}
+// Starts getting the voice early, so it is ready sooner.
+export const warm=()=>{voice({warm:1}).catch(()=>{})}
 const trim=a=>{let s=0,e=a.length;while(s<e&&Math.abs(a[s])<.012)s++;while(e>s&&Math.abs(a[e-1])<.012)e--;return a.slice(Math.max(0,s-480),Math.min(a.length,e+960))}
-export const speak=async(text,who,onLoad,sid)=>trim((await voice({text,sid:sid??VOICES[who]??6,speed:who==='spirit'?1.18:who==='narrator'?1.12:1.05},onLoad)).a)
-let scene;export function openScene(){return scene??=import('./engine/scene.js').catch(e=>{scene=null;throw Error('The 3D scene could not start. '+e.message)})}
+export const speak=async(text,who,onLoad,sid,i)=>trim((await voice({text,sid:sid??VOICES[who]??6,speed:who==='spirit'?1.18:who==='narrator'?1.12:1.05},onLoad,i)).a)
+let scene;export function openScene(){window.LIGHT??=PHONE;return scene??=import('./engine/scene.js').catch(e=>{scene=null;throw Error('The 3D scene could not start. '+e.message)})}
 // Gives every shot its start and end time. With no voices yet, times are estimated from the text.
 export function time(shots,meta,len){let t=.05;shots.forEach((s,i)=>{const d=s.text?len?.(i)??Math.max(.8,s.text.length/16):s.hold-.09;s.t0=i?t:0;s.t1=t+d+.09;s.caps=[];if(s.text){const ws=words(s.text),tot=ws.reduce((a,w)=>a+w.length+2,0);let c=t;s.caps=ws.map(x=>{const a=c;c+=d*(x.length+2)/tot;return {x,a,b:c}});s.caps.at(-1).b=s.t1}t=s.t1})
   if(meta)shots[0].meta={series:meta.series,part:meta.part,last:meta.last};shots.at(-1).t1=t+=meta?.series?1.7:.7;return t}
@@ -33,14 +39,24 @@ export async function encode(len,draw,sound,{v,a},on,stopped=()=>false){
   let bad;const err=e=>bad=e,ve=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:err}),ae=new AudioEncoder({output:(c,m)=>mux.addAudioChunk(c,m),error:err})
   try{ve.configure(v);ae.configure(a)
     const n=Math.min(sound[0].length,Math.round(N/FPS*48000)),B=4800;for(let i=0;i<n;i+=B){const k=Math.min(B,n-i),d=new Float32Array(k*2);d.set(sound[0].subarray(i,i+k),0);d.set(sound[1].subarray(i,i+k),k);const x=new AudioData({format:'f32-planar',sampleRate:48000,numberOfFrames:k,numberOfChannels:2,timestamp:Math.round(i/48000*1e6),data:d});ae.encode(x);x.close()}
-    for(let f=0;f<N;f++){if(stopped())throw new Stopped();if(bad)throw bad;const c=await draw(f/FPS),x=new VideoFrame(c,{timestamp:Math.round(f/FPS*1e6),duration:Math.round(1e6/FPS)});ve.encode(x,{keyFrame:f%48===0});x.close();while(ve.encodeQueueSize>3&&!bad)await new Promise(r=>{ve.addEventListener('dequeue',r,{once:true});if(ve.encodeQueueSize<=3)r()});on?.((f+1)/N);await rest()}
+    for(let f=0;f<N;f++){if(stopped())throw new Stopped();if(bad)throw bad;const c=await draw(f/FPS),x=new VideoFrame(c,{timestamp:Math.round(f/FPS*1e6),duration:Math.round(1e6/FPS)});ve.encode(x,{keyFrame:f%48===0});x.close();for(const t0=Date.now();ve.encodeQueueSize>3&&!bad;){await new Promise(r=>{ve.addEventListener('dequeue',r,{once:true});setTimeout(r,500);if(ve.encodeQueueSize<=3)r()});if(stopped())throw new Stopped();if(Date.now()-t0>4e4)throw Error('The video encoder stopped answering.')}on?.((f+1)/N,c);await rest()}
     await ve.flush();await ae.flush();if(bad)throw bad;mux.finalize();return new Blob([mux.target.buffer],{type:'video/mp4'})
   }finally{for(const e of [ve,ae])if(e.state!=='closed')e.close()}}
-// on(step, fraction 0..1, note)
+// The computer's own video chip is fast but can fail. Then the same video is made again without it.
+async function save(len,sound,can,on,stopped){try{return await encode(len,window.frame,sound,can,on,stopped)}catch(e){if(e instanceof Stopped||e.lost)throw e;console.warn(e);const v=await pick(VideoEncoder,[{...can.v,hardwareAcceleration:'prefer-software'},{...can.v,bitrate:5e6}]);if(!v)throw e;return encode(len,window.frame,sound,{...can,v},on,stopped)}}
+// Without a graphics card the first picture blocks the page for a while, so nothing is drawn early there.
+let weak=null;const slow=()=>{if(weak===null){const g=document.createElement('canvas').getContext('webgl2'),d=g?.getExtension('WEBGL_debug_renderer_info');weak=!g||/swiftshader|llvmpipe|basic render|software/i.test(g.getParameter(d?d.UNMASKED_RENDERER_WEBGL:g.RENDERER));g?.getExtension('WEBGL_lose_context')?.loseContext()}return weak}
+const two=async()=>{if(PHONE||(navigator.deviceMemory??4)<8||(navigator.hardwareConcurrency||2)<6)return false;try{return !!await (await caches.open('spiritreel-voice-1')).match(new URL('./voice/model.3',import.meta.url).href)}catch{return false}}
+// on(step, fraction 0..1, note). Steps: load, voice, scene, music, picture
 export async function make(text,{on=()=>{},stopped=()=>false,own,volume}={}){
   const {meta,lines,chars}=readStory(text),shots=direct(lines,chars),can=await canMake();if(!can.ok)throw Error('This browser cannot save videos. Open this page in Chrome or Edge on a computer.')
-  const check=()=>{if(stopped())throw new Stopped()},talk=shots.filter(s=>s.text),clips=new Map();let k=0
-  for(const s of talk){check();on('voice',k/talk.length);clips.set(s,await speak(s.text,s.voice,d=>on('load',d.got/d.all,d.starting),chars.find(c=>c.name===s.voice)?.sid));k++}
+  const check=()=>{if(stopped())throw new Stopped()},talk=shots.filter(s=>s.text),clips=new Map(),todo=[...talk]
+  // While the voices are made, the scenes get ready and can already be seen.
+  let enough=false,show=null;const look=()=>{if(PHONE||show||slow())return;show=previews(text,(c,i,s,n)=>on('scene',i/n,c),()=>enough||stopped()).catch(()=>{})}
+  const ear=setInterval(()=>{if(stopped())closeVoices()},150)
+  const say=async(s,i)=>{clips.set(s,await speak(s.text,s.voice,d=>{if(i)return;look();on('load',d.t==='retry'?null:d.got/d.all,d.starting)},chars.find(c=>c.name===s.voice)?.sid,i));on('voice',clips.size/talk.length)}
+  const run=async i=>{while(todo.length){check();const s=todo.shift();try{await say(s,i)}catch(e){if(!i)throw e;todo.unshift(s);return}}}
+  try{on('voice',0);look();if(todo.length)await say(todo.shift(),0);const helper=todo.length>3&&await two();await Promise.all([run(0),helper?run(1):0]);await run(0)}finally{clearInterval(ear);enough=true;if(PHONE)closeVoices();else crew[1]?.lose(new Stopped())}
   const real=s=>clips.get(s).length/(s.voice==='spirit'?.74:1)/RATE+(s.voice==='spirit'?.4:0),len=time(shots,meta,i=>real(shots[i]));if(len>180)throw Error(`This story is ${Math.round(len)} seconds long. Keep it under 3 minutes.`)
   check();on('music',0);if(!own&&meta.music&&meta.music!=='dark')own=await tune(meta.music);const parts=talk.map(s=>({at:s.t0||.05,a:clips.get(s),deep:s.voice==='spirit'})),{ch:sound,lufs}=await mix(shots,len,parts,own,volume??(+meta.volume||undefined))
-  check();on('picture',0);await openScene();window.setShots(shots,chars);const blob=await encode(len,window.frame,sound,can,x=>on('picture',x,window.soft),stopped);return {blob,meta,len,lufs,shots,aac:can.a.codec!=='opus',title:meta.title||lines[0].replace(/^\[[^\]]*\]\s*/,'').slice(0,95),caption:(meta.caption||'').replaceAll('\\n','\n')}}
+  await show;check();on('picture',0);await openScene();window.setShots(shots,chars);const blob=await save(len,sound,can,(x,c)=>on('picture',x,c),stopped);return {blob,meta,len,lufs,shots,aac:can.a.codec!=='opus',title:meta.title||lines[0].replace(/^\[[^\]]*\]\s*/,'').slice(0,95),caption:(meta.caption||'').replaceAll('\\n','\n')}}
