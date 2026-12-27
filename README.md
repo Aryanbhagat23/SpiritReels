@@ -61,7 +61,7 @@ The same file has the address and code of the visitor counter ([GoatCounter](htt
 
 ## Update line
 
-The line at the top of the page comes from `news.js`. When you add something new, put one line at the start of that list.
+The line at the top of the page comes from `news.js`. Put only the big new things there, at the start of the list. Small fixes do not belong in it.
 
 ## Licence
 
