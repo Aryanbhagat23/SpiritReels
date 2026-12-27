@@ -43,7 +43,9 @@ Choose who tells the story under **Storyteller voice**: Classic, Fast rant, Fast
 
 Or choose **My own voice** and read the story yourself, one line at a time. You can also add one voice file with a short pause after every line, and SpiritReels cuts it into lines. Lines that you skip use the computer voice. The recordings are kept in your own browser and never sent anywhere. The code is in `record.js` and `myvoice.js`, and `node test/myvoice.mjs record` checks it.
 
-Make your own people with a `character:` line above the story, for example `character: zib skin=green style=none top=purple size=big voice=tough extra=antennas`. `engine/custom.js` has every word it understands.
+The **character maker** (`studio.js`, drawn by `engine/stand.js`) lets people tap to design a person, see every move and choose a voice. It writes a `character:` line for them. With `as=leo` that person takes Leo's part in the whole story.
+
+You can also write it yourself: make your own people with a `character:` line above the story, for example `character: zib skin=green style=none top=purple size=big voice=tough extra=antennas`. `engine/custom.js` has every word it understands.
 
 Fights use `fx=versus` and one action for each person, for example `do=combo,stagger`, `do=kick,launch`, `do=teleport,struck` or `do=beam,block`. The starter story "Count Mine" is a full example.
 

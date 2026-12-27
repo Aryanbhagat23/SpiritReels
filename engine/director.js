@@ -3,10 +3,12 @@ import {readCharacter,MOST} from './custom.js'
 export const VOICES={leo:6,mum:3,dad:9,brother:4,girl:1,rex:5,mayor:10,guard:9,monster:10,hollow:5,rival:5,spirit:9,narrator:6}
 const BUILT=Object.keys(VOICES).filter(x=>!['narrator','spirit'].includes(x))
 export const CAST=BUILT
-export const PLACES=['street','room','plaza','gate','school','basement','shrine']
-export const TIMES=['day','dusk','night','blood']
-export const ACTIONS=['idle','walk','run','talk','sad','punch','sweep','shock','raise','point','strike','dash','hit','fly','land','jump','float','powerup','kneel','fall','turn','lookup','stand','combo','stagger','block','dodge','kick','launch','clash','beam','teleport','struck']
-export const FX=['number','redlight','bell','door','monster','flash','rain','dog','broom','crowd','switch','nowall','spirit','aura','kneeling','hollows','eye','blink','tears','giant','hand','slash','impact','speed','versus','drop','calm','slow','crater','ufo','money']
+export const PLACES=['street','room','plaza','gate','school','basement','shrine','forest','beach','rooftop','arena','snow','castle','volcano','moon']
+export const TIMES=['day','dusk','night','blood','dream','storm']
+export const ACTIONS=['idle','walk','run','talk','sad','punch','sweep','shock','raise','point','strike','dash','hit','fly','land','jump','float','powerup','kneel','fall','turn','lookup','stand','combo','stagger','block','dodge','kick','launch','clash','beam','teleport','struck','wave','laugh','cry','cheer','clap','dance','spin','think','shrug','bow','salute','sit','sleep','sneak','shiver','throw','ready','backflip','cartwheel','roll','spinkick','uppercut','slam','cast','soar']
+// a person can do these while they speak
+const WHILE=new Set(['wave','laugh','cry','cheer','clap','dance','think','shrug','bow','salute','sit','sneak','shiver','ready','cast','soar'])
+export const FX=['number','redlight','bell','door','monster','flash','rain','dog','broom','crowd','switch','nowall','spirit','aura','kneeling','hollows','eye','blink','tears','giant','hand','slash','impact','speed','versus','drop','calm','slow','crater','ufo','money','hands','shield','portal','lightning','snow','embers','petals','confetti']
 export const MUSIC=['dark','funny','happy']
 export const COLORS=['red','blue','gold','green','purple','white']
 export const CAMERAS=['push','wide','close','closeside','low','orbit','side','top','bell','wall','sky','behind','spin','rise','crash','pull','tilt','fly','eyes','fist']
@@ -15,7 +17,8 @@ export function readStory(text){
   const cut=text.search(/^---\s*$/m),meta={}
   if(cut>=0)for(const l of text.slice(0,cut).split('\n')){const m=l.match(/^(\w+)\s*:\s*(.*)$/);if(m)meta[m[1].toLowerCase()]=m[2].trim()}
   const lines=(cut>=0?text.slice(cut).replace(/^---\s*/,''):text).split('\n').map(s=>s.trim()).filter(Boolean)
-  const own=/^character\s*:\s*/i,chars=[];for(const l of text.split('\n').map(s=>s.trim()).filter(s=>own.test(s)))chars.push({...readCharacter(l.replace(own,''),[...Object.keys(VOICES),...chars.map(c=>c.name)]),line:l})
+  const own=/^character\s*:\s*/i,chars=[];for(const l of text.split('\n').map(s=>s.trim()).filter(s=>own.test(s)))chars.push({...readCharacter(l.replace(own,''),[...Object.keys(VOICES),...chars.map(c=>c.name)],CAST),line:l})
+  for(const c of chars)if(c.as&&chars.find(x=>x.as===c.as)!==c)throw Error(`Two characters replace ${c.as}. Only one of them can use as=${c.as}.`)
   if(chars.length>MOST)throw Error(`A story can have ${MOST} of your own characters.`)
   if(meta.music&&!MUSIC.includes(meta.music=meta.music.toLowerCase()))throw Error(`Unknown music "${meta.music}". Use ${MUSIC.join(', ')}.`)
   const said=lines.filter(l=>!own.test(l));delete meta.character
@@ -30,6 +33,13 @@ function guess(s,st){
   if(has(s,'school','teacher','class','desk'))st.place='school'
   if(has(s,'breakfast','dinner','bed','kitchen','my room','sleep','window'))st.place='room'
   if(has(s,'under our floor','basement','underground','tunnel'))st.place='basement'
+  if(has(s,'forest','woods'))st.place='forest'
+  if(has(s,'beach','ocean'))st.place='beach'
+  if(has(s,'rooftop','skyscraper'))st.place='rooftop'
+  if(has(s,'arena','stadium'))st.place='arena'
+  if(has(s,'castle','throne'))st.place='castle'
+  if(has(s,'volcano','lava'))st.place='volcano'
+  if(has(s,'on the moon','in space'))st.place='moon'
   if(has(s,'night','midnight','dark','sleep'))st.time='night'
   if(has(s,'morning','breakfast','noon','school'))st.time='day'}
 function people(s,own=[]){const w=own.filter(k=>has(s,k));for(const [k,r] of [['mum','mum|mom|mother'],['dad','dad|father'],['brother','brother'],['girl','girl|sister|maya'],['rex','rex|bully|rival'],['mayor','mayor'],['guard','guard|old man']])if(has(s,r))w.push(k)
@@ -47,7 +57,7 @@ export function direct(lines,chars=[]){
     if(t.cam&&!CAMERAS.includes(t.cam))throw Error(`Line ${li+1+chars.length}: unknown camera "${t.cam}". Use ${CAMERAS.join(', ')}.`)
     const who=t.who?t.who.split(','):people(l,own);for(const w of who)if(!CAST.includes(w))throw Error(`Line ${li+1+chars.length}: unknown character "${w}". Use ${CAST.join(', ')}.`)
     for(const f of (t.fx||'').split(','))if(f&&f!=='none'&&!FX.includes(f.split(':')[0]))throw Error(`Line ${li+1+chars.length}: unknown effect "${f}". Use ${FX.join(', ')}.`)
-    for(const f of (t.fx||'').split(','))if(/^(spirit|aura)/.test(f)){const [,c,w]=f.match(/^\w+:(\w+)@(\w+)$/)||[];if(!COLORS.includes(c)||!CAST.includes(w))throw Error(`Line ${li+1+chars.length}: write "${f.split(':')[0]}" as ${f.split(':')[0]}:blue@leo. Colours: ${COLORS.join(', ')}.`)}
+    for(const f of (t.fx||'').split(','))if(/^(spirit|aura|hands|shield)/.test(f)){const [,c,w]=f.match(/^\w+:(\w+)@(\w+)$/)||[];if(!COLORS.includes(c)||!CAST.includes(w))throw Error(`Line ${li+1+chars.length}: write "${f.split(':')[0]}" as ${f.split(':')[0]}:blue@leo. Colours: ${COLORS.join(', ')}.`)}
     const dos=t.do?t.do.split(','):[];for(const a of dos)if(!ACTIONS.includes(a))throw Error(`Line ${li+1+chars.length}: unknown action "${a}". Use ${ACTIONS.join(', ')}.`)
     const fxs=t.fx?t.fx.split(',').filter(x=>x!=='none'):null,once=['drop','calm','blink','hand','slash','impact','flash']
     if(!l.trim()){const h=+t.hold;if(!(h>=.3&&h<=6))throw Error(`Line ${li+1+chars.length}: a line without words needs hold=1.5 (seconds, 0.3 to 6).`);const a=dos.length?dos:['idle'];out.push({text:'',hold:h,quote:false,voice:'narrator',place:st.place,time:st.time,who,act:a[0],acts:a,mood:t.mood||'',fx:fxs||[],cam:t.cam||CAMS[c++%CAMS.length]});return}
@@ -55,8 +65,11 @@ export function direct(lines,chars=[]){
       const clean=part.replace(/[“”"]/g,'').trim();if(!/\w/.test(clean))continue
       for(const s of clean.match(/[^.!?…]+[.!?…]*/g)||[clean]){const x=s.trim();if(!/\w/.test(x))continue;const p=units.at(-1);if(p&&p.q===q&&(x.length<14||p.x.length<14)&&p.x.length+x.length<46)p.x+=' '+x;else units.push({x,q})}}
     const spk=t.says||people(l,own).find(w=>w!=='leo')||'leo';if(spk!=='spirit'&&!CAST.includes(spk))throw Error(`Line ${li+1+chars.length}: unknown speaker "${spk}".`)
-    units.forEach((u,i)=>{const far=spk==='spirit',on=u.q&&!far,ac=on?['talk']:dos.length?dos:[act(l)],cam=((i===0||far)&&t.cam)||(on?(c%2?'close':'closeside'):CAMS[c%CAMS.length]);c++
+    units.forEach((u,i)=>{const far=spk==='spirit',on=u.q&&!far,ac=on?[WHILE.has(dos[Math.max(0,who.indexOf(spk))]??'')?dos[Math.max(0,who.indexOf(spk))]:'talk']:dos.length?dos:[act(l)],cam=((i===0||far)&&t.cam)||(on?(c%2?'close':'closeside'):CAMS[c%CAMS.length]);c++
       out.push({text:u.x,quote:u.q,voice:u.q?spk:'narrator',place:st.place,time:st.time,who:on?[spk]:who,carry:!on&&i>0&&ac.some(a=>['fall','turn','kneel','land','powerup','float','fly','jump'].includes(a)),
         act:ac[0],acts:ac,mood:t.mood||(u.q&&['sad','shock'].includes(dos[0])?dos[0]:''),fx:fxs?fxs.filter(f=>i===0||!once.includes(f)):effects(l),cam})})})
+  // "as" lets one of your own people take somebody's part without changing the story
+  const as=Object.fromEntries(chars.filter(c=>c.as).map(c=>[c.as,c.name])),to=w=>Object.hasOwn(as,w)?as[w]:w
+  if(chars.some(c=>c.as))for(const s of out){s.who=[...new Set(s.who.map(to))];s.voice=to(s.voice);s.fx=s.fx.map(f=>f.replace(/@(\w+)$/,(m,w)=>'@'+to(w)))}
   return out}
 export function words(text){const w=text.split(/\s+/),o=[];let b='';for(const x of w){if(b&&(b.length+x.length>17||/[.,!?…]$/.test(b))){o.push(b);b=x}else b=b?b+' '+x:x}if(b)o.push(b);return o}

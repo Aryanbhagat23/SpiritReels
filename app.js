@@ -3,10 +3,11 @@ import {hit,used as usedOnce,gate,ask as review,askSubscribe} from './review.js'
 import {setupRecorder} from './record.js'
 import * as maker from './maker.js'
 const {make,previews,canMake,warm=()=>{},readStory,direct,time,Stopped}=maker
-import {COLOR_NAMES,SKINS,STYLES,WEARS,HATS,SIZES,VOICE_NAMES,EXTRAS} from './engine/custom.js'
+import {setupStudio,MOVES,moveName} from './studio.js'
+import {COLOR_NAMES,SKINS,STYLES,WEARS,HATS,SIZES,VOICE_NAMES,EXTRAS,BADGES} from './engine/custom.js'
 import {PLACES,TIMES,ACTIONS,CAMERAS,CAST,COLORS} from './engine/director.js'
 const $=id=>document.getElementById(id),store={get(k){try{return JSON.parse(localStorage.getItem('spiritreel.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('spiritreel.'+k,JSON.stringify(v))}catch{}}}
-const STARTERS=[['The door that was not there',null],['The Boy With No Spirit, part 1','11 no spirit part 1'],['Count Mine (a full fight)','21 count mine'],['The Boy With No Spirit, part 3 (big fight)','13 no spirit part 3'],['I sold my brother to aliens (own characters)','31 sold my brother'],['One lie','01 one lie'],['The red streetlight','02 the red streetlight'],['My level says zero','03 my level says zero']]
+const STARTERS=[['The door that was not there',null],['I borrowed the moon (magic and own characters)','41 borrowed the moon'],['The Boy With No Spirit, part 1','11 no spirit part 1'],['Count Mine (a full fight)','21 count mine'],['The Boy With No Spirit, part 3 (big fight)','13 no spirit part 3'],['I sold my brother to aliens (own characters)','31 sold my brother'],['One lie','01 one lie'],['The red streetlight','02 the red streetlight'],['My level says zero','03 my level says zero']]
 const FIRST=`title: The Door That Was Not There | Part 1
 series: The Hidden Door
 part: 1
@@ -23,8 +24,8 @@ let busy=false,stop=false,url=null,out=null
 const setText=t=>{let m={meta:{},lines:[],chars:[]};try{m=readStory(t)}catch{};extra=Object.fromEntries(Object.entries(m.meta).filter(([k])=>!['title','series','part','music','voice'].includes(k)&&m.meta[k]));$('title').value=m.meta.title||'';$('series').value=m.meta.series||'';$('part').value=m.meta.part||'';$('tune').value=m.meta.music||'dark';$('teller').value=m.meta.voice||($('teller').value==='mine'?'mine':'classic');if(!$('teller').value)$('teller').value='classic';$('story').value=[...m.chars.map(c=>c.line),...m.lines].join('\n');changed()}
 let extra={};const one=x=>x.replace(/\s+/g,' ').trim()
 function full(){const m={...extra,title:one($('title').value),series:one($('series').value),part:$('series').value.trim()?($('part').value||'1'):'',music:$('tune').value==='dark'?'':$('tune').value,voice:$('teller').value==='classic'?'':$('teller').value};return Object.entries(m).filter(([,v])=>v).map(([k,v])=>`${k}: ${v}`).join('\n')+'\n---\n'+$('story').value}
-function changed(){const t=$('story').value.trim();if(!t){$('count').textContent='';return}try{const {meta,lines,chars}=readStory(full()),n=time(direct(lines,chars),meta);$('count').textContent=`About ${Math.round(n)} seconds`+(n>60?'. Shorter stories usually hold people better.':'')}catch(e){$('count').textContent=e.message}clearTimeout(rt);rt=setTimeout(()=>mine?.refresh(),250)}
-var rt,mine;let st;const typed=()=>{changed();clearTimeout(st);$('saved').textContent='';st=setTimeout(()=>{store.set('draft',full());$('saved').textContent='Saved in this browser'},500)}
+function changed(){const t=$('story').value.trim();if(!t){$('count').textContent='';return}try{const {meta,lines,chars}=readStory(full()),n=time(direct(lines,chars),meta);$('count').textContent=`About ${Math.round(n)} seconds`+(n>60?'. Shorter stories usually hold people better.':'')}catch(e){$('count').textContent=e.message}clearTimeout(rt);rt=setTimeout(()=>{mine?.refresh();people()},250)}
+var rt,mine,studio,whoBox;let st;const typed=()=>{changed();clearTimeout(st);$('saved').textContent='';st=setTimeout(()=>{store.set('draft',full());$('saved').textContent='Saved in this browser'},500)}
 for(const k of ['title','series','part','tune','teller','story'])$(k).addEventListener('input',typed)
 addEventListener('pagehide',()=>store.set('draft',full()))
 STARTERS.forEach(([n],i)=>$('starter').add(new Option(n,i)));$('starter').add(new Option('Empty page','x'))
@@ -70,14 +71,14 @@ $('go').onclick=async()=>{if(!$('story').value.trim())return say('Write a story 
 addEventListener('focus',()=>{if(!busy)tab()})
 async function copy(b,t){const o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{b.textContent='Could not copy'}setTimeout(()=>b.textContent=o,1800)}
 $('copycap').onclick=e=>out&&copy(e.target,out.title+(out.caption?'\n\n'+out.caption:''))
-const FXW=['drop','calm','spirit:blue@leo','aura:purple@leo','versus','slash','impact','speed','crowd','kneeling','hollows','giant','eye','blink','hand','redlight','rain','flash','bell','door','monster','dog','slow','crater','ufo','money']
+const FXW=['drop','calm','spirit:blue@leo','aura:purple@leo','versus','slash','impact','speed','crowd','kneeling','hollows','giant','eye','blink','hand','redlight','rain','flash','bell','door','monster','dog','slow','crater','ufo','money','hands:gold@leo','shield:blue@leo','portal','lightning','snow','embers','petals','confetti']
 const WORDS=`Only use these words:
 place: ${PLACES.join(', ')}
 time: ${TIMES.join(', ')} (blood is a red sky)
 who: ${CAST.join(', ')} (1 to 3, separated by commas; hollow is the masked monster). says can also be spirit (a deep voice from the sky)
 do: ${ACTIONS.join(', ')}
 mood: neutral, happy, sad, angry, shock
-fx: ${FXW.join(', ')}, none. spirit and aura need a colour and a character. Colours: ${COLORS.join(', ')}
+fx: ${FXW.join(', ')}, none. spirit, aura, hands (glowing hands) and shield need a colour and a character. Colours: ${COLORS.join(', ')}
 cam: ${CAMERAS.join(', ')}
 
 Reply with the story text only.`
@@ -97,7 +98,7 @@ Rules:
 - 11 to 15 lines. Every line starts with directions in square brackets. Speech goes in "quotes" and the line needs says=NAME.
 - A line with a fight move and no words needs hold=2 (seconds, 0.3 to 6).
 - In a fight, who has two people and fx has versus. do has one action for each of them. Keep the same person first in every fight line.
-- These moves belong together: combo with stagger, strike with hit or dodge, kick with launch, teleport with struck, beam with block or beam, clash with clash.
+- These moves belong together: uppercut or spinkick with launch, combo with stagger, strike with hit or dodge, kick with launch, teleport with struck, beam with block or beam, clash with clash.
 - Give each fighter an aura in their own colour.
 
 Example:
@@ -147,13 +148,14 @@ Rules:
 A character line uses only these words:
 character: NAME (one word, 2 to 12 letters, not a name from the who list below)
 skin: ${Object.keys(SKINS).join(', ')}
-hair, tips, eyes, top, legs, shoes: ${Object.keys(COLOR_NAMES).join(', ')}, or a code like #ff7a1f
+hair, tips, eyes, top, legs, shoes, accent (cape, hat, trim and badge): ${Object.keys(COLOR_NAMES).join(', ')}, or a code like #ff7a1f
 style: ${STYLES.join(', ')} (the hair)
 wear: ${WEARS.join(', ')}
 hat: ${HATS.join(', ')}
+badge: ${BADGES.join(', ')} (on the chest)
 size: ${Object.keys(SIZES).join(', ')}
 voice: ${Object.keys(VOICE_NAMES).join(', ')}
-extra: ${EXTRAS.join(', ')}
+extra: ${EXTRAS.join(', ')} (one or more, separated by commas)
 music: funny, happy or dark
 
 Format:
@@ -166,12 +168,19 @@ character: zib skin=green style=none wear=suit top=purple size=big voice=tough e
 [place=street time=night who=max,zib do=point,shock mood=happy fx=ufo cam=wide hold=1.6]
 
 ${WORDS.replace('who: ','who: your own characters, or ')}`)
+const el2=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e}
+// an effect like "aura:blue@leo" goes to the first person of the line
+function forMe(x){if(!x.includes('@'))return x;const a=$('story'),t=a.value,s=t.lastIndexOf('\n',a.selectionStart-1)+1,m=t.slice(s).split('\n')[0].match(/\bwho=(\w+)/);return m?x.replace(/@\w+$/,'@'+m[1]):x}
+// your own characters also get a button under "Who"
+function people(){if(!whoBox)return;let c=[];try{c=readStory(full()).chars.filter(c=>!c.as)}catch{return}whoBox.querySelectorAll('.own').forEach(b=>b.remove());whoBox.prepend(...c.map(({name})=>{const b=el2('button',name);b.type='button';b.className='own';b.onclick=()=>{put('who',name);b.textContent='Added';setTimeout(()=>b.textContent=name,700)};return b}));studio?.roles()}
 // ---- word buttons: put a direction into the line under the cursor
-const GROUPS=[['Place','place',PLACES],['Time','time',TIMES],['Who','who',CAST],['Action','do',ACTIONS],['Effect','fx',FXW],['Camera','cam',CAMERAS]]
-function put(k,v){const a=$('story'),t=a.value,c=a.selectionStart,s=t.lastIndexOf('\n',c-1)+1,e=(t.indexOf('\n',c)+1||t.length+1)-1;let l=t.slice(s,e);const m=l.match(/^\[([^\]]*)\]\s*/);let p=m?m[1].split(/\s+/).filter(Boolean):[];const body=m?l.slice(m[0].length):l,i=p.findIndex(x=>x.startsWith(k+'=')),list=['who','do','fx'].includes(k)
-  if(i<0)p.push(`${k}=${v}`);else{const old=p[i].slice(k.length+1).split(',').filter(x=>x!=='none');p[i]=`${k}=`+(list?(old.includes(v)&&k!=='do'?old.filter(x=>x!==v):[...old,v].slice(k==='fx'?-6:-3)).join(','):v);if(p[i]===k+'=')p.splice(i,1)}
+const GROUPS=[['Background','place',PLACES],['Time','time',TIMES],['Who','who',CAST],...MOVES.map(([n,l])=>['Moves: '+n.toLowerCase(),'do',l]),['Effect','fx',FXW],['Camera','cam',CAMERAS]]
+function put(k,v){const a=$('story'),t=a.value,own=/^\s*character\s*:/i;let c=a.selectionStart,s=t.lastIndexOf('\n',c-1)+1;while(own.test(t.slice(s))&&t.indexOf('\n',s)>=0)c=s=t.indexOf('\n',s)+1;const e=(t.indexOf('\n',c)+1||t.length+1)-1;let l=t.slice(s,e);const m=l.match(/^\[([^\]]*)\]\s*/);let p=m?m[1].split(/\s+/).filter(Boolean):[];const body=m?l.slice(m[0].length):l,i=p.findIndex(x=>x.startsWith(k+'=')),list=['who','do','fx'].includes(k)
+  if(i<0)p.push(`${k}=${v}`);else{let old=p[i].slice(k.length+1).split(',').filter(x=>x!=='none');if(k==='do'&&old.length>=(p.find(x=>x.startsWith('who='))||'').split(',').length)old=old.slice(0,-1);p[i]=`${k}=`+(list?(old.includes(v)&&k!=='do'?old.filter(x=>x!==v):[...old,v].slice(k==='fx'?-6:-3)).join(','):v);if(p[i]===k+'=')p.splice(i,1)}
   l=(p.length?`[${p.join(' ')}] `:'')+body;a.value=t.slice(0,s)+l+t.slice(e);const q=s+l.length;a.setSelectionRange(q,q);store.set('mine',true);typed();$('now').textContent='Your line: '+l;$('now').hidden=false}
-for(const [n,k,v] of GROUPS){const d=document.createElement('div'),h=document.createElement('h3'),r=document.createElement('div');h.textContent=n;for(const x of v){const b=document.createElement('button');b.type='button';b.textContent=x;b.onclick=()=>{put(k,x);b.textContent='Added';setTimeout(()=>b.textContent=x,700)};r.append(b)}d.append(h,r);$('words').append(d)}
+const nice=(k,x)=>k==='do'?moveName(x):x.replace(/[:@]/g,' ')
+for(const [n,k,v] of GROUPS){const d=document.createElement('div'),h=document.createElement('h3'),r=document.createElement('div');h.textContent=n;for(const x of v){const b=document.createElement('button');b.type='button';const t=el2('span',nice(k,x));if(k==='place'){const i=PLACES.indexOf(x),pic=el2('i','');pic.style.backgroundPosition=`${i%5*25}% ${Math.floor(i/5)*50}%`;b.className='pic';b.append(pic)}b.append(t);b.onclick=()=>{put(k,k==='fx'?forMe(x):x);t.textContent='Added';setTimeout(()=>t.textContent=nice(k,x),700)};r.append(b)}d.append(h,r);if(k==='who')whoBox=r;$('words').append(d)}
+studio=setupStudio({story:$('story'),changed(){store.set('mine',true);typed();people()},addMove(a){put('do',a)},goPreview(){$('make').scrollIntoView({behavior:'smooth'});if(!busy)$('look').click()}});people()
 // On GitHub Pages the source link points at the repository by itself.
 const gh=location.hostname.match(/^([\w-]+)\.github\.io$/);if(gh){const r=location.pathname.split('/')[1]||location.hostname;$('source').href=`https://github.com/${gh[1]}/${r}`}
 // the sample video only plays while it can be seen

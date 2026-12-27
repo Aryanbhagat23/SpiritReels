@@ -1,0 +1,15 @@
+title: I Borrowed the Moon
+character: nilo skin=tan hair=white tips=cyan style=spiky eyes=cyan wear=jacket top=navy accent=cyan badge=moon legs=black shoes=white voice=boy extra=scarf
+character: vex skin=purple hair=black style=long eyes=red wear=robe top=black accent=yellow size=big voice=old extra=crown,cape
+---
+[place=rooftop time=night who=nilo do=stand mood=happy fx=hands:white@nilo cam=push] Last night, I borrowed the moon.
+[place=rooftop time=night who=nilo do=shrug mood=happy fx=none says=nilo cam=close] "What? It was just hanging there."
+[place=beach time=storm who=dad,brother do=shock,point mood=shock fx=rain cam=wide] In the morning, the sea forgot where to go.
+[place=snow time=storm who=girl,nilo do=shiver,think mood=sad,shock fx=snow cam=side] Then the snow came, and it did not stop.
+[place=snow time=storm who=girl do=point mood=angry fx=snow says=girl cam=close] "Nilo! Put it back!"
+[place=castle time=night who=vex do=sit mood=angry fx=calm cam=low] But the king of the night wanted it too.
+[place=castle time=night who=vex,nilo do=beam,cast mood=angry,angry fx=versus,drop,shield:blue@nilo,hands:white@nilo cam=side hold=2.4]
+[place=castle time=night who=nilo,vex do=uppercut,launch mood=angry,shock fx=versus,hands:white@nilo cam=low hold=1.8]
+[place=moon time=night who=nilo do=soar mood=happy fx=calm cam=push] So I flew up, and I put it back.
+[place=rooftop time=night who=nilo do=sleep mood=happy fx=none cam=top] I slept so well.
+[place=rooftop time=storm who=nilo do=shock mood=shock fx=lightning says=nilo cam=crash] "Wait. Who took the sun?"

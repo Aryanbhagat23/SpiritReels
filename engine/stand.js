@@ -1,0 +1,24 @@
+// A small stage for one character: used by the character maker. It loads only two pictures, so it starts quickly.
+import * as T from 'three'
+import {man,pose,settle,toss,setImages} from './people.js'
+const load=n=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(Error('A picture could not be loaded. Check your connection and try again.'));i.src=new URL(`../assets/${n}.jpg`,import.meta.url)})
+let made=0
+export async function stand(canvas){
+  const [cloth,denim]=await Promise.all([load('cloth'),load('denim')]);setImages({cloth,denim});await document.fonts.load('800 90px Poppins')
+  const R=new T.WebGLRenderer({canvas,antialias:true,alpha:true});R.toneMapping=T.NeutralToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap
+  const S=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.1,100),sky=document.createElement('canvas');sky.width=64;sky.height=32;{const g=sky.getContext('2d'),v=g.createLinearGradient(0,0,0,32);v.addColorStop(0,'#cfe0ff');v.addColorStop(.5,'#ffe6d0');v.addColorStop(1,'#4a4470');g.fillStyle=v;g.fillRect(0,0,64,32)}
+  const st=new T.CanvasTexture(sky);st.mapping=T.EquirectangularReflectionMapping;st.colorSpace=T.SRGBColorSpace;S.environment=new T.PMREMGenerator(R).fromEquirectangular(st).texture;S.environmentIntensity=.75
+  S.add(new T.HemisphereLight(0xe8ecff,0x6a5a80,1.15));const sun=new T.DirectionalLight(0xfff2dc,2.5);sun.position.set(6,13,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-8,right:8,top:10,bottom:-3});sun.shadow.normalBias=.05;S.add(sun);const rim=new T.DirectionalLight(0xa88cff,1.6);rim.position.set(-7,7,-9);S.add(rim)
+  const disc=new T.Mesh(new T.CylinderGeometry(3.6,3.8,.3,64),new T.MeshStandardMaterial({color:0x3a3180,roughness:.5}));disc.position.y=-.16;disc.receiveShadow=true;const ring=new T.Mesh(new T.TorusGeometry(3.62,.06,10,90),new T.MeshStandardMaterial({color:0xffe14a,emissive:0xffb020,emissiveIntensity:.6}));ring.rotation.x=Math.PI/2;S.add(disc,ring)
+  const turn=new T.Group();S.add(turn);let q=null,act='idle',t0=0,mood='happy',yaw=-.32,raf=0,seen=true,dirty=true,last=0,spin=0,w=0,h=0
+  const still=matchMedia('(prefers-reduced-motion:reduce)').matches
+  const size=()=>{const b=canvas.getBoundingClientRect();w=b.width;h=b.height;if(!w)return;R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true}
+  const draw=now=>{raf=0;if(!q||!w)return;const t=now/1000,busy=act!=='idle',k=busy?(t-t0)%LEN(act):0;q.g.position.set(0,0,0);q.g.rotation.set(0,0,0);pose(q,act,still&&!busy?1:t,busy&&act!=='laugh'?'neutral':mood,0,k);settle(q,.25);turn.rotation.y+=(yaw-turn.rotation.y)*.2
+    const tall=['wizard','top','chef'].includes(q.L.hat)||q.L.halo||q.L.crown||q.L.style==='spiky'?q.L.hat==='wizard'?1.5:.85:0,top=Math.max(5.6,q.L.s*(6.6+tall)),up=['backflip','slam','soar','jump','uppercut','spinkick','cartwheel','land','launch','fly','stagger','hit','dodge'].includes(act)?1:0;want[0]=(top*1.5+3.4)*(1+up*.42)*Math.max(1,.74/cam.aspect);want[1]=top*.43+up*1.5;now_[0]+=(want[0]-now_[0])*(still?1:.12);now_[1]+=(want[1]-now_[1])*(still?1:.12)
+    cam.position.set(0,now_[1]+1.3,now_[0]);cam.lookAt(0,now_[1],0);R.render(S,cam);if(seen&&(!still||busy||Math.abs(yaw-turn.rotation.y)>.01))raf=requestAnimationFrame(draw)}
+  const want=[14,2.7],now_=[14,2.7],go=()=>{if(!raf&&seen)raf=requestAnimationFrame(draw)}
+  new ResizeObserver(()=>{size();go()}).observe(canvas);new IntersectionObserver(([e])=>{seen=e.isIntersecting&&!document.hidden;go()}).observe(canvas);document.addEventListener('visibilitychange',()=>{seen=!document.hidden;go()});size()
+  let x0=null;canvas.addEventListener('pointerdown',e=>{x0=[e.clientX,yaw];canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(x0){yaw=x0[1]+(e.clientX-x0[0])*.012;go()}});for(const n of ['pointerup','pointercancel'])canvas.addEventListener(n,()=>x0=null)
+  return {show(look){const n=man({...look,id:'stand-'+(++made)});n.ph=.4;if(q)toss(q);q=n;q.g.visible=true;turn.add(q.g);go()},act(a){act=a;t0=performance.now()/1000;go()},turn(d){yaw+=d;go()},mood(m){mood=m;go()},
+    picture(px=160){if(!q)return '';const y=turn.rotation.y;turn.rotation.y=-.3;q.g.position.set(0,0,0);q.g.rotation.set(0,0,0);pose(q,'idle',2,'happy',0);const k=q.L.s;cam.aspect=1;cam.position.set(0,4.9*k,(q.L.hat==='wizard'?8:6.8)*k);cam.lookAt(0,4.55*k,0);cam.updateProjectionMatrix();const a=R.getPixelRatio();R.setPixelRatio(1);R.setSize(px,px,false);disc.visible=ring.visible=false;R.render(S,cam);const u=canvas.toDataURL('image/png');disc.visible=ring.visible=true;R.setPixelRatio(a);turn.rotation.y=y;size();go();return u}}}
+const LONG={soar:4,cast:3,beam:3,sleep:4,sit:4,float:4,powerup:3,kneel:3,spin:3,backflip:2.7,lookup:3,strike:2.6,combo:2.4,stagger:2.7,dodge:2.4,launch:2.6,land:2,turn:2.4,jump:1.7,fly:1.6},LEN=a=>LONG[a]||2.2
