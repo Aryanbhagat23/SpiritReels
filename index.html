@@ -7,6 +7,7 @@
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
 <body>
 <header class="top"><a class="logo" href="#top"><img src="media/icon.svg" alt="" width="30" height="30">SpiritReels</a><nav><a href="#make">Make a video</a><a href="game/">Make a game</a><a href="#guide">Story guide</a><a href="#questions">Questions</a><a id="source" href="README.md">Source code</a><a class="btn yt subscribe" hidden>Subscribe</a></nav></header>
+<aside id="news" class="news" aria-label="Updates" hidden></aside>
 <main id="top">
 <section class="hero"><div><h1>Write a story.<br>Get an animated Short.</h1><p class="lead">Type your script and press one button. SpiritReels adds the block characters, voices, dark music, sound effects and captions, then gives you a vertical video ready to post.</p><p><a class="btn main" href="#make">Make a video</a></p><p class="small">Free and open source. No sign-up. Your story stays on your computer.</p></div>
 <video class="phone" src="media/sample.mp4" poster="media/sample.jpg" autoplay muted loop playsinline aria-label="Sample: a boy and his giant purple spirit fight a monster"></video></section>
@@ -58,4 +59,5 @@
 </main>
 <footer><p>SpiritReels is free software under the GPL-3.0 licence. <a href="CREDITS.md">Credits</a></p><p data-counted hidden>Visits and button presses are counted without cookies, using <a href="https://www.goatcounter.com/">GoatCounter</a>. <button type="button" class="linkish" id="rate">Rate this site</button></p></footer>
 <div class="hold" aria-hidden="true"><canvas id="c"></canvas></div>
+<script type="module" src="news.js"></script>
 <script type="module" src="app.js"></script></body></html>

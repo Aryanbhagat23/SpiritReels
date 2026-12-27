@@ -59,6 +59,10 @@ The same file has the address and code of the visitor counter ([GoatCounter](htt
 - The first video downloads about 140 MB for the voice, which the browser keeps.
 - Turn on each platform's AI label when it applies. The voices are computer-made.
 
+## Update line
+
+The line at the top of the page comes from `news.js`. When you add something new, put one line at the start of that list.
+
 ## Licence
 
 [GPL-3.0](LICENSE). You can use, change and share it, including commercially. If you share a changed version, you must share its source code too. Videos you make are yours. See [CREDITS](CREDITS.md) for the parts made by others.
