@@ -41,6 +41,8 @@ Plain sentences work on their own. Square brackets let you direct a line: `place
 
 Choose who tells the story under **Storyteller voice**: Classic, Fast rant, Fast rant girl, or Deep and slow. In a story file this is a line like `voice: rant` above the `---`.
 
+Or choose **My own voice** and read the story yourself, one line at a time. You can also add one voice file with a short pause after every line, and SpiritReels cuts it into lines. Lines that you skip use the computer voice. The recordings are kept in your own browser and never sent anywhere. The code is in `record.js` and `myvoice.js`, and `node test/myvoice.mjs record` checks it.
+
 Make your own people with a `character:` line above the story, for example `character: zib skin=green style=none top=purple size=big voice=tough extra=antennas`. `engine/custom.js` has every word it understands.
 
 Fights use `fx=versus` and one action for each person, for example `do=combo,stagger`, `do=kick,launch`, `do=teleport,struck` or `do=beam,block`. The starter story "Count Mine" is a full example.

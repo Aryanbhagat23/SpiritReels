@@ -1,5 +1,6 @@
 import {VIDEOS,HOURS} from './config.js'
 import {hit,used as usedOnce,gate,ask as review,askSubscribe} from './review.js'
+import {setupRecorder} from './record.js'
 import * as maker from './maker.js'
 const {make,previews,canMake,warm=()=>{},readStory,direct,time,Stopped}=maker
 import {COLOR_NAMES,SKINS,STYLES,WEARS,HATS,SIZES,VOICE_NAMES,EXTRAS} from './engine/custom.js'
@@ -19,11 +20,11 @@ part: 1
 [place=street time=blood who=leo,hollow do=strike,hit mood=angry fx=versus,aura:blue@leo,slash cam=spin] And I did not hold back.
 [place=street time=night who=leo do=turn mood=shock fx=giant,calm says=spirit cam=behind] "You opened the wrong door."`
 let busy=false,stop=false,url=null,out=null
-const setText=t=>{let m={meta:{},lines:[],chars:[]};try{m=readStory(t)}catch{};extra=Object.fromEntries(Object.entries(m.meta).filter(([k])=>!['title','series','part','music','voice'].includes(k)&&m.meta[k]));$('title').value=m.meta.title||'';$('series').value=m.meta.series||'';$('part').value=m.meta.part||'';$('tune').value=m.meta.music||'dark';$('teller').value=m.meta.voice||'classic';if(!$('teller').value)$('teller').value='classic';$('story').value=[...m.chars.map(c=>c.line),...m.lines].join('\n');changed()}
+const setText=t=>{let m={meta:{},lines:[],chars:[]};try{m=readStory(t)}catch{};extra=Object.fromEntries(Object.entries(m.meta).filter(([k])=>!['title','series','part','music','voice'].includes(k)&&m.meta[k]));$('title').value=m.meta.title||'';$('series').value=m.meta.series||'';$('part').value=m.meta.part||'';$('tune').value=m.meta.music||'dark';$('teller').value=m.meta.voice||($('teller').value==='mine'?'mine':'classic');if(!$('teller').value)$('teller').value='classic';$('story').value=[...m.chars.map(c=>c.line),...m.lines].join('\n');changed()}
 let extra={};const one=x=>x.replace(/\s+/g,' ').trim()
 function full(){const m={...extra,title:one($('title').value),series:one($('series').value),part:$('series').value.trim()?($('part').value||'1'):'',music:$('tune').value==='dark'?'':$('tune').value,voice:$('teller').value==='classic'?'':$('teller').value};return Object.entries(m).filter(([,v])=>v).map(([k,v])=>`${k}: ${v}`).join('\n')+'\n---\n'+$('story').value}
-function changed(){const t=$('story').value.trim();if(!t){$('count').textContent='';return}try{const {meta,lines,chars}=readStory(full()),n=time(direct(lines,chars),meta);$('count').textContent=`About ${Math.round(n)} seconds`+(n>60?'. Shorter stories usually hold people better.':'')}catch(e){$('count').textContent=e.message}}
-let st;const typed=()=>{changed();clearTimeout(st);$('saved').textContent='';st=setTimeout(()=>{store.set('draft',full());$('saved').textContent='Saved in this browser'},500)}
+function changed(){const t=$('story').value.trim();if(!t){$('count').textContent='';return}try{const {meta,lines,chars}=readStory(full()),n=time(direct(lines,chars),meta);$('count').textContent=`About ${Math.round(n)} seconds`+(n>60?'. Shorter stories usually hold people better.':'')}catch(e){$('count').textContent=e.message}clearTimeout(rt);rt=setTimeout(()=>mine?.refresh(),250)}
+var rt,mine;let st;const typed=()=>{changed();clearTimeout(st);$('saved').textContent='';st=setTimeout(()=>{store.set('draft',full());$('saved').textContent='Saved in this browser'},500)}
 for(const k of ['title','series','part','tune','teller','story'])$(k).addEventListener('input',typed)
 addEventListener('pagehide',()=>store.set('draft',full()))
 STARTERS.forEach(([n],i)=>$('starter').add(new Option(n,i)));$('starter').add(new Option('Empty page','x'))
@@ -33,6 +34,7 @@ $('starter').onchange=async e=>{const old=full(),had=store.get('mine');if(had&&!
 function whole(){let v=$('story').value;const i=v.search(/^\s*(title|series|music|caption|character)\s*:/im);if(i<0||!/^---\s*$/m.test(v))return;v=v.slice(i);const end=v.search(/^\s*```\s*$/m);if(end>0)v=v.slice(0,end);try{readStory(v);setText(v);$('story').scrollTop=0}catch(e){$('count').textContent=e.message}}
 $('story').addEventListener('input',()=>{store.set('mine',true);whole()})
 setText(store.get('draft')||FIRST)
+mine=setupRecorder({text:full,chosen:()=>$('teller').value==='mine',changed(){store.set('effect',$('myeffect').value)}});$('myeffect').value=store.get('effect')||'none';if(!$('myeffect').value)$('myeffect').value='none';$('teller').addEventListener('change',()=>{mine.refresh();if($('teller').value==='mine')$('mybox').scrollIntoView({block:'center',behavior:'smooth'})})
 // ---- limit (kept in this browser, so it is a gentle limit and not a lock)
 const used=()=>(store.get('made')||[]).filter(t=>Date.now()-t<HOURS*36e5),room=()=>!VIDEOS||used().length<VIDEOS
 const when=()=>{const m=Math.ceil((Math.min(...used())+HOURS*36e5-Date.now())/6e4);return m>=60?`${Math.floor(m/60)} h ${m%60} min`:`${m} min`}
@@ -42,7 +44,7 @@ let able=true;canMake().then(c=>{able=c.ok;if(!able)say('This browser can write 
 // ---- status
 function say(t,bad){$('status').textContent=t;$('status').className=bad?'bad':''}
 function bar(x){$('barbox').hidden=x==null;if(x==null)return;$('bar').value=x}
-function lock(b){busy=b;stop=false;for(const k of ['look','starter'])$(k).disabled=b;$('stop').hidden=!b;limits()}
+function lock(b){busy=b;stop=false;for(const k of ['look','starter'])$(k).disabled=b;$('stop').hidden=!b;mine.lock(b);limits()}
 $('stop').onclick=()=>{stop=true;say('Stopping…')};addEventListener('beforeunload',e=>{if(busy)e.preventDefault()})
 const fail=e=>{bar(null);e instanceof Stopped?say('Stopped. Nothing was saved.'):say(e.message||'Something went wrong. Reload the page and try again.',true);if(!(e instanceof Stopped))console.error(e)}
 const show=el=>{$('empty').hidden=true;$('result').hidden=el!==$('result');$('stage').querySelector('canvas')?.remove();if(el!==$('result')){$('result').pause();$('stage').append(el)}}
@@ -51,13 +53,13 @@ $('look').onclick=async()=>{if(!$('story').value.trim())return say('Write a stor
 const mb=x=>Math.round(x*140)
 let step='',told=0;addEventListener('pagehide',()=>{if(busy&&step)hit('left-while-'+step,'Left the page: '+step)})
 const NAME=document.title,tab=t=>document.title=t?t+' | SpiritReels':NAME
-$('go').onclick=async()=>{if(!$('story').value.trim())return say('Write a story first.',true);if(!room())return limits();try{const r=readStory(full());direct(r.lines,r.chars)}catch(e){return say(e.message,true)}
-  if(!await gate())return say('Give a star rating to make your next video.');lock(true);warm();await askSubscribe();hit('make-video','Pressed Make my video');bar(0);$('done').hidden=true;const t0=performance.now();let p0=0,wake=null,live=null
+$('go').onclick=async()=>{if(!$('story').value.trim())return say('Write a story first.',true);if(!room())return limits();if(mine.recording())return say('Finish your recording first.',true);try{const r=readStory(full());direct(r.lines,r.chars)}catch(e){return say(e.message,true)}
+  if(!await gate())return say('Give a star rating to make your next video.');const voice=await mine.take();lock(true);if(!voice.full)warm();await askSubscribe();hit('make-video','Pressed Make my video');bar(0);$('done').hidden=true;const t0=performance.now();let p0=0,wake=null,live=null
   const next=s=>{if(step!==s){step=s;hit('step-'+s,'Reached: '+s)}},seen=c=>{if(!live){live=document.createElement('canvas');live.width=270;live.height=480;show(live);$('stage').scrollIntoView({block:'nearest',behavior:'smooth'})}live.getContext('2d').drawImage(c,0,0,270,480)}
   const lost=()=>say('No internet connection. The download goes on when you are back online.',true);addEventListener('offline',lost)
   try{const file=$('music').files[0];let own;if(file){say('Reading your music…');const x=new OfflineAudioContext(2,1,48000);let b;try{b=await x.decodeAudioData(await file.arrayBuffer())}catch{throw Error('That music file could not be read. Use an MP3, M4A or WAV file.')}own=[...Array(Math.min(2,b.numberOfChannels)).keys()].map(c=>b.getChannelData(c).slice(0,48000*240))}
     wake=await navigator.wakeLock?.request('screen').catch(()=>null);step='voice'
-    const r=await make(full(),{own,stopped:()=>stop,on:(k,x,n)=>{if(stop)return
+    const r=await make(full(),{own,...voice,stopped:()=>stop,on:(k,x,n)=>{if(stop)return
       if(k==='load'){if(x==null)return say('The connection is slow. Trying again from the same place…');bar(x*.5);if(!n&&x<.999)tab(Math.floor(x*50)+'%');say(n||x>=.999?'Starting the voice…':`Getting the voice, first time only: ${mb(x)} of 140 MB`)}
       if(k==='voice'&&x){next('voices');bar(.05+x*.25);tab(Math.floor(5+x*25)+'%');say(`Recording the voices: ${Math.round(x*100)}%`)}if(k==='voice'&&!x)say('Starting the voice…')
       if(k==='scene')seen(n);if(k==='music'){bar(.3);say('Making the music…')}
