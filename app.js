@@ -55,8 +55,8 @@ const mb=x=>Math.round(x*VOICE_MB)
 // How long the voice download still takes, from the speed of the last seconds
 let pace=[];const left_=x=>{const t=performance.now();if(pace.length&&x<pace.at(-1)[1])pace=[];pace.push([t,x]);while(t-pace[0][0]>8000&&pace.length>2)pace.shift();const [t0,x0]=pace[0];if(t-t0<2500||x<=x0)return '';const s=(1-x)*(t-t0)/(x-x0)/1000;return s>90?`, about ${Math.round(s/60)} minutes left`:s>8?`, about ${Math.ceil(s/10)*10} seconds left`:', almost done'}
 // Copying a prompt, writing or previewing means a video comes soon. The voice then downloads in the background.
-// Not with mobile data, data saver or a weak connection, and not when every line is your own recording.
-let begun=false;async function soon(){const n=navigator.connection;if(begun||busy||!early||!able||!room()||n?.saveData||n?.type==='cellular'||(PHONE&&n?.type!=='wifi')||/2g|3g/.test(n?.effectiveType||''))return;begun=true;if((await mine.take()).full){begun=false;return}
+// Not with mobile data, data saver or a weak connection, and not for somebody who reads the story aloud.
+let begun=false;function soon(){const n=navigator.connection;if(begun||busy||$('teller').value==='mine'||!early||!able||!room()||n?.saveData||n?.type==='cellular'||(PHONE&&n?.type!=='wifi')||/2g|3g/.test(n?.effectiveType||''))return;begun=true
   const tell=t=>{if(!busy)$('early').textContent=t};early(x=>tell(x<.999?`Getting the voice ready while you write: ${mb(x)} of ${VOICE_MB} MB`:'')).then(()=>tell('The voice is ready.')).catch(()=>{begun=false;tell('')})}
 for(const k of ['ask','askfight','askown','look'])$(k)?.addEventListener('click',soon);$('story').addEventListener('input',soon)
 let step='',told=0;addEventListener('pagehide',()=>{if(busy&&step)hit('left-while-'+step,'Left the page: '+step)})
