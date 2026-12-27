@@ -17,6 +17,9 @@ const voice=(q,onLoad,i=0)=>new Promise((ok,no)=>{const id=++seq,me=crew[i]||hir
 export const closeVoices=()=>{for(const c of [...crew])c?.lose(new Stopped())}
 // Starts getting the voice early, so it is ready sooner.
 export const warm=()=>{voice({warm:1}).catch(()=>{})}
+// Only downloads the voice, while somebody is still writing. It starts nothing, so it needs almost no memory.
+export const early=on=>voice({early:1},d=>{if(d.t==='load')on?.(d.got/d.all)})
+export const VOICE_MB=92
 const trim=a=>{let s=0,e=a.length;while(s<e&&Math.abs(a[s])<.012)s++;while(e>s&&Math.abs(a[e-1])<.012)e--;return a.slice(Math.max(0,s-480),Math.min(a.length,e+960))}
 // Who tells the story. "gap" is the longest pause that stays, in seconds. "up" plays the voice faster and higher, like a sped-up tape.
 export const TELLERS={classic:{sid:6,speed:1.12},rant:{sid:5,speed:.88,up:1.28,gap:.13},deep:{sid:10,speed:1.02},girl:{sid:3,speed:.98,up:1.18,gap:.13}}
@@ -53,7 +56,7 @@ export async function encode(len,draw,sound,{v,a},on,stopped=()=>false){
 async function save(len,sound,can,on,stopped){try{return await encode(len,window.frame,sound,can,on,stopped)}catch(e){if(e instanceof Stopped||e.lost)throw e;console.warn(e);const v=await pick(VideoEncoder,[{...can.v,hardwareAcceleration:'prefer-software'},{...can.v,bitrate:5e6}]);if(!v)throw e;return encode(len,window.frame,sound,{...can,v},on,stopped)}}
 // Without a graphics card the first picture blocks the page for a while, so nothing is drawn early there.
 let weak=null;const slow=()=>{if(weak===null){const g=document.createElement('canvas').getContext('webgl2'),d=g?.getExtension('WEBGL_debug_renderer_info');weak=!g||/swiftshader|llvmpipe|basic render|software/i.test(g.getParameter(d?d.UNMASKED_RENDERER_WEBGL:g.RENDERER));g?.getExtension('WEBGL_lose_context')?.loseContext()}return weak}
-const two=async()=>{if(PHONE||(navigator.deviceMemory??4)<8||(navigator.hardwareConcurrency||2)<6)return false;try{return !!await (await caches.open('spiritreel-voice-1')).match(new URL('./voice/model.3',import.meta.url).href)}catch{return false}}
+const two=async()=>{if(PHONE||(navigator.deviceMemory??4)<8||(navigator.hardwareConcurrency||2)<6)return false;for(const [c,f] of [['spiritreel-voice-2','part11.z'],['spiritreel-voice-1','model.3']])try{if(await (await caches.open(c)).match(new URL('./voice/'+f,import.meta.url).href))return true}catch{}return false}
 // on(step, fraction 0..1, note). Steps: load, voice, scene, music, picture
 export async function make(text,{on=()=>{},stopped=()=>false,own,volume,mine=[],effect='none'}={}){
   const {meta,lines,chars}=readStory(text),shots=direct(lines,chars),can=await canMake();if(!can.ok)throw Error('This browser cannot save videos. Open this page in Chrome or Edge on a computer.')

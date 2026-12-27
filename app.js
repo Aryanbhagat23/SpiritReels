@@ -2,7 +2,7 @@ import {VIDEOS,HOURS} from './config.js'
 import {hit,used as usedOnce,gate,ask as review,askSubscribe} from './review.js'
 import {setupRecorder} from './record.js'
 import * as maker from './maker.js'
-const {make,previews,canMake,warm=()=>{},readStory,direct,time,Stopped}=maker
+const {make,previews,canMake,warm=()=>{},early,VOICE_MB=92,PHONE,readStory,direct,time,Stopped}=maker
 import {setupStudio,MOVES,moveName} from './studio.js'
 import {COLOR_NAMES,SKINS,STYLES,WEARS,HATS,SIZES,VOICE_NAMES,EXTRAS,BADGES} from './engine/custom.js'
 import {PLACES,TIMES,ACTIONS,CAMERAS,CAST,COLORS} from './engine/director.js'
@@ -51,17 +51,24 @@ const fail=e=>{bar(null);e instanceof Stopped?say('Stopped. Nothing was saved.')
 const show=el=>{$('empty').hidden=true;$('result').hidden=el!==$('result');$('stage').querySelector('canvas')?.remove();if(el!==$('result')){$('result').pause();$('stage').append(el)}}
 $('look').onclick=async()=>{if(!$('story').value.trim())return say('Write a story first.',true);hit('preview','Previewed the scenes');lock(true);bar(0);say('Setting up the scenes…');$('strip').replaceChildren();$('done').hidden=true
   try{await previews(full(),(c,i,s,n)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',`Scene ${i+1}: ${s.text||'action'}`);b.append(c);b.onclick=()=>{for(const x of $('strip').children)x.setAttribute('aria-pressed',x===b);const k=document.createElement('canvas');k.width=c.width;k.height=c.height;k.getContext('2d').drawImage(c,0,0);show(k)};$('strip').append(b);$('strip').hidden=false;if(!i)b.click();bar((i+1)/n);say(`Scene ${i+1} of ${n}`)},()=>stop);bar(null);say('These are your scenes. Tap one to see it larger.')}catch(e){fail(e)}lock(false)}
-const mb=x=>Math.round(x*140)
+const mb=x=>Math.round(x*VOICE_MB)
+// How long the voice download still takes, from the speed of the last seconds
+let pace=[];const left_=x=>{const t=performance.now();if(pace.length&&x<pace.at(-1)[1])pace=[];pace.push([t,x]);while(t-pace[0][0]>8000&&pace.length>2)pace.shift();const [t0,x0]=pace[0];if(t-t0<2500||x<=x0)return '';const s=(1-x)*(t-t0)/(x-x0)/1000;return s>90?`, about ${Math.round(s/60)} minutes left`:s>8?`, about ${Math.ceil(s/10)*10} seconds left`:', almost done'}
+// Copying a prompt, writing or previewing means a video comes soon. The voice then downloads in the background.
+// Not with mobile data, data saver or a weak connection, and not when every line is your own recording.
+let begun=false;async function soon(){const n=navigator.connection;if(begun||busy||!early||!able||!room()||n?.saveData||n?.type==='cellular'||(PHONE&&n?.type!=='wifi')||/2g|3g/.test(n?.effectiveType||''))return;begun=true;if((await mine.take()).full){begun=false;return}
+  const tell=t=>{if(!busy)$('early').textContent=t};early(x=>tell(x<.999?`Getting the voice ready while you write: ${mb(x)} of ${VOICE_MB} MB`:'')).then(()=>tell('The voice is ready.')).catch(()=>{begun=false;tell('')})}
+for(const k of ['ask','askfight','askown','look'])$(k)?.addEventListener('click',soon);$('story').addEventListener('input',soon)
 let step='',told=0;addEventListener('pagehide',()=>{if(busy&&step)hit('left-while-'+step,'Left the page: '+step)})
 const NAME=document.title,tab=t=>document.title=t?t+' | SpiritReels':NAME
 $('go').onclick=async()=>{if(!$('story').value.trim())return say('Write a story first.',true);if(!room())return limits();if(mine.recording())return say('Finish your recording first.',true);try{const r=readStory(full());direct(r.lines,r.chars)}catch(e){return say(e.message,true)}
-  if(!await gate())return say('Give a star rating to make your next video.');const voice=await mine.take();lock(true);if(!voice.full)warm();await askSubscribe();hit('make-video','Pressed Make my video');bar(0);$('done').hidden=true;const t0=performance.now();let p0=0,wake=null,live=null
+  if(!await gate())return say('Give a star rating to make your next video.');const voice=await mine.take();lock(true);$('early').textContent='';if(!voice.full)warm();await askSubscribe();hit('make-video','Pressed Make my video');bar(0);$('done').hidden=true;const t0=performance.now();let p0=0,wake=null,live=null
   const next=s=>{if(step!==s){step=s;hit('step-'+s,'Reached: '+s)}},seen=c=>{if(!live){live=document.createElement('canvas');live.width=270;live.height=480;show(live);$('stage').scrollIntoView({block:'nearest',behavior:'smooth'})}live.getContext('2d').drawImage(c,0,0,270,480)}
   const lost=()=>say('No internet connection. The download goes on when you are back online.',true);addEventListener('offline',lost)
   try{const file=$('music').files[0];let own;if(file){say('Reading your music…');const x=new OfflineAudioContext(2,1,48000);let b;try{b=await x.decodeAudioData(await file.arrayBuffer())}catch{throw Error('That music file could not be read. Use an MP3, M4A or WAV file.')}own=[...Array(Math.min(2,b.numberOfChannels)).keys()].map(c=>b.getChannelData(c).slice(0,48000*240))}
     wake=await navigator.wakeLock?.request('screen').catch(()=>null);step='voice'
     const r=await make(full(),{own,...voice,stopped:()=>stop,on:(k,x,n)=>{if(stop)return
-      if(k==='load'){if(x==null)return say('The connection is slow. Trying again from the same place…');bar(x*.5);if(!n&&x<.999)tab(Math.floor(x*50)+'%');say(n||x>=.999?'Starting the voice…':`Getting the voice, first time only: ${mb(x)} of 140 MB`)}
+      if(k==='load'){if(x==null)return say('The connection is slow. Trying again from the same place…');bar(x*.5);if(!n&&x<.999)tab(Math.floor(x*50)+'%');say(n||x>=.999?'Starting the voice…':`Getting the voice: ${mb(x)} of ${VOICE_MB} MB${left_(x)}. This is only needed once.`)}
       if(k==='voice'&&x){next('voices');bar(.05+x*.25);tab(Math.floor(5+x*25)+'%');say(`Recording the voices: ${Math.round(x*100)}%`)}if(k==='voice'&&!x)say('Starting the voice…')
       if(k==='scene')seen(n);if(k==='music'){bar(.3);say('Making the music…')}
       if(k==='picture'){if(!x){p0=performance.now();next('drawing');say('Drawing the first picture…');return}bar(.3+x*.7);if(n?.getContext&&performance.now()-told>250){told=performance.now();seen(n)}tab(Math.floor(30+x*70)+'%');if(x>.5)next('half-drawn');if(x>.02){const s=(performance.now()-p0)/x*(1-x)/1000;say(`Drawing: ${Math.floor(x*100)}%, ${s>90?`about ${Math.round(s/60)} minutes left`:s>10?`about ${Math.round(s/10)*10} seconds left`:'almost done'}.`+(window.soft?' No graphics card was found, so this is slow.':''))}}}})
