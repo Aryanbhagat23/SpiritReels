@@ -17,7 +17,11 @@ export const closeVoices=()=>{for(const c of [...crew])c?.lose(new Stopped())}
 // Starts getting the voice early, so it is ready sooner.
 export const warm=()=>{voice({warm:1}).catch(()=>{})}
 const trim=a=>{let s=0,e=a.length;while(s<e&&Math.abs(a[s])<.012)s++;while(e>s&&Math.abs(a[e-1])<.012)e--;return a.slice(Math.max(0,s-480),Math.min(a.length,e+960))}
-export const speak=async(text,who,onLoad,sid,i)=>trim((await voice({text,sid:sid??VOICES[who]??6,speed:who==='spirit'?1.18:who==='narrator'?1.12:1.05},onLoad,i)).a)
+// Who tells the story. "gap" is the longest pause that stays, in seconds. "up" plays the voice faster and higher, like a sped-up tape.
+export const TELLERS={classic:{sid:6,speed:1.12},rant:{sid:5,speed:1.12,up:1.3,gap:.07},deep:{sid:10,speed:1.02},girl:{sid:3,speed:1.18,up:1.18,gap:.07}}
+const tight=(a,gap)=>{const n=240,out=[];let run=0,k=0;for(let i=0;i<a.length;i+=n){const c=a.subarray(i,i+n);run=c.every(x=>Math.abs(x)<.012)?run+n:0;if(run<=gap*RATE){out.push(c);k+=c.length}}const b=new Float32Array(k);k=0;for(const c of out){b.set(c,k);k+=c.length}return b}
+const faster=(a,k)=>{const b=new Float32Array(Math.floor((a.length-1)/k));for(let i=0;i<b.length;i++){const x=i*k,j=x|0;b[i]=a[j]+(a[j+1]-a[j])*(x-j)}return b}
+export const speak=async(text,who,onLoad,sid,i,teller)=>{const t=who==='narrator'&&Object.hasOwn(TELLERS,teller)?TELLERS[teller]:TELLERS.classic,a=trim((await voice({text,sid:who==='narrator'?t.sid:sid??VOICES[who]??6,speed:who==='spirit'?1.18:who==='narrator'?t.speed:1.05},onLoad,i)).a);if(who!=='narrator')return a;const b=t.up?faster(a,t.up):a;return t.gap?tight(b,t.gap):b}
 let scene;export function openScene(){window.LIGHT??=PHONE;return scene??=import('./engine/scene.js').catch(e=>{scene=null;throw Error('The 3D scene could not start. '+e.message)})}
 // Gives every shot its start and end time. With no voices yet, times are estimated from the text.
 export function time(shots,meta,len){let t=.05;shots.forEach((s,i)=>{const d=s.text?len?.(i)??Math.max(.8,s.text.length/16):s.hold-.09;s.t0=i?t:0;s.t1=t+d+.09;s.caps=[];if(s.text){const ws=words(s.text),tot=ws.reduce((a,w)=>a+w.length+2,0);let c=t;s.caps=ws.map(x=>{const a=c;c+=d*(x.length+2)/tot;return {x,a,b:c}});s.caps.at(-1).b=s.t1}t=s.t1})
@@ -54,7 +58,7 @@ export async function make(text,{on=()=>{},stopped=()=>false,own,volume}={}){
   // While the voices are made, the scenes get ready and can already be seen.
   let enough=false,show=null;const look=()=>{if(PHONE||show||slow())return;show=previews(text,(c,i,s,n)=>on('scene',i/n,c),()=>enough||stopped()).catch(()=>{})}
   const ear=setInterval(()=>{if(stopped())closeVoices()},150)
-  const say=async(s,i)=>{clips.set(s,await speak(s.text,s.voice,d=>{if(i)return;look();on('load',d.t==='retry'?null:d.got/d.all,d.starting)},chars.find(c=>c.name===s.voice)?.sid,i));on('voice',clips.size/talk.length)}
+  const say=async(s,i)=>{clips.set(s,await speak(s.text,s.voice,d=>{if(i)return;look();on('load',d.t==='retry'?null:d.got/d.all,d.starting)},chars.find(c=>c.name===s.voice)?.sid,i,meta.voice));on('voice',clips.size/talk.length)}
   const run=async i=>{while(todo.length){check();const s=todo.shift();try{await say(s,i)}catch(e){if(!i)throw e;todo.unshift(s);return}}}
   try{on('voice',0);look();if(todo.length)await say(todo.shift(),0);const helper=todo.length>3&&await two();await Promise.all([run(0),helper?run(1):0]);await run(0)}finally{clearInterval(ear);enough=true;if(PHONE)closeVoices();else crew[1]?.lose(new Stopped())}
   const real=s=>clips.get(s).length/(s.voice==='spirit'?.74:1)/RATE+(s.voice==='spirit'?.4:0),len=time(shots,meta,i=>real(shots[i]));if(len>180)throw Error(`This story is ${Math.round(len)} seconds long. Keep it under 3 minutes.`)
