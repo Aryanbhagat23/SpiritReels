@@ -1,0 +1,18 @@
+title: My Brother Returned Me To The Shop
+voice: rant
+music: funny
+caption: He even kept the receipt.\n\nWould you return your brother?\n\n#shorts #animation #funny #story
+character: ozzy skin=tan hair=black tips=orange style=curly wear=hoodie top=orange legs=navy eyes=brown voice=boy
+character: benji skin=tan hair=black style=short wear=overalls top=yellow legs=blue eyes=brown size=small voice=kid
+character: nina skin=dark hair=purple style=bun wear=blouse top=green legs=black eyes=green voice=woman extra=glasses
+character: chad skin=tan hair=blond tips=yellow style=curly wear=suit top=white legs=white eyes=blue voice=man
+---
+[place=room time=day who=benji do=raise mood=happy fx=none cam=push] My little brother found the receipt from when I was born.
+[place=plaza time=day who=benji,ozzy do=point,shock mood=angry,shock fx=none says=benji cam=wide] "This one is broken," he told the shop.
+[place=plaza time=day who=nina do=shrug fx=none says=nina cam=close] "Sorry. No refunds."
+[place=plaza time=day who=nina do=point mood=happy fx=none says=nina cam=low] "But we do exchanges."
+[place=plaza time=day who=chad do=land mood=happy fx=impact,confetti cam=low hold=1.3]
+[place=room time=day who=benji,chad do=cheer,bow mood=happy fx=none cam=wide] The new me was taller, and he did homework for fun.
+[place=room time=night who=ozzy do=sneak mood=shock fx=none cam=pull] That night, I came back for my charger.
+[place=room time=night who=chad do=stand mood=happy fx=none says=chad cam=crash] "I have a receipt too."
+[place=room time=night who=chad,ozzy do=raise,shock mood=happy,shock fx=drop cam=low] And it had my brother's name on it.

@@ -7,7 +7,7 @@ import {setupStudio,MOVES,moveName} from './studio.js'
 import {COLOR_NAMES,SKINS,STYLES,WEARS,HATS,SIZES,VOICE_NAMES,EXTRAS,BADGES} from './engine/custom.js'
 import {PLACES,TIMES,ACTIONS,CAMERAS,CAST,COLORS} from './engine/director.js'
 const $=id=>document.getElementById(id),store={get(k){try{return JSON.parse(localStorage.getItem('spiritreel.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('spiritreel.'+k,JSON.stringify(v))}catch{}}}
-const STARTERS=[['The door that was not there',null],['I borrowed the moon (magic and own characters)','41 borrowed the moon'],['The Boy With No Spirit, part 1','11 no spirit part 1'],['Count Mine (a full fight)','21 count mine'],['The Boy With No Spirit, part 3 (big fight)','13 no spirit part 3'],['I sold my brother to aliens (own characters)','31 sold my brother'],['One lie','01 one lie'],['The red streetlight','02 the red streetlight'],['My level says zero','03 my level says zero']]
+const STARTERS=[['The door that was not there',null],['I borrowed the moon (magic and own characters)','41 borrowed the moon'],['The Boy With No Spirit, part 1','11 no spirit part 1'],['Count Mine (a full fight)','21 count mine'],['The Boy With No Spirit, part 3 (big fight)','13 no spirit part 3'],['I sold my brother to aliens (own characters)','31 sold my brother'],['My brother returned me to the shop (funny rant)','51 returned me'],['One lie','01 one lie'],['The red streetlight','02 the red streetlight'],['My level says zero','03 my level says zero']]
 const FIRST=`title: The Door That Was Not There | Part 1
 series: The Hidden Door
 part: 1
@@ -35,6 +35,8 @@ $('starter').onchange=async e=>{const old=full(),had=store.get('mine');if(had&&!
 function whole(){let v=$('story').value;const i=v.search(/^\s*(title|series|music|caption|character)\s*:/im);if(i<0||!/^---\s*$/m.test(v))return;v=v.slice(i);const end=v.search(/^\s*```\s*$/m);if(end>0)v=v.slice(0,end);try{readStory(v);setText(v);$('story').scrollTop=0}catch(e){$('count').textContent=e.message}}
 $('story').addEventListener('input',()=>{store.set('mine',true);whole()})
 setText(store.get('draft')||FIRST)
+// A link like /?story=51#make opens that starter story. A story that somebody wrote is only replaced after a yes.
+{const u=new URL(location),q=u.searchParams.get('story'),i=q?STARTERS.findIndex(x=>x[1]?.startsWith(q+' ')):-1;if(q){u.searchParams.delete('story');history.replaceState(null,'',u)}if(i>=0){$('starter').value=i;$('starter').onchange({target:$('starter')})}}
 mine=setupRecorder({text:full,chosen:()=>$('teller').value==='mine',changed(){store.set('effect',$('myeffect').value)}});$('myeffect').value=store.get('effect')||'none';if(!$('myeffect').value)$('myeffect').value='none';$('teller').addEventListener('change',()=>{mine.refresh();if($('teller').value==='mine')$('mybox').scrollIntoView({block:'center',behavior:'smooth'})})
 // ---- limit (kept in this browser, so it is a gentle limit and not a lock)
 const used=()=>(store.get('made')||[]).filter(t=>Date.now()-t<HOURS*36e5),room=()=>!VIDEOS||used().length<VIDEOS

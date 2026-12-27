@@ -81,3 +81,7 @@ The line at the top of the page comes from `news.js`. Put only the big new thing
 - `app.js`: the page and the controls
 
 Tests: `node test/game.mjs` has a robot play every rule in every place and checks that each one can be won. `node test/gameui.mjs` uses the page with keyboard, mouse and touch (needs Playwright).
+
+## The page for searches
+
+`roblox-style-story-videos/` is a guide for people who find the site with a search engine. It shows the story from `stories/51 returned me.txt` and the video made from it (`media/example.mp4`). A link like `/?story=51#make` opens a starter story by its number. `node test/page.mjs` checks the page, its links and that button. When you add a page, add it to `sitemap.xml` too.
