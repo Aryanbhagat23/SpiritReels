@@ -18,7 +18,7 @@ export const closeVoices=()=>{for(const c of [...crew])c?.lose(new Stopped())}
 export const warm=()=>{voice({warm:1}).catch(()=>{})}
 const trim=a=>{let s=0,e=a.length;while(s<e&&Math.abs(a[s])<.012)s++;while(e>s&&Math.abs(a[e-1])<.012)e--;return a.slice(Math.max(0,s-480),Math.min(a.length,e+960))}
 // Who tells the story. "gap" is the longest pause that stays, in seconds. "up" plays the voice faster and higher, like a sped-up tape.
-export const TELLERS={classic:{sid:6,speed:1.12},rant:{sid:5,speed:1.12,up:1.3,gap:.07},deep:{sid:10,speed:1.02},girl:{sid:3,speed:1.18,up:1.18,gap:.07}}
+export const TELLERS={classic:{sid:6,speed:1.12},rant:{sid:5,speed:.88,up:1.28,gap:.13},deep:{sid:10,speed:1.02},girl:{sid:3,speed:.98,up:1.18,gap:.13}}
 const tight=(a,gap)=>{const n=240,out=[];let run=0,k=0;for(let i=0;i<a.length;i+=n){const c=a.subarray(i,i+n);run=c.every(x=>Math.abs(x)<.012)?run+n:0;if(run<=gap*RATE){out.push(c);k+=c.length}}const b=new Float32Array(k);k=0;for(const c of out){b.set(c,k);k+=c.length}return b}
 const faster=(a,k)=>{const b=new Float32Array(Math.floor((a.length-1)/k));for(let i=0;i<b.length;i++){const x=i*k,j=x|0;b[i]=a[j]+(a[j+1]-a[j])*(x-j)}return b}
 export const speak=async(text,who,onLoad,sid,i,teller)=>{const t=who==='narrator'&&Object.hasOwn(TELLERS,teller)?TELLERS[teller]:TELLERS.classic,a=trim((await voice({text,sid:who==='narrator'?t.sid:sid??VOICES[who]??6,speed:who==='spirit'?1.18:who==='narrator'?t.speed:1.05},onLoad,i)).a);if(who!=='narrator')return a;const b=t.up?faster(a,t.up):a;return t.gap?tight(b,t.gap):b}
