@@ -1,0 +1,6 @@
+// Puts the website on Cloudflare: npx wrangler deploy. Put your own name here for your own copy.
+{
+  "name": "spiritreels",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./" }
+}

@@ -7,3 +7,4 @@
 .linkish{padding:0;border:0;background:none;color:var(--yellow);font:inherit;text-decoration:underline;cursor:pointer}
 @media(max-width:420px){.rv-stars span[aria-hidden]{font-size:42px}.rv-acts .btn{flex:1 1 auto}}
 .btn.yt,nav a.btn.yt{background:#d90d22;border-color:#d90d22;color:#fff}.btn.yt:hover,nav a.btn.yt:hover{background:#b80a1c;color:#fff}nav{align-items:center}nav a.btn.yt{padding:8px 16px}.btn.yt[hidden]{display:none}
+.moved{padding:12px 20px;background:var(--yellow);color:#12101f;font-weight:600;text-align:center}.moved button{margin-left:8px;padding:8px 14px;border:0;border-radius:8px;background:#12101f;color:#fff;font:inherit;cursor:pointer}

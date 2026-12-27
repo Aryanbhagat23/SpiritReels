@@ -1,4 +1,4 @@
-import {VIDEOS,HOURS} from './config.js'
+import {VIDEOS,HOURS,SOURCE} from './config.js'
 import {hit,used as usedOnce,gate,ask as review,askSubscribe} from './review.js'
 import {setupRecorder} from './record.js'
 import * as maker from './maker.js'
@@ -189,6 +189,6 @@ const nice=(k,x)=>k==='do'?moveName(x):x.replace(/[:@]/g,' ')
 for(const [n,k,v] of GROUPS){const d=document.createElement('div'),h=document.createElement('h3'),r=document.createElement('div');h.textContent=n;for(const x of v){const b=document.createElement('button');b.type='button';const t=el2('span',nice(k,x));if(k==='place'){const i=PLACES.indexOf(x),pic=el2('i','');pic.style.backgroundPosition=`${i%5*25}% ${Math.floor(i/5)*50}%`;b.className='pic';b.append(pic)}b.append(t);b.onclick=()=>{put(k,k==='fx'?forMe(x):x);t.textContent='Added';setTimeout(()=>t.textContent=nice(k,x),700)};r.append(b)}d.append(h,r);if(k==='who')whoBox=r;$('words').append(d)}
 studio=setupStudio({story:$('story'),changed(){store.set('mine',true);typed();people()},addMove(a){put('do',a)},goPreview(){$('make').scrollIntoView({behavior:'smooth'});if(!busy)$('look').click()}});people()
 // On GitHub Pages the source link points at the repository by itself.
-const gh=location.hostname.match(/^([\w-]+)\.github\.io$/);if(gh){const r=location.pathname.split('/')[1]||location.hostname;$('source').href=`https://github.com/${gh[1]}/${r}`}
+if(SOURCE)$('source').href=SOURCE;const gh=location.hostname.match(/^([\w-]+)\.github\.io$/);if(gh){const r=location.pathname.split('/')[1]||location.hostname;$('source').href=`https://github.com/${gh[1]}/${r}`}
 // the sample video only plays while it can be seen
 {const v=document.querySelector('video.phone');if(v)new IntersectionObserver(([e])=>{if(e.isIntersecting)v.play().catch(()=>{});else v.pause()},{threshold:.1}).observe(v)}

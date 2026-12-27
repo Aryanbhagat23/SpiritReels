@@ -6,7 +6,7 @@ Type a script, press one button, and SpiritReels makes a vertical 1080 × 1920 v
 
 ![A scene from a video made with SpiritReels](media/sample.jpg)
 
-**[Open the website](https://aryanbhagat23.github.io/SpiritReels/)**
+**[Open the website](https://spiritreels.app/)**
 
 ## Put your own copy online (free)
 
@@ -14,6 +14,8 @@ Type a script, press one button, and SpiritReels makes a vertical 1080 × 1920 v
 2. In your copy, open **Settings**, then **Pages**.
 3. Under **Branch**, choose `main` and `/ (root)`, then press **Save**.
 4. Wait a few minutes. Your site is at `https://YOUR-NAME.github.io/SpiritReels/`.
+
+It also runs on Cloudflare, which makes the voices about twice as fast, because `_headers` lets the voice use more of the computer: connect your copy under Workers, or run `npx wrangler deploy`. Change the name in `wrangler.jsonc` first, and remove `move.js`, which is only for the original website.
 
 ## Run it on your computer
 

@@ -1,11 +1,11 @@
 // Counts visits and button presses without cookies, and asks for a star review before a person uses the site a second time.
-import {HOME,COUNTER,CHANNEL} from './config.js'
+import {HOMES,COUNTER,CHANNEL} from './config.js'
 const get=k=>{try{return localStorage.getItem('spiritreel.'+k)}catch{return null}},set=(k,v)=>{try{localStorage.setItem('spiritreel.'+k,v)}catch{}}
-export const on=!!COUNTER&&(location.hostname===HOME||new URLSearchParams(location.search).has('testreview'))
+export const on=!!COUNTER&&(HOMES.includes(location.hostname)||new URLSearchParams(location.search).has('testreview'))
 const wait=[],ready=()=>typeof window.goatcounter?.count==='function'
 const flush=()=>{while(ready()&&wait.length)window.goatcounter.count(wait.shift())}
 export function hit(path,title=path){if(!on)return;wait.push({path,title,event:true});flush()}
-if(on){const s=document.createElement('script');s.async=true;s.dataset.goatcounter=`https://${COUNTER}.goatcounter.com/count`;s.src='https://gc.zgo.at/count.js';s.onload=flush;if(location.hostname===HOME)document.head.append(s)
+if(on){const s=document.createElement('script');s.async=true;s.dataset.goatcounter=`https://${COUNTER}.goatcounter.com/count`;s.src='https://gc.zgo.at/count.js';s.onload=flush;if(HOMES.includes(location.hostname))document.head.append(s)
  for(const e of document.querySelectorAll('[data-counted]'))e.hidden=false}
 // Call when a person finished something (a video, or a game link).
 export const used=()=>set('used','1')
