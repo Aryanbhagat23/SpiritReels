@@ -4,3 +4,8 @@
   X-Content-Type-Options: nosniff
 /here.txt
   Access-Control-Allow-Origin: *
+# Cloudflare adds nothing of its own to the pages (the site says that only GoatCounter counts visits)
+/
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/game/
+  Cache-Control: public, max-age=0, must-revalidate, no-transform

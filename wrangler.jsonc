@@ -1,6 +1,9 @@
-// Puts the website on Cloudflare: npx wrangler deploy. Put your own name here for your own copy.
+// Puts the website on Cloudflare: npx wrangler deploy. For your own copy, put your own name here and set workers_dev to true,
+// which gives you a free address.
 {
   "name": "spiritreels",
   "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
   "assets": { "directory": "./" }
 }
