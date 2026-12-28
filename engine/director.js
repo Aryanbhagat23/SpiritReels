@@ -1,5 +1,6 @@
 // Reads a story file and turns every sentence into a shot.
 import {readCharacter,MOST} from './custom.js'
+import {findItems,readItems} from './items.js'
 export const VOICES={leo:6,mum:3,dad:9,brother:4,girl:1,rex:5,mayor:10,guard:9,monster:10,hollow:5,rival:5,spirit:9,narrator:6}
 const BUILT=Object.keys(VOICES).filter(x=>!['narrator','spirit'].includes(x))
 export const CAST=BUILT
@@ -42,8 +43,11 @@ function guess(s,st){
   if(has(s,'on the moon','in space'))st.place='moon'
   if(has(s,'night','midnight','dark','sleep'))st.time='night'
   if(has(s,'morning','breakfast','noon','school'))st.time='day'}
-function people(s,own=[]){const w=own.filter(k=>has(s,k));for(const [k,r] of [['mum','mum|mom|mother'],['dad','dad|father'],['brother','brother'],['girl','girl|sister|maya'],['rex','rex|bully|rival'],['mayor','mayor'],['guard','guard|old man']])if(has(s,r))w.push(k)
+const KIN=[['mum','mum|mom|mother'],['dad','dad|father'],['brother','brother'],['girl','girl|sister|maya'],['rex','rex|bully|rival'],['mayor','mayor'],['guard','guard|old man']]
+function people(s,own=[]){const w=own.filter(k=>has(s,k));for(const [k,r] of KIN)if(has(s,r))w.push(k)
   if(has(s,'I','me','my','we','our')||!w.length)w.unshift('leo');return w.slice(0,3)}
+// who has the thing: the last person named before it ("Rex dropped his sword"), if that person is in the picture
+function owner(s,who,own){let at=-1,w='';for(const [k,r] of [['leo','I|me|my|we|our'],...KIN,...own.map(k=>[k,k])])for(const m of s.matchAll(new RegExp('\\b('+r+')\\b','gi')))if(m.index>at){at=m.index;w=k}return who.includes(w)?w:''}
 function act(s){if(has(s,'ran','run','running','followed','chase'))return 'run';if(has(s,'walk','walked','went','comes?','came'))return 'walk';if(has(s,'punch','hit','threw','throw'))return 'punch';if(has(s,'sweeps?','swept','broom'))return 'sweep';if(has(s,'shaking','sad','cry','crying','alone','nobody'))return 'sad';if(has(s,'exploded','vanish','gone','never','forever','silence'))return 'shock';return 'idle'}
 function effects(s){const f=[];const n=s.match(/\b(\d{1,5})\b/);if(has(s,'number','level','wrist'))f.push('number:'+(n?n[1]:'0'));if(has(s,'rain','raining'))f.push('rain');if(has(s,'bell rang','bell rings','bell'))f.push('bell');if(has(s,'monster'))f.push('monster');if(has(s,'exploded','punch'))f.push('flash');if(has(s,'dog'))f.push('dog');if(has(s,'broom','sweeps?'))f.push('broom');if(has(s,'everybody','everyone','whole street','whole town','crowd'))f.push('crowd');if(has(s,'red'))f.push('redlight');if(has(s,'door'))f.push('door');if(has(s,'switch'))f.push('switch');return f}
 const CAMS=['push','wide','close','low','orbit','side']
@@ -58,18 +62,19 @@ export function direct(lines,chars=[]){
     const who=t.who?t.who.split(','):people(l,own);for(const w of who)if(!CAST.includes(w))throw Error(`Line ${li+1+chars.length}: unknown character "${w}". Use ${CAST.join(', ')}.`)
     for(const f of (t.fx||'').split(','))if(f&&f!=='none'&&!FX.includes(f.split(':')[0]))throw Error(`Line ${li+1+chars.length}: unknown effect "${f}". Use ${FX.join(', ')}.`)
     for(const f of (t.fx||'').split(','))if(/^(spirit|aura|hands|shield)/.test(f)){const [,c,w]=f.match(/^\w+:(\w+)@(\w+)$/)||[];if(!COLORS.includes(c)||!CAST.includes(w))throw Error(`Line ${li+1+chars.length}: write "${f.split(':')[0]}" as ${f.split(':')[0]}:blue@leo. Colours: ${COLORS.join(', ')}.`)}
+    const seen=t.item?{rest:l}:findItems(l);let items=[];if(t.item)try{items=readItems(t.item,CAST)}catch(e){throw Error(`Line ${li+1+chars.length}: ${e.message}`)}
     const dos=t.do?t.do.split(','):[];for(const a of dos)if(!ACTIONS.includes(a))throw Error(`Line ${li+1+chars.length}: unknown action "${a}". Use ${ACTIONS.join(', ')}.`)
     const fxs=t.fx?t.fx.split(',').filter(x=>x!=='none'):null,once=['drop','calm','blink','hand','slash','impact','flash']
-    if(!l.trim()){const h=+t.hold;if(!(h>=.3&&h<=6))throw Error(`Line ${li+1+chars.length}: a line without words needs hold=1.5 (seconds, 0.3 to 6).`);const a=dos.length?dos:['idle'];out.push({text:'',hold:h,quote:false,voice:'narrator',place:st.place,time:st.time,who,act:a[0],acts:a,mood:t.mood||'',fx:fxs||[],cam:t.cam||CAMS[c++%CAMS.length]});return}
+    if(!l.trim()){const h=+t.hold;if(!(h>=.3&&h<=6))throw Error(`Line ${li+1+chars.length}: a line without words needs hold=1.5 (seconds, 0.3 to 6).`);const a=dos.length?dos:['idle'];out.push({text:'',hold:h,quote:false,voice:'narrator',place:st.place,time:st.time,who,act:a[0],acts:a,mood:t.mood||'',fx:fxs||[],items,cam:t.cam||CAMS[c++%CAMS.length]});return}
     const units=[];for(const part of l.split(/([“"][^”"]+[”"])/)){if(!part.trim())continue;const q=/^[“"]/.test(part.trim())
       const clean=part.replace(/[“”"]/g,'').trim();if(!/\w/.test(clean))continue
       for(const s of clean.match(/[^.!?…]+[.!?…]*/g)||[clean]){const x=s.trim();if(!/\w/.test(x))continue;const p=units.at(-1);if(p&&p.q===q&&(x.length<14||p.x.length<14)&&p.x.length+x.length<46)p.x+=' '+x;else units.push({x,q})}}
     const spk=t.says||people(l,own).find(w=>w!=='leo')||'leo';if(spk!=='spirit'&&!CAST.includes(spk))throw Error(`Line ${li+1+chars.length}: unknown speaker "${spk}".`)
-    units.forEach((u,i)=>{const far=spk==='spirit',on=u.q&&!far,ac=on?[WHILE.has(dos[Math.max(0,who.indexOf(spk))]??'')?dos[Math.max(0,who.indexOf(spk))]:'talk']:dos.length?dos:[act(l)],cam=((i===0||far)&&t.cam)||(on?(c%2?'close':'closeside'):CAMS[c%CAMS.length]);c++
+    units.forEach((u,i)=>{const far=spk==='spirit',on=u.q&&!far,ac=on?[WHILE.has(dos[Math.max(0,who.indexOf(spk))]??'')?dos[Math.max(0,who.indexOf(spk))]:'talk']:dos.length?dos:[act(l)],cam=((i===0||far)&&t.cam)||(on?(c%2?'close':'closeside'):CAMS[c%CAMS.length]);c++;if(!t.item)for(const x of findItems(u.x).items)if(items.length<3&&!items.some(o=>o.k===x.k))items=[...items,{...x,w:u.q?'':owner(u.x.slice(0,x.i),who,own)}]
       out.push({text:u.x,quote:u.q,voice:u.q?spk:'narrator',place:st.place,time:st.time,who:on?[spk]:who,carry:!on&&i>0&&ac.some(a=>['fall','turn','kneel','land','powerup','float','fly','jump'].includes(a)),
-        act:ac[0],acts:ac,mood:t.mood||(u.q&&['sad','shock'].includes(dos[0])?dos[0]:''),fx:fxs?fxs.filter(f=>i===0||!once.includes(f)):effects(l),cam})})})
+        act:ac[0],acts:ac,mood:t.mood||(u.q&&['sad','shock'].includes(dos[0])?dos[0]:''),fx:fxs?fxs.filter(f=>i===0||!once.includes(f)):effects(seen.rest),items,cam})})})
   // "as" lets one of your own people take somebody's part without changing the story
   const as=Object.fromEntries(chars.filter(c=>c.as).map(c=>[c.as,c.name])),to=w=>Object.hasOwn(as,w)?as[w]:w
-  if(chars.some(c=>c.as))for(const s of out){s.who=[...new Set(s.who.map(to))];s.voice=to(s.voice);s.fx=s.fx.map(f=>f.replace(/@(\w+)$/,(m,w)=>'@'+to(w)))}
+  if(chars.some(c=>c.as))for(const s of out){s.who=[...new Set(s.who.map(to))];s.voice=to(s.voice);s.fx=s.fx.map(f=>f.replace(/@(\w+)$/,(m,w)=>'@'+to(w)));s.items=s.items.map(x=>({...x,w:to(x.w)}))}
   return out}
 export function words(text){const w=text.split(/\s+/),o=[];let b='';for(const x of w){if(b&&(b.length+x.length>17||/[.,!?…]$/.test(b))){o.push(b);b=x}else b=b?b+' '+x:x}if(b)o.push(b);return o}

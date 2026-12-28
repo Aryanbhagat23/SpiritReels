@@ -3,6 +3,7 @@ import {LOOK,man,extra,pose,settle,toss,setImages} from './people.js'
 import {town,rnd,LAMP,WIN,TOWER} from './town.js'
 import * as A from './aura.js'
 import {events,rate} from './beats.js'
+import {ITEMS,build} from './items.js'
 const {w:W=1080,h:H=1920}=window.STAGE||{},WIDE=W>H,out=document.getElementById('c');out.width=W;out.height=H
 const g2=out.getContext('2d'),R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}),gx=window.GL=R.getContext(),di=gx.getExtension('WEBGL_debug_renderer_info'),soft=/swiftshader|llvmpipe|basic render|software/i.test(gx.getParameter(di?di.UNMASKED_RENDERER_WEBGL:gx.RENDERER))
 window.soft=soft;const lite=soft||window.LIGHT;R.setSize(lite?W*2/3:W,lite?H*2/3:H,false);let back=null;R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();back={};back.p=new Promise(r=>back.ok=r)});R.domElement.addEventListener('webglcontextrestored',()=>{const b=back;back=null;b?.ok(true)});
@@ -44,6 +45,18 @@ const crater=new T.Group();for(let i=0;i<26;i++){const a=i/26*6.283+rnd(i)*.3,r=
 const portal=A.portal(),shields=[A.shield(),A.shield()],bits={};S.add(portal,...shields);const getBits=k=>bits[k]??=(()=>{const m=A.bits(k);S.add(m);return m})()
 const glowBall=()=>{const m=new T.Mesh(new T.SphereGeometry(.55,20,14),A.ghost(0xffffff,{core:.5}));m.visible=false;m.renderOrder=3;S.add(m);return m},palms=[0,1,2,3].map(glowBall)
 const lx0=s=>['walk','run'].includes(s.act)?0:.6
+// Things from the story. A held one follows the hand, and a calm person holds it up to show it.
+const things={},M4=new T.Matrix4(),IN=new T.Matrix4(),AIM=new T.Euler(0,0,0,'YXZ'),CALM=new Set(['idle','stand','talk','sad','shock','think','walk','sneak','turn','lookup','kneel','sit','laugh','cry','shiver','shrug','dance','bow'])
+const thing=(k,c,n)=>things[[k,c,n]]??=(()=>{const g=build(k,c,{T,rb,std,mesh});g.at=ITEMS[k].at;g.visible=false;S.add(g);return g})()
+const vsOf=s=>s.fx.includes('versus')?'versus':''
+function showItems(s,i,t,tl){for(const k in things)things[k].visible=false;const used={},hold={},old=shots[i-1]?.items||[];let shown=0
+ for(const x of s.items||[]){const w=x.w||s.who[0],q=cast[w];if(!q?.g.visible)continue;const id=x.k+x.c,g=thing(x.k,x.c,used[id]=(used[id]??-1)+1),L=q.L.s,fresh=!old.some(o=>o.k===x.k&&o.c===x.c&&(o.w||shots[i-1].who[0])===w),b=Math.min(1,tl/.32),z=fresh?Math.max(.01,1+2.4*(b-1)**3+1.4*(b-1)**2):1,p=q.g.position
+  g.visible=true;g.fire?.forEach((f,j)=>f.scale.set(1+.15*Math.sin(t*19+j*2),1.6+.35*Math.sin(t*23+j),1))
+  if(g.at==='hand'){const side=hold[w]=(hold[w]??0)+1;if(side>2){g.visible=false;continue}const d=(side===1)===(s.who.length<2||p.x<.1||'versus'===vsOf(s))?1:-1,a=d>0?q.armR:q.armL;if(CALM.has(q.act))a.quaternion.setFromEuler(AIM.set(-1.5+.05*Math.sin(t*2.3),-q.g.rotation.y+d*.1,0));q.g.updateMatrixWorld(true);const e=a.matrixWorld.elements,up=ease(Math.min(1,Math.max(0,(-e[5]/L-.25)/.5))),grip=x.k==='sword';IN.makeRotationX(Math.PI/2*(1+up)).setPosition(0,(grip?-1.4:-1.32)-.4*up,(grip?.12:.5)*(1-up));g.matrixAutoUpdate=false;g.matrix.copy(a.matrixWorld).multiply(IN).multiply(M4.makeRotationY(.16*Math.sin(t*2)-d*.12)).multiply(M4.makeScale(z,z,z));g.matrixWorldNeedsUpdate=true;shown||=d*(w===s.who[0])}
+  else if(g.at==='head'){q.g.updateMatrixWorld(true);g.matrixAutoUpdate=false;g.matrix.copy(q.head.matrixWorld).multiply(M4.makeTranslation(0,q.L.hat==='top'?1.7:q.L.hat?1.05:.86,0)).multiply(M4.makeScale(z,z,z));g.matrixWorldNeedsUpdate=true}
+  else if(g.at==='ground'){g.position.set(p.x+2.35*L,0,1);g.rotation.y=-.3;g.scale.setScalar(z)}
+  else{g.position.set(s.who.length>1?0:p.x+1.1,0,-4.9);g.rotation.y=.95;g.scale.setScalar(z);crowd.forEach(c=>{const o=c.g.position;if(Math.abs(o.x)<6&&o.z<-1&&o.z>-8.5)c.g.visible=false})}}
+ return shown}
 const HITTER=new Set(['strike','dash','combo','kick','clash','beam','teleport','punch','spinkick','uppercut','slam','throw','cast'])
 let shots=[],made=0;// characters from the story get their own body; an unchanged one is used again
 window.setShots=(s,chars=[])=>{shots=s;for(const x of s)P.build(x.place);for(const k in mine){mine[k].g.visible=false;delete cast[k];if(mine[k].line!==chars.find(c=>c.name===k)?.line){toss(mine[k]);delete mine[k]}}for(const c of chars){const q=mine[c.name]??=Object.assign(man({...c.look,id:'own-'+(++made)}),{line:c.line});if(!q.g.parent)S.add(q.g);cast[c.name]=q}};const ease=x=>x*x*(3-2*x)
@@ -64,6 +77,7 @@ function setup(s,i,t,u){const tl=t-s.t0,ev=events(s),acts=s.acts||[s.act],mvs=['
  const mo=cast.monster;if('monster' in fx){mo.g.visible=true;mo.g.position.set(0,0,-15+u*2.5);mo.g.rotation.y=0;pose(mo,'raise',t,'angry',0);mo.armL.rotation.x=-2.5+Math.sin(t*3)*.2;mo.neck.rotation.x=.22}
  const lead=cast[s.who[0]]||cast.leo,cl=s.cam.startsWith('close')||s.cam==='crash'||s.cam==='eyes'||s.cam==='fist'
  pack.forEach((q,j)=>{q.g.visible='hollows' in fx;if(!q.g.visible)return;const sd=j?1:-1;q.g.position.set(sd*5.2,0,-7-j*2+u*1.6);q.g.rotation.set(0,-sd*.3,0);pose(q,'shock',t*.6+j,'neutral',0,tl);q.neck.rotation.z=sd*.35+Math.sin(t*2+j)*.15;q.armL.rotation.set(-1.1+Math.sin(t*2.2+j)*.25,0,-.2);q.armR.rotation.set(-.8+Math.sin(t*1.8+j)*.25,0,.2)})
+ const held=showItems(s,i,t,tl)
  // spirits stand behind their owners; auras burn around them
  for(const k in spirits)spirits[k].g.visible=false;fires.forEach(f=>f.visible=false);glowL.intensity=0;let nf=0,tall=0;const kn='kneeling' in fx?ease(Math.min(1,tl*1.3)):0;window.marks=[];window.beamEnd=null
  for(const f of s.fx){const m=f.match(/^(spirit|aura):(\w+)@(\w+)$/);if(!m)continue;const q=cast[m[3]],c=A.COLORS[m[2]];if(!q?.g.visible)continue;const g=q.g,y=g.rotation.y;glowL.color.set(c);glowL.position.set(g.position.x-2.5,g.position.y+5.5,g.position.z-2.6);glowL.intensity=s.time==='day'||s.time==='dusk'?55:80
@@ -124,6 +138,8 @@ for(const k in nums)nums[k].visible=false
  if(s.cam==='wall'||s.cam==='bell'||s.cam==='sky'&&!s.who.length)for(const k in cast)cast[k].g.visible=false
  if(s.cam==='fist'){const o=cast[s.who[1]]||lead,a=lead.g.position,b=o.g.position,f=lead===o?lead.g.rotation.y:Math.atan2(b.x-a.x,b.z-a.z);fv=58;p=[Math.max(s.place==='shrine'?-5.4:-20,Math.min(s.place==='shrine'?5.4:20,a.x-Math.sin(f)*(WIDE?4.4:5.4))),4.6*lead.L.s,a.z+(WIDE?4.6:4.2)];l=[(a.x+b.x*2)/3,(vs?3:2.6)*o.L.s+Math.max(0,o.move?.by||0)*.6,b.z]}
  if(vs&&WIDE&&!cl&&!['behind','fly','sky'].includes(s.cam)){const k=tall?.8:.66;p=p.map((v,i)=>l[i]+(v-l[i])*k);const up=Math.max(...s.who.slice(0,2).map(w=>cast[w].move?.by||0));if(up>1.5){l[1]+=up*.35;p[1]+=up*.25;p[2]+=up*.9}}
+ if(held&&['close','closeside'].includes(s.cam)){fv=47;p[2]+=1.7;l[0]+=held*(s.cam==='closeside'?.95:.7)*lead.L.s;l[1]+=.1}
+ {const big=!cl&&!vs&&['push','low','side'].includes(s.cam)&&(s.items||[]).map(x=>ITEMS[x.k].at);if(big&&big.includes('back')){p[2]*=1.3;p[1]+=.8;l[1]-=.3}else if(big&&big.includes('ground')){p[2]*=1.24;p[1]+=.5;l[0]+=.5}}
  const sh=(('flash' in fx||'monster' in fx)?.2*Math.max(.1,1-(t-s.t0)*1.5):0)+shake,lim={room:9.3,school:9,basement:8.5,castle:8.6,rooftop:15,arena:17}[s.place]||40;p[0]=Math.max(-lim,Math.min(lim,p[0]))+Math.sin(t*1.1)*.06
  cam.fov=fv;cam.updateProjectionMatrix();cam.position.set(p[0]+Math.sin(t*61)*sh,p[1]+Math.cos(t*53)*sh,p[2]);cam.lookAt(...l);cam.rotateZ(s.cam==='tilt'?.16:s.cam==='crash'?-.05:0);cam.updateMatrixWorld();fill.position.set(p[0]-2,p[1]+1.5,p[2]-1);fill.color.set(red?0xffc0c0:s.time==='blood'?0xffd8d0:s.time==='night'?0xdfe6ff:0xfff4e8);fill.intensity=s.time==='blood'?85:s.time==='night'?(cl?42:65):s.place==='basement'?60:26
  return {fx,ev,tl,acts,lead,vs}}

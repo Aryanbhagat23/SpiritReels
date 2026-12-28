@@ -5,7 +5,7 @@ import * as maker from './maker.js'
 const {make,previews,canMake,warm=()=>{},early,VOICE_MB=92,PHONE,readStory,direct,time,Stopped}=maker
 import {setupStudio,MOVES,moveName} from './studio.js'
 import {COLOR_NAMES,SKINS,STYLES,WEARS,HATS,SIZES,VOICE_NAMES,EXTRAS,BADGES} from './engine/custom.js'
-import {PLACES,TIMES,ACTIONS,CAMERAS,CAST,COLORS} from './engine/director.js'
+import {PLACES,TIMES,ACTIONS,CAMERAS,CAST,COLORS} from './engine/director.js';import {ITEM_NAMES} from './engine/items.js'
 const $=id=>document.getElementById(id),store={get(k){try{return JSON.parse(localStorage.getItem('spiritreel.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('spiritreel.'+k,JSON.stringify(v))}catch{}}}
 const STARTERS=[['The door that was not there',null],['I borrowed the moon (magic and own characters)','41 borrowed the moon'],['The Boy With No Spirit, part 1','11 no spirit part 1'],['Count Mine (a full fight)','21 count mine'],['The Boy With No Spirit, part 3 (big fight)','13 no spirit part 3'],['I sold my brother to aliens (own characters)','31 sold my brother'],['My brother returned me to the shop (funny rant)','51 returned me'],['One lie','01 one lie'],['The red streetlight','02 the red streetlight'],['My level says zero','03 my level says zero']]
 const FIRST=`title: The Door That Was Not There | Part 1
@@ -83,6 +83,7 @@ addEventListener('focus',()=>{if(!busy)tab()})
 async function copy(b,t){const o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{b.textContent='Could not copy'}setTimeout(()=>b.textContent=o,1800)}
 $('copycap').onclick=e=>out&&copy(e.target,out.title+(out.caption?'\n\n'+out.caption:''))
 const FXW=['drop','calm','spirit:blue@leo','aura:purple@leo','versus','slash','impact','speed','crowd','kneeling','hollows','giant','eye','blink','hand','redlight','rain','flash','bell','door','monster','dog','slow','crater','ufo','money','hands:gold@leo','shield:blue@leo','portal','lightning','snow','embers','petals','confetti']
+const ITEMW=ITEM_NAMES
 const WORDS=`Only use these words:
 place: ${PLACES.join(', ')}
 time: ${TIMES.join(', ')} (blood is a red sky)
@@ -91,6 +92,7 @@ do: ${ACTIONS.join(', ')}
 mood: neutral, happy, sad, angry, shock
 fx: ${FXW.join(', ')}, none. spirit, aura, hands (glowing hands) and shield need a colour and a character. Colours: ${COLORS.join(', ')}
 cam: ${CAMERAS.join(', ')}
+item: ${ITEMW.join(', ')} (a thing the person holds, wears or stands next to; only when the story has it). A colour and an owner are optional: item=sword:red@leo. Write it on every line where it should be seen.
 
 Reply with the story text only.`
 $('rate').onclick=async()=>{if(await review())$('rate').textContent='Thank you for your review'}
@@ -185,8 +187,8 @@ function forMe(x){if(!x.includes('@'))return x;const a=$('story'),t=a.value,s=t.
 // your own characters also get a button under "Who"
 function people(){if(!whoBox)return;let c=[];try{c=readStory(full()).chars.filter(c=>!c.as)}catch{return}whoBox.querySelectorAll('.own').forEach(b=>b.remove());whoBox.prepend(...c.map(({name})=>{const b=el2('button',name);b.type='button';b.className='own';b.onclick=()=>{put('who',name);b.textContent='Added';setTimeout(()=>b.textContent=name,700)};return b}));studio?.roles()}
 // ---- word buttons: put a direction into the line under the cursor
-const GROUPS=[['Background','place',PLACES],['Time','time',TIMES],['Who','who',CAST],...MOVES.map(([n,l])=>['Moves: '+n.toLowerCase(),'do',l]),['Effect','fx',FXW],['Camera','cam',CAMERAS]]
-function put(k,v){const a=$('story'),t=a.value,own=/^\s*character\s*:/i;let c=a.selectionStart,s=t.lastIndexOf('\n',c-1)+1;while(own.test(t.slice(s))&&t.indexOf('\n',s)>=0)c=s=t.indexOf('\n',s)+1;const e=(t.indexOf('\n',c)+1||t.length+1)-1;let l=t.slice(s,e);const m=l.match(/^\[([^\]]*)\]\s*/);let p=m?m[1].split(/\s+/).filter(Boolean):[];const body=m?l.slice(m[0].length):l,i=p.findIndex(x=>x.startsWith(k+'=')),list=['who','do','fx'].includes(k)
+const GROUPS=[['Background','place',PLACES],['Time','time',TIMES],['Who','who',CAST],...MOVES.map(([n,l])=>['Moves: '+n.toLowerCase(),'do',l]),['Object','item',ITEMW],['Effect','fx',FXW],['Camera','cam',CAMERAS]]
+function put(k,v){const a=$('story'),t=a.value,own=/^\s*character\s*:/i;let c=a.selectionStart,s=t.lastIndexOf('\n',c-1)+1;while(own.test(t.slice(s))&&t.indexOf('\n',s)>=0)c=s=t.indexOf('\n',s)+1;const e=(t.indexOf('\n',c)+1||t.length+1)-1;let l=t.slice(s,e);const m=l.match(/^\[([^\]]*)\]\s*/);let p=m?m[1].split(/\s+/).filter(Boolean):[];const body=m?l.slice(m[0].length):l,i=p.findIndex(x=>x.startsWith(k+'=')),list=['who','do','fx','item'].includes(k)
   if(i<0)p.push(`${k}=${v}`);else{let old=p[i].slice(k.length+1).split(',').filter(x=>x!=='none');if(k==='do'&&old.length>=(p.find(x=>x.startsWith('who='))||'').split(',').length)old=old.slice(0,-1);p[i]=`${k}=`+(list?(old.includes(v)&&k!=='do'?old.filter(x=>x!==v):[...old,v].slice(k==='fx'?-6:-3)).join(','):v);if(p[i]===k+'=')p.splice(i,1)}
   l=(p.length?`[${p.join(' ')}] `:'')+body;a.value=t.slice(0,s)+l+t.slice(e);const q=s+l.length;a.setSelectionRange(q,q);store.set('mine',true);typed();$('now').textContent='Your line: '+l;$('now').hidden=false}
 const nice=(k,x)=>k==='do'?moveName(x):x.replace(/[:@]/g,' ')

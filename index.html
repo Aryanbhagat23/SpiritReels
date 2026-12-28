@@ -26,7 +26,7 @@
 <details class="music"><summary>Add a voice file instead</summary><p class="small">Use one recording of the whole story, with a short pause after every line. Only use your own voice, or a voice you are allowed to use.</p><div class="row"><label class="grow">What is in the file<select id="mywhat"><option value="all">Every line</option><option value="told">Only the storyteller, no lines in quotes</option></select></label><label class="grow">Voice file<input id="myfile" type="file" accept="audio/*,video/mp4"></label></div></details>
 <button class="linkish" id="mydel" type="button" hidden>Delete my recordings</button></div>
 <p><a class="btn" href="#studio">Make your own character</a></p>
-<details class="music" id="wordbox"><summary>Add backgrounds, moves, effects and cameras</summary><p class="small">Click a line in your story, then tap a word to add it to that line.</p><p id="now" class="now" aria-live="polite" hidden></p><div id="words" class="words"></div></details>
+<details class="music" id="wordbox"><summary>Add objects, backgrounds, moves, effects and cameras</summary><p class="small">Click a line in your story, then tap a word to add it to that line.</p><p id="now" class="now" aria-live="polite" hidden></p><div id="words" class="words"></div></details>
 <details class="music"><summary>Use my own music</summary><p class="small">This replaces the built-in music. Only add music you have the right to use.</p><input id="music" type="file" accept="audio/*" aria-label="Music file"></details>
 <div class="row"><button class="btn" id="look" type="button">Preview the scenes</button><button class="btn main" id="go" type="button">Make my video</button><button class="btn" id="stop" type="button" hidden>Stop</button></div>
 <p class="small" id="left"></p>
@@ -47,6 +47,10 @@
 <p>New here? See <a href="roblox-style-story-videos/">a full example and 10 story ideas</a>.</p>
 <ol class="steps"><li><b>Write plain sentences.</b> Each line is one moment. SpiritReels reads words like “school”, “night” or “ran” and picks a scene.</li><li><b>Put speech in quotes.</b> The character who is named in the line says it, in their own voice.</li><li><b>Direct the big moments.</b> Start a line with square brackets to choose the place, time, people, action, effects and camera.</li><li><b>End on a question.</b> Fill in the series name and part, and the video closes with “Part 2”.</li></ol>
 <pre class="ex"><code>[place=street time=night who=leo do=powerup fx=drop,spirit:purple@leo cam=low] That was the night it woke up.</code></pre>
+<h3>How to add an object</h3>
+<p>Just write it: “I found a red sword.” The person holds it in the preview and in the video. You can use a sword, phone, pizza, gift, cake, ball, book, key, money bag, crown, treasure chest or car, and put a colour before it. Or choose it yourself, with the person who has it:</p>
+<pre class="ex"><code>[who=leo,girl item=car:blue,gift@girl] We could not believe it.</code></pre>
+<p class="small">Write <code>item=none</code> if a word should not show an object.</p>
 <h3>How to make your own character</h3>
 <p>The easy way is the <a href="#studio">character maker</a>. You can also write it: put a line that starts with <code>character:</code> above your story. Give the character a one-word name, then choose the look and the voice. After that, use the name like any other person. A story can have four.</p>
 <pre class="ex"><code>character: zib skin=green style=none wear=suit top=purple size=big voice=tough extra=antennas
