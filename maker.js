@@ -42,17 +42,21 @@ const pick=async(E,list)=>{for(const c of list)try{const r=await E.isConfigSuppo
 const SMALL=1.5
 // Every video needs a picture maker from the browser. Phones that cannot save the full size get a smaller one (720 x 1280).
 // The sound is always AAC, because many players stay silent with anything else. Browsers without an AAC maker use ours.
-const small=()=>pick(VideoEncoder,['avc1.64001f','avc1.4d001f','avc1.42e01f'].flatMap(codec=>[8e6,4e6].map(bitrate=>({codec,width:W/SMALL,height:H/SMALL,bitrate,framerate:FPS,avc:{format:'avc'}}))))
+const small=()=>pick(VideoEncoder,['avc1.64001f','avc1.4d001f','avc1.42e01f','avc1.42001f','avc1.42e028'].flatMap(codec=>[8e6,4e6,2e6].map(bitrate=>({codec,width:W/SMALL,height:H/SMALL,bitrate,framerate:FPS,avc:{format:'avc'}}))))
+// Some browsers and phones have no H.264 maker at all. Then the video is saved as VP9 or AV1. YouTube takes both, but some apps cannot open them.
+const other=()=>pick(VideoEncoder,(PHONE||window.LIGHT?[SMALL]:[1,SMALL]).flatMap(k=>['vp09.00.40.08','vp09.00.31.08','av01.0.08M.08'].map(codec=>({codec,width:W/k,height:H/k,bitrate:k>1?5e6:9e6,framerate:FPS}))))
+export const plainVideo=v=>/^avc/.test(v.codec)
 export async function canMake(){
   if(!('VideoEncoder' in window)||!('VideoFrame' in window)||typeof WebAssembly==='undefined')return {ok:false}
-  const v=!(window.LIGHT>1)&&await pick(VideoEncoder,['avc1.640028','avc1.4d0028','avc1.42e028'].map(codec=>({codec,width:W,height:H,bitrate:9e6,framerate:FPS,avc:{format:'avc'}})))||await small()
+  const v=!(window.LIGHT>1)&&await pick(VideoEncoder,['avc1.640028','avc1.4d0028','avc1.42e028'].map(codec=>({codec,width:W,height:H,bitrate:9e6,framerate:FPS,avc:{format:'avc'}})))||await small()||await other()
   const a='AudioEncoder' in window&&'AudioData' in window?await pick(AudioEncoder,[{codec:'mp4a.40.2',bitrate:192000,sampleRate:48000,numberOfChannels:2}]):null;return {ok:!!v,v,a}}
 // Says in simple words why this browser cannot save a video, and what to do.
 export function whyNot(){const u=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(u)||/Mac/.test(u)&&navigator.maxTouchPoints>1
   if(/FBAN|FBAV|Instagram|Snapchat|TikTok|musical_ly|; wv\)/.test(u))return 'You opened this page inside another app, and it cannot save videos there. Tap the three dots, choose “Open in browser”, and try again.'
   if(ios)return 'This iPhone or iPad needs iOS 16.4 or newer to save videos. Open Settings, General, Software Update. Then come back and try again.'
   if(/Android/.test(u))return 'This browser cannot save videos. Open spiritreels.app in the Chrome app and update Chrome if it still does not work.'
-  return 'This browser cannot save videos. Open spiritreels.app in a new version of Chrome or Edge.'}
+  if(navigator.maxTouchPoints>1&&/Linux/.test(u))return 'This browser cannot save videos. If you are on a phone, tap the three dots, turn off “Desktop site”, and reload this page.'
+  return 'This browser cannot save videos. Open spiritreels.app in the newest Chrome or Edge on a Windows or Mac computer.'}
 // Our own AAC maker (FFmpeg, in a worker). Gives the finished pieces and the header that the file needs.
 async function aac(sound,n){const w=new Worker(new URL('./vendor/aac-encoder.worker.js',import.meta.url));let id=0;const jobs=new Map(),fail=e=>{for(const j of jobs.values())j.no(e);jobs.clear()}
   w.onmessage=e=>{const j=jobs.get(e.data.id);jobs.delete(e.data.id);e.data.success?j?.ok(e.data.data):j?.no(Error('The sound could not be saved. '+(e.data.error?.message||'')))};w.onerror=e=>fail(Error('The sound could not be saved. Check your connection and try again. '+(e.message||'')))
@@ -64,7 +68,7 @@ async function aac(sound,n){const w=new Worker(new URL('./vendor/aac-encoder.wor
 export async function tune(name){const r=await fetch(new URL(`./music/${name}.mp3`,import.meta.url));if(!r.ok)throw Error('The music could not be loaded. Check your connection and try again.');const b=await new OfflineAudioContext(2,1,48000).decodeAudioData(await r.arrayBuffer());return [0,1].map(c=>b.getChannelData(c).slice())}
 export const mix=(shots,len,parts,own,volume)=>new Promise((ok,no)=>{const w=new Worker(new URL('./mix.worker.js',import.meta.url),{type:'module'});w.onmessage=e=>{w.terminate();e.data.error?no(Error(e.data.error)):ok(e.data)};w.onerror=e=>{w.terminate();no(Error('The music could not be made. '+(e.message||'')))};w.postMessage({shots,len,parts,own,volume})})
 export async function encode(len,draw,sound,{v,a},on,stopped=()=>false){
-  const N=Math.ceil(len*FPS),mux=new Muxer({target:new ArrayBufferTarget(),video:{codec:'avc',width:v.width,height:v.height,frameRate:FPS},audio:{codec:'aac',sampleRate:48000,numberOfChannels:2},fastStart:'in-memory'})
+  const N=Math.ceil(len*FPS),mux=new Muxer({target:new ArrayBufferTarget(),video:{codec:plainVideo(v)?'avc':/^vp09/.test(v.codec)?'vp9':'av1',width:v.width,height:v.height,frameRate:FPS},audio:{codec:'aac',sampleRate:48000,numberOfChannels:2},fastStart:'in-memory'})
   let bad;const err=e=>bad=e,ve=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:err}),ae=a?new AudioEncoder({output:(c,m)=>mux.addAudioChunk(c,m),error:err}):null
   const little=v.width===W?null:Object.assign(document.createElement('canvas'),{width:v.width,height:v.height}),lg=little?.getContext('2d');if(lg)lg.imageSmoothingQuality='high'
   try{ve.configure(v);ae?.configure(a);const n=Math.min(sound[0].length,Math.round(N/FPS*48000)),B=4800
@@ -74,8 +78,8 @@ export async function encode(len,draw,sound,{v,a},on,stopped=()=>false){
     await ve.flush();await ae?.flush();if(bad)throw bad;mux.finalize();return new Blob([mux.target.buffer],{type:'video/mp4'})
   }finally{for(const e of [ve,ae])if(e&&e.state!=='closed')e.close()}}
 // The computer's own video chip is fast but can fail. Then the same video is made again without it, and at last in the small size.
-async function save(len,sound,can,on,stopped){let v=can.v,again=0;for(;;)try{return await encode(len,window.frame,sound,{...can,v},on,stopped)}catch(e){if(e instanceof Stopped||e.lost||/sound could not/.test(e.message)||again>1)throw e;console.warn(e)
-  const next=again++?null:await pick(VideoEncoder,[{...can.v,hardwareAcceleration:'prefer-software'},{...can.v,bitrate:5e6}]);if(!next)again=2;v=next||await small();if(!v)throw e}}
+let last;async function save(len,sound,can,on,stopped){let v=can.v,again=0;for(;;)try{last=v;return await encode(len,window.frame,sound,{...can,v},on,stopped)}catch(e){if(e instanceof Stopped||e.lost||/sound could not/.test(e.message)||again>2)throw e;console.warn(e)
+  const next=again++?null:await pick(VideoEncoder,[{...can.v,hardwareAcceleration:'prefer-software'},{...can.v,bitrate:5e6}]);if(!next&&again<2)again=2;v=next||(again<3?await small():null)||await other();if(!v)throw e;if(!plainVideo(v))again=3}}
 // Without a graphics card the first picture blocks the page for a while, so nothing is drawn early there.
 let weak=null;const slow=()=>{if(weak===null){const g=document.createElement('canvas').getContext('webgl2'),d=g?.getExtension('WEBGL_debug_renderer_info');weak=!g||/swiftshader|llvmpipe|basic render|software/i.test(g.getParameter(d?d.UNMASKED_RENDERER_WEBGL:g.RENDERER));g?.getExtension('WEBGL_lose_context')?.loseContext()}return weak}
 const two=async()=>{if(PHONE||(navigator.deviceMemory??4)<8||(navigator.hardwareConcurrency||2)<6)return false;for(const [c,f] of [['spiritreel-voice-2','part11.z'],['spiritreel-voice-1','model.3']])try{if(await (await caches.open(c)).match(new URL('./voice/'+f,import.meta.url).href))return true}catch{}return false}
@@ -93,4 +97,4 @@ export async function make(text,{on=()=>{},stopped=()=>false,own,volume,mine=[],
   try{on('voice',0);look();if(todo.length)await say(todo.shift(),0);const helper=todo.length>3&&await two();await Promise.all([run(0),helper?run(1):0]);await run(0)}finally{clearInterval(ear);enough=true;if(PHONE)closeVoices();else crew[1]?.lose(new Stopped())}
   const real=s=>clips.get(s).length/(s.voice==='spirit'?.74:1)/RATE+(s.voice==='spirit'?.4:0),len=time(shots,meta,i=>real(shots[i]),(i,ws)=>said.has(shots[i])&&shots[i].voice!=='spirit'?captions(clips.get(shots[i]),ws):null);if(len>180)throw Error(`This story is ${Math.round(len)} seconds long. Keep it under 3 minutes.`)
   check();on('music',0);const silent=!own&&meta.music==='none';if(!own&&!silent&&meta.music&&meta.music!=='dark')own=await tune(meta.music);const parts=talk.map(s=>({at:s.t0||.05,a:clips.get(s),deep:s.voice==='spirit'})),{ch:sound,lufs}=await mix(shots,len,parts,own,silent?0:volume??(+meta.volume||undefined))
-  await show;check();on('picture',0);await openScene();window.setShots(shots,chars);const blob=await save(len,sound,can,(x,c)=>on('picture',x,c),stopped);return {blob,meta,len,lufs,shots,title:meta.title||lines[0].replace(/^\[[^\]]*\]\s*/,'').slice(0,95),caption:(meta.caption||'').replaceAll('\\n','\n')}}
+  await show;check();on('picture',0);await openScene();window.setShots(shots,chars);const blob=await save(len,sound,can,(x,c)=>on('picture',x,c),stopped);return {blob,meta,len,lufs,shots,plain:!last||plainVideo(last),title:meta.title||lines[0].replace(/^\[[^\]]*\]\s*/,'').slice(0,95),caption:(meta.caption||'').replaceAll('\\n','\n')}}
