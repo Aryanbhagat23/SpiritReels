@@ -20,7 +20,7 @@ export const closeVoices=()=>{for(const c of [...crew])c?.lose(new Stopped())}
 export const warm=()=>{voice({warm:1}).catch(()=>{})}
 // Only downloads the voice, while somebody is still writing. It starts nothing, so it needs almost no memory.
 export const early=on=>voice({early:1},d=>{if(d.t==='load')on?.(d.got/d.all)})
-export const VOICE_MB=92
+export const VOICE_MB=63
 const trim=a=>{let s=0,e=a.length;while(s<e&&Math.abs(a[s])<.012)s++;while(e>s&&Math.abs(a[e-1])<.012)e--;return a.slice(Math.max(0,s-480),Math.min(a.length,e+960))}
 // Who tells the story. "gap" is the longest pause that stays, in seconds. "up" plays the voice faster and higher, like a sped-up tape.
 export const TELLERS={classic:{sid:6,speed:1.12},rant:{sid:5,speed:.88,up:1.28,gap:.13},deep:{sid:10,speed:1.02},girl:{sid:3,speed:.98,up:1.18,gap:.13}}
