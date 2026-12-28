@@ -2,7 +2,9 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from '../vendor/addons/geometries/RoundedBoxGeometry.js'
 const cv=(w,h=w)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c}
-const tex=c=>{const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
+// Phones have little memory: there every painted picture is kept smaller.
+const less=(c,k)=>{const s=window.LIGHT;if(!s)return c;const o=cv(Math.round(c.width*k/s),Math.round(c.height*k/s)),g=o.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,o.width,o.height);c.width=c.height=0;return o}
+const tex=(c,k=.5)=>{c=less(c,k);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
 const rnd=n=>{const x=Math.sin(n*127.1+3.7)*43758.5453;return x-Math.floor(x)}
 let IMG;export const setImages=i=>{IMG=i}
 // ---------- cloth
@@ -63,7 +65,7 @@ export function face(L,mood,mouth,blink){const id=[L.id,mood,mouth,blink].join()
  if(L.freckles){g.fillStyle='#8a4a2a';g.globalAlpha=.55;for(const s of [-1,1])for(let i=0;i<6;i++){g.beginPath();g.arc(512+s*(170+(i%3)*44+rnd(i)*12),640+Math.floor(i/3)*30+rnd(i+4)*10,8,0,7);g.fill()}g.globalAlpha=1}
  if(L.scar){g.strokeStyle='#a8323a';g.lineWidth=13;g.beginPath();g.moveTo(760,392);g.lineTo(712,668);g.stroke();g.lineWidth=8;for(const y of [610,642]){g.beginPath();g.moveTo(702,y);g.lineTo(748,y+10);g.stroke()}}
  if(L.veil){const c1=L.accent||'#23212e';g.fillStyle=c1;g.beginPath();g.moveTo(0,650);g.quadraticCurveTo(512,560,1024,650);g.lineTo(1024,1024);g.lineTo(0,1024);g.fill();g.strokeStyle='#0004';g.lineWidth=9;for(const y of [720,810]){g.beginPath();g.moveTo(120,y+40);g.quadraticCurveTo(512,y-30,904,y+40);g.stroke()}}
- return faces[id]=new T.MeshStandardMaterial({map:tex(c),transparent:true,roughness:.5,polygonOffset:true,polygonOffsetFactor:-2})}
+ return faces[id]=new T.MeshStandardMaterial({map:tex(c,.625),transparent:true,roughness:.5,polygonOffset:true,polygonOffsetFactor:-2})}
 // ---------- hair: many tapered strands, merged into one mesh
 function strands(list){const pos=[],col=[],ix=[],up=new T.Vector3(0,1,0),P=new T.Vector3(),D=new T.Vector3(),S=new T.Vector3(),O=new T.Vector3(),K=6,R=8
  for(const s of list){const [a,b,c]=s.p.map(v=>new T.Vector3(...v)),q=new T.QuadraticBezierCurve3(a,b,c),base=pos.length/3,col1=new T.Color(s.c),col2=col1.clone().multiplyScalar(.62)

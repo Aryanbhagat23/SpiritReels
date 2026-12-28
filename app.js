@@ -2,7 +2,7 @@ import {VIDEOS,HOURS,SOURCE} from './config.js'
 import {hit,used as usedOnce,gate,ask as review,askSubscribe} from './review.js'
 import {setupRecorder} from './record.js'
 import * as maker from './maker.js'
-const {make,previews,canMake,warm=()=>{},early,VOICE_MB=63,PHONE,readStory,direct,time,Stopped,whyNot=()=>'This browser cannot save videos. Open this page in Chrome.'}=maker
+const {make,previews,canMake,warm=()=>{},early,setLight=()=>{},VOICE_MB=63,PHONE,readStory,direct,time,Stopped,whyNot=()=>'This browser cannot save videos. Open this page in Chrome.'}=maker
 import {setupStudio,MOVES,moveName} from './studio.js'
 import {COLOR_NAMES,SKINS,STYLES,WEARS,HATS,SIZES,VOICE_NAMES,EXTRAS,BADGES} from './engine/custom.js'
 import {PLACES,TIMES,ACTIONS,CAMERAS,CAST,COLORS} from './engine/director.js';import {ITEM_NAMES} from './engine/items.js'
@@ -45,15 +45,20 @@ const used=()=>(store.get('made')||[]).filter(t=>Date.now()-t<HOURS*36e5),room=(
 const when=()=>{const m=Math.ceil((Math.min(...used())+HOURS*36e5-Date.now())/6e4);return m>=60?`${Math.floor(m/60)} h ${m%60} min`:`${m} min`}
 function limits(){$('left').textContent=!VIDEOS?'':room()?`${VIDEOS-used().length} of ${VIDEOS} videos left. Previews are unlimited.`:`You have made ${VIDEOS} videos. The next one is ready in ${when()}. You can keep writing and previewing.`;$('go').disabled=busy;$('go').classList.toggle('off',!room()||!able)}
 $('limitq').hidden=!VIDEOS;$('limita').textContent=`You can make ${VIDEOS} videos every ${HOURS} hours on this site. If you want more, download the source code and run your own copy with no limit.`
+// When a browser runs out of memory it starts the page again without a word. This tab remembers that it was busy, so we can explain it and use less memory.
+const tabbed={get(k){try{return sessionStorage.getItem('spiritreel.'+k)}catch{return null}},set(k,v){try{v?sessionStorage.setItem('spiritreel.'+k,v):sessionStorage.removeItem('spiritreel.'+k)}catch{}}},died=tabbed.get('busy');tabbed.set('busy','')
+if(died){store.set('light',Date.now());hit('ran-out-of-memory-'+died,'The page ran out of memory: '+died)}
+if(Date.now()-(store.get('light')||0)<14*864e5)setLight(2)
 let able=true;canMake().then(c=>{able=c.ok;if(!able)say('You can write and preview stories here. '+whyNot(),true);limits()});setInterval(()=>{if(!busy)limits()},30000);limits()
+if(died){say('Your browser ran out of memory and started this page again. Your story is still here. The site now uses less memory: close your other tabs and apps, then press the button again.',true);setTimeout(()=>$('status').scrollIntoView({block:'center'}),300)}
 // ---- status
 function say(t,bad){$('status').textContent=t;$('status').className=bad?'bad':''}
 function bar(x){$('barbox').hidden=x==null;if(x==null)return;$('bar').value=x}
-function lock(b){busy=b;stop=false;for(const k of ['look','starter'])$(k).disabled=b;$('stop').hidden=!b;mine.lock(b);limits()}
-$('stop').onclick=()=>{stop=true;say('Stopping…')};addEventListener('beforeunload',e=>{if(busy)e.preventDefault()})
+function lock(b,what=''){busy=b;tabbed.set('busy',b?what:'');stop=false;for(const k of ['look','starter'])$(k).disabled=b;$('stop').hidden=!b;mine.lock(b);limits()}
+$('stop').onclick=()=>{stop=true;say('Stopping…')};addEventListener('beforeunload',e=>{if(busy)e.preventDefault()});addEventListener('pagehide',()=>tabbed.set('busy',''));addEventListener('pageshow',e=>{if(e.persisted&&busy)tabbed.set('busy','back')})
 const fail=e=>{bar(null);e instanceof Stopped?say('Stopped. Nothing was saved.'):say(e.message||'Something went wrong. Reload the page and try again.',true);if(!(e instanceof Stopped))console.error(e)}
 const show=el=>{$('empty').hidden=true;$('result').hidden=el!==$('result');$('stage').querySelector('canvas')?.remove();if(el!==$('result')){$('result').pause();$('stage').append(el)}}
-$('look').onclick=async()=>{if(!$('story').value.trim())return say('Write a story first.',true);hit('preview','Previewed the scenes');lock(true);bar(0);say('Setting up the scenes…');$('strip').replaceChildren();$('done').hidden=true
+$('look').onclick=async()=>{if(!$('story').value.trim())return say('Write a story first.',true);hit('preview','Previewed the scenes');lock(true,'preview');bar(0);say('Setting up the scenes…');$('strip').replaceChildren();$('done').hidden=true
   try{await previews(full(),(c,i,s,n)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',`Scene ${i+1}: ${s.text||'action'}`);b.append(c);b.onclick=()=>{for(const x of $('strip').children)x.setAttribute('aria-pressed',x===b);const k=document.createElement('canvas');k.width=c.width;k.height=c.height;k.getContext('2d').drawImage(c,0,0);show(k)};$('strip').append(b);$('strip').hidden=false;if(!i)b.click();bar((i+1)/n);say(`Scene ${i+1} of ${n}`)},()=>stop);bar(null);say('These are your scenes. Tap one to see it larger.')}catch(e){fail(e)}lock(false)}
 const mb=x=>Math.round(x*VOICE_MB)
 // How long the voice download still takes, from the speed of the last seconds
@@ -66,7 +71,7 @@ for(const k of ['ask','askfight','askown','look'])$(k)?.addEventListener('click'
 let step='',told=0;addEventListener('pagehide',()=>{if(busy&&step)hit('left-while-'+step,'Left the page: '+step)})
 const NAME=document.title,tab=t=>document.title=t?t+' | SpiritReels':NAME
 $('go').onclick=async()=>{if(!$('story').value.trim())return say('Write a story first.',true);if(!able){hit('cannot-make','This browser cannot save videos');return say(whyNot(),true)}if(!room()){limits();return say($('left').textContent,true)}if(mine.recording())return say('Finish your recording first.',true);try{const r=readStory(full());direct(r.lines,r.chars)}catch(e){return say(e.message,true)}
-  if(!await gate())return say('Give a star rating to make your next video.');const voice=await mine.take();lock(true);$('early').textContent='';if(!voice.full)warm();await askSubscribe();hit('make-video','Pressed Make my video');bar(0);$('done').hidden=true;const t0=performance.now();let p0=0,wake=null,live=null
+  if(!await gate())return say('Give a star rating to make your next video.');const voice=await mine.take();lock(true,'video');$('early').textContent='';if(!voice.full)warm();await askSubscribe();hit('make-video','Pressed Make my video');bar(0);$('done').hidden=true;const t0=performance.now();let p0=0,wake=null,live=null
   const next=s=>{if(step!==s){step=s;hit('step-'+s,'Reached: '+s)}},seen=c=>{if(!live){live=document.createElement('canvas');live.width=270;live.height=480;show(live);$('stage').scrollIntoView({block:'nearest',behavior:'smooth'})}live.getContext('2d').drawImage(c,0,0,270,480)}
   const lost=()=>say('No internet connection. The download goes on when you are back online.',true);addEventListener('offline',lost)
   try{const file=$('music').files[0];let own;if(file){say('Reading your music…');const x=new OfflineAudioContext(2,1,48000);let b;try{b=await x.decodeAudioData(await file.arrayBuffer())}catch{throw Error('That music file could not be read. Use an MP3, M4A or WAV file.')}own=[...Array(Math.min(2,b.numberOfChannels)).keys()].map(c=>b.getChannelData(c).slice(0,48000*240))}

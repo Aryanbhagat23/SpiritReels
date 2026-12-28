@@ -19,9 +19,12 @@ export function setupStudio({story,changed,addMove,goPreview}){
   const box=$('studio');let c={...START},name='',stage=null,starting=null,rt,open=0,voice=null,undo=null,chosen=false
   const line=()=>{const as=$('sas').value,n=$('sname').value.trim().toLowerCase()||'hero',keep_=Object.entries(c).filter(([k,v])=>v&&!(v==='none'&&k!=='style')&&!(k==='pants'&&v==='plain')&&!(k==='sleeves'&&v==='long')&&!(k==='size'&&v==='normal'));return `character: ${n} `+keep_.map(([k,v])=>`${k}=${v}`).join(' ')+(as?` as=${as}`:'')}
   const look=()=>readCharacter(line().slice(11).replace(/^\S+/,'hero').replace(/ as=\w+/,''),[],CAST).look
-  const show=()=>{clearTimeout(rt);rt=setTimeout(()=>{try{stage?.show(look())}catch(e){note(e.message,true)}},30);keep('maker',{c,name:$('sname').value})}
+  const show=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!stage)return start();try{stage.show(look())}catch(e){note(e.message,true)}},30);keep('maker',{c,name:$('sname').value})}
   const note=(t,bad)=>{$('ssay').textContent=t;$('ssay').className='small'+(bad?' bad':'')}
-  async function start(){if(stage||starting)return starting;$('sload').hidden=false;starting=(async()=>{const m=await import('./engine/stand.js');stage=await m.stand($('scanvas'));$('sload').hidden=true;stage.show(look())})().catch(e=>{starting=null;$('sload').textContent='The 3D character could not start here. '+(e.message||'')});return starting}
+  async function start(){if(stage||starting)return starting;$('sload').hidden=false;$('sload').textContent='Starting the 3D character…';starting=(async()=>{const m=await import('./engine/stand.js');stage=await m.stand($('scanvas'));$('sload').hidden=true;stage.show(look())})().catch(e=>{starting=null;$('sload').textContent='The 3D character could not start here. '+(e.message||'')});return starting}
+  // A phone shows one 3D scene at a time. This one starts again when somebody comes back to it.
+  const watch=()=>new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){o.disconnect();start()}},{rootMargin:'200px'}).observe(box)
+  addEventListener('scene-opens',async()=>{await starting;if(!stage)return;stage.end();stage=starting=null;const old=$('scanvas');old.replaceWith(old.cloneNode(false));$('sload').hidden=false;$('sload').textContent='Tap anything below to see your character again.'})
   const has=x=>c.extra.split(',').includes(x)
   function set(k,v){c[k]=v;show();paint()}
   function flip(x){let e=c.extra.split(',').filter(v=>v&&v!=='none');e=e.includes(x)?e.filter(v=>v!==x):[...e,x];set('extra',e.join(',')||'none')}
@@ -46,7 +49,7 @@ export function setupStudio({story,changed,addMove,goPreview}){
   const fill=l=>{const [n,...p]=l.replace(/^character:\s*/,'').split(/\s+/);c={...START,tips:'',accent:'',badge:'none'};let as='';for(const x of p){const i=x.indexOf('='),k=x.slice(0,i),v=x.slice(i+1);if(k==='as')as=v;else if(k in c)c[k]=v}$('sname').value=cap(n);chosen=!!as;roles();if(as)$('sas').value=as;show();paint()}
   function list(){const m=mine();$('smine').replaceChildren(...m.map(x=>{const n=x.line.split(/\s+/)[1],b=el('button',{type:'button',className:'who',onclick:()=>{fill(x.line);start();note(`${cap(n)} is open. You can change them now.`)}});if(x.pic)b.append(el('img',{src:x.pic,alt:'',width:56,height:56}));b.append(cap(n));const d=el('button',{type:'button',className:'drop',textContent:'×',onclick:()=>{keep('people',mine().filter(y=>y.line!==x.line));list();note(`${cap(n)} was removed from your saved characters.`)}});d.setAttribute('aria-label',`Remove ${cap(n)}`);return el('div',{className:'whobox'},b,d)}));$('sminebox').hidden=!m.length}
   const check=()=>{const n=$('sname').value.trim();if(!n){$('sname').focus();throw Error('Give your character a name first.')}if(!/^[a-z]{2,12}$/i.test(n)){$('sname').focus();throw Error('Use one word with 2 to 12 letters for the name.')}if([...CAST,'narrator','spirit'].includes(n.toLowerCase())){$('sname').focus();throw Error('That name is already in SpiritReels. Pick another name.')}return n.toLowerCase()}
-  const saveIt=()=>{const n=check(),l=line().replace(/ as=\w+/,''),m=mine().filter(x=>x.line.split(/\s+/)[1]!==n);let pic='';try{pic=stage?.picture(112)||''}catch{}keep('people',[{line:l,pic},...m].slice(0,24));list();return n}
+  const saveIt=()=>{const n=check(),l=line().replace(/ as=\w+/,''),m0=mine().find(x=>x.line.split(/\s+/)[1]===n),m=mine().filter(x=>x!==m0&&x.line.split(/\s+/)[1]!==n);let pic='';try{pic=stage?.picture(112)||m0?.pic||''}catch{}keep('people',[{line:l,pic},...m].slice(0,24));list();return n}
   $('ssave').onclick=()=>{try{note(`${cap(saveIt())} is saved in this browser.`)}catch(e){note(e.message,true)}}
   // who is in the story now, so that your person can take a part
   function roles(){const s=$('sas'),was=s.value;let who=[];try{const {lines,chars}=readStory(story.value.replace(/^\s*character\s*:.*$/gim,''));const n={};for(const x of direct(lines,chars))for(const w of new Set([...x.who,x.voice]))if(CAST.includes(w))n[w]=(n[w]||0)+1;who=Object.entries(n).sort((a,b)=>b[1]-a[1])}catch{}
@@ -57,5 +60,5 @@ export function setupStudio({story,changed,addMove,goPreview}){
   $('sundo').onclick=()=>{if(undo===null)return;story.value=undo;undo=null;changed();$('sdone').hidden=true;note('Your story is back as it was.')}
   $('sprev').onclick=()=>goPreview();$('sname').addEventListener('input',()=>{keep('maker',{c,name:$('sname').value});$('sdone').hidden=true});$('sas').addEventListener('change',()=>{chosen=true;$('sdone').hidden=true})
   const m=read('maker');if(m?.c){c={...START,...m.c};$('sname').value=m.name||''}try{look()}catch{c={...START}}
-  pick(0);paint();list();roles();new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){o.disconnect();start()}},{rootMargin:'200px'}).observe(box)
+  pick(0);paint();list();roles();watch()
   return {roles,edit:l=>{fill(l);start()}}}
