@@ -7,6 +7,7 @@
 | 3D (`vendor/three.*`, `vendor/addons`) | [Three.js](https://github.com/mrdoob/three.js) | MIT |
 | Running the voice (`vendor/ort*`) | [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) | MIT |
 | Saving MP4 (`vendor/mp4-muxer.mjs`) | [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) | MIT |
+| Saving AAC sound (`vendor/aac-encoder.worker.js`) | [@mediabunny/aac-encoder](https://github.com/Vanilagy/mediabunny) 1.66.8, unchanged, which contains [FFmpeg](https://ffmpeg.org) | MPL-2.0 and LGPL-2.1 (`vendor/licenses/`) |
 | Instrument sounds in `music/` | [GeneralUser GS](https://schristiancollins.com/generaluser.php) by S. Christian Collins | GeneralUser GS License 2.0 (free for music, also commercial) |
 | Surface and sky photos (`assets/`) | [Poly Haven](https://polyhaven.com) | CC0 |
 | Fonts (`vendor/*.woff2`) | Poppins and Inter | SIL OFL 1.1 |

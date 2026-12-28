@@ -2,7 +2,7 @@ import {VIDEOS,HOURS,SOURCE} from './config.js'
 import {hit,used as usedOnce,gate,ask as review,askSubscribe} from './review.js'
 import {setupRecorder} from './record.js'
 import * as maker from './maker.js'
-const {make,previews,canMake,warm=()=>{},early,VOICE_MB=92,PHONE,readStory,direct,time,Stopped}=maker
+const {make,previews,canMake,warm=()=>{},early,VOICE_MB=92,PHONE,readStory,direct,time,Stopped,whyNot=()=>'This browser cannot save videos. Open this page in Chrome.'}=maker
 import {setupStudio,MOVES,moveName} from './studio.js'
 import {COLOR_NAMES,SKINS,STYLES,WEARS,HATS,SIZES,VOICE_NAMES,EXTRAS,BADGES} from './engine/custom.js'
 import {PLACES,TIMES,ACTIONS,CAMERAS,CAST,COLORS} from './engine/director.js';import {ITEM_NAMES} from './engine/items.js'
@@ -43,9 +43,9 @@ mine=setupRecorder({text:full,chosen:()=>$('teller').value==='mine',changed(){st
 // ---- limit (kept in this browser, so it is a gentle limit and not a lock)
 const used=()=>(store.get('made')||[]).filter(t=>Date.now()-t<HOURS*36e5),room=()=>!VIDEOS||used().length<VIDEOS
 const when=()=>{const m=Math.ceil((Math.min(...used())+HOURS*36e5-Date.now())/6e4);return m>=60?`${Math.floor(m/60)} h ${m%60} min`:`${m} min`}
-function limits(){$('left').textContent=!VIDEOS?'':room()?`${VIDEOS-used().length} of ${VIDEOS} videos left. Previews are unlimited.`:`You have made ${VIDEOS} videos. The next one is ready in ${when()}. You can keep writing and previewing.`;$('go').disabled=busy||!room()||!able}
+function limits(){$('left').textContent=!VIDEOS?'':room()?`${VIDEOS-used().length} of ${VIDEOS} videos left. Previews are unlimited.`:`You have made ${VIDEOS} videos. The next one is ready in ${when()}. You can keep writing and previewing.`;$('go').disabled=busy;$('go').classList.toggle('off',!room()||!able)}
 $('limitq').hidden=!VIDEOS;$('limita').textContent=`You can make ${VIDEOS} videos every ${HOURS} hours on this site. If you want more, download the source code and run your own copy with no limit.`
-let able=true;canMake().then(c=>{able=c.ok;if(!able)say('This browser can write and preview stories, but it cannot make the video. Open this page in Chrome or Edge on a computer.',true);limits()});setInterval(()=>{if(!busy)limits()},30000);limits()
+let able=true;canMake().then(c=>{able=c.ok;if(!able)say('You can write and preview stories here. '+whyNot(),true);limits()});setInterval(()=>{if(!busy)limits()},30000);limits()
 // ---- status
 function say(t,bad){$('status').textContent=t;$('status').className=bad?'bad':''}
 function bar(x){$('barbox').hidden=x==null;if(x==null)return;$('bar').value=x}
@@ -65,7 +65,7 @@ let begun=false;function soon(){const n=navigator.connection;if(begun||busy||$('
 for(const k of ['ask','askfight','askown','look'])$(k)?.addEventListener('click',soon);$('story').addEventListener('input',soon)
 let step='',told=0;addEventListener('pagehide',()=>{if(busy&&step)hit('left-while-'+step,'Left the page: '+step)})
 const NAME=document.title,tab=t=>document.title=t?t+' | SpiritReels':NAME
-$('go').onclick=async()=>{if(!$('story').value.trim())return say('Write a story first.',true);if(!room())return limits();if(mine.recording())return say('Finish your recording first.',true);try{const r=readStory(full());direct(r.lines,r.chars)}catch(e){return say(e.message,true)}
+$('go').onclick=async()=>{if(!$('story').value.trim())return say('Write a story first.',true);if(!able){hit('cannot-make','This browser cannot save videos');return say(whyNot(),true)}if(!room()){limits();return say($('left').textContent,true)}if(mine.recording())return say('Finish your recording first.',true);try{const r=readStory(full());direct(r.lines,r.chars)}catch(e){return say(e.message,true)}
   if(!await gate())return say('Give a star rating to make your next video.');const voice=await mine.take();lock(true);$('early').textContent='';if(!voice.full)warm();await askSubscribe();hit('make-video','Pressed Make my video');bar(0);$('done').hidden=true;const t0=performance.now();let p0=0,wake=null,live=null
   const next=s=>{if(step!==s){step=s;hit('step-'+s,'Reached: '+s)}},seen=c=>{if(!live){live=document.createElement('canvas');live.width=270;live.height=480;show(live);$('stage').scrollIntoView({block:'nearest',behavior:'smooth'})}live.getContext('2d').drawImage(c,0,0,270,480)}
   const lost=()=>say('No internet connection. The download goes on when you are back online.',true);addEventListener('offline',lost)
@@ -77,7 +77,7 @@ $('go').onclick=async()=>{if(!$('story').value.trim())return say('Write a story 
       if(k==='scene')seen(n);if(k==='music'){bar(.3);say(own||$('tune').value!=='none'?'Making the music…':'Making the sounds…')}
       if(k==='picture'){if(!x){p0=performance.now();next('drawing');say('Drawing the first picture…');return}bar(.3+x*.7);if(n?.getContext&&performance.now()-told>250){told=performance.now();seen(n)}tab(Math.floor(30+x*70)+'%');if(x>.5)next('half-drawn');if(x>.02){const s=(performance.now()-p0)/x*(1-x)/1000;say(`Drawing: ${Math.floor(x*100)}%, ${s>90?`about ${Math.round(s/60)} minutes left`:s>10?`about ${Math.round(s/10)*10} seconds left`:'almost done'}.`+(window.soft?' No graphics card was found, so this is slow.':''))}}}})
     store.set('made',[...used(),Date.now()]);usedOnce();hit('video-finished','Finished a video');if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(r.blob);out=r;$('result').src=url;show($('result'));$('strip').hidden=true;$('save').href=url;$('save').download=(r.title.replace(/[^\p{L}\p{N} _-]+/gu,'').trim().slice(0,60)||'spiritreel')+'.mp4';$('done').hidden=false
-    $('note').textContent=`${Math.round(r.len)} seconds, ${(r.blob.size/1e6).toFixed(0)} MB.`+(r.aac?'':' This browser saved the sound in a format that Instagram may refuse. Use Chrome or Edge on Windows or Mac for the standard format.');bar(null);say(`Your video is ready. It took ${Math.max(1,Math.round((performance.now()-t0)/6e4))} min.`);tab('Ready');out.sounded=true
+    $('note').textContent=`${Math.round(r.len)} seconds, ${(r.blob.size/1e6).toFixed(0)} MB.`;bar(null);say(`Your video is ready. It took ${Math.max(1,Math.round((performance.now()-t0)/6e4))} min.`);tab('Ready');out.sounded=true
   }catch(e){fail(e);tab();hit(e instanceof Stopped?'stopped-'+step:`problem-${step}: ${String(e.message).slice(0,90)}`,e instanceof Stopped?'Pressed Stop: '+step:'Something broke: '+step)}removeEventListener('offline',lost);step='';wake?.release?.();lock(false)}
 addEventListener('focus',()=>{if(!busy)tab()})
 async function copy(b,t){const o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{b.textContent='Could not copy'}setTimeout(()=>b.textContent=o,1800)}
@@ -198,3 +198,4 @@ studio=setupStudio({story:$('story'),changed(){store.set('mine',true);typed();pe
 if(SOURCE)$('source').href=SOURCE;const gh=location.hostname.match(/^([\w-]+)\.github\.io$/);if(gh){const r=location.pathname.split('/')[1]||location.hostname;$('source').href=`https://github.com/${gh[1]}/${r}`}
 // the sample video only plays while it can be seen
 {const v=document.querySelector('video.phone');if(v)new IntersectionObserver(([e])=>{if(e.isIntersecting)v.play().catch(()=>{});else v.pause()},{threshold:.1}).observe(v)}
+window.pageReady=true

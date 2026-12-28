@@ -1,5 +1,6 @@
 // Makes the music and effects, then mixes them under the voice. 48 kHz stereo out.
 import {score,deepVoice} from './engine/music.js'
+import {resample} from './sound.js'
 const SR=48000
 const biquad=(b0,b1,b2,a1,a2)=>{let x1=0,x2=0,y1=0,y2=0;return x=>{const y=b0*x+b1*x1+b2*x2-a1*y1-a2*y2;x2=x1;x1=x;y2=y1;y1=y;return y}}
 export function loudness(ch){ // integrated loudness, ITU-R BS.1770
@@ -10,7 +11,7 @@ function limit(ch,lim=.6){const n=ch[0].length,L=144,q=new Int32Array(n),pk=i=>M
   for(let i=0;i<n+L;i++){if(i<n){const p=pk(i);while(t>h&&pk(q[t-1])<=p)t--;q[t++]=i}const o=i-L;if(o<0)continue;while(q[h]<o)h++;const w=Math.min(1,lim/Math.max(1e-9,pk(q[h])));g+=(w-g)*(w<g?att:rel);for(let c=0;c<2;c++)out[c][o]=Math.max(-lim*1.03,Math.min(lim*1.03,ch[c][o]*g))}return out}
 onmessage=e=>{try{
   const {shots,len,parts,own,volume=.65}=e.data,n=Math.ceil(len*SR),v=new Float32Array(n)
-  for(const {at,a,deep} of parts){const x=deep?deepVoice(a):a,s=Math.floor(at*SR);for(let i=0;i<x.length*2-2&&s+i<n;i++){const k=i>>1;v[s+i]+=i&1?(x[k]+x[k+1])/2:x[k]}}
+  for(const {at,a,deep} of parts){const x=resample(deep?deepVoice(a):a,.5),s=Math.floor(at*SR);for(let i=0;i<x.length&&s+i<n;i++)v[s+i]+=x[i]}
   scale([v,v],-15);const {music,fx}=score(shots,len);let m=music
   if(own){m=[0,1].map(c=>{const o=own[c]||own[0],r=new Float32Array(n);for(let i=0;i<n;i++)r[i]=o[i%o.length]*Math.min(1,(n-i)/SR/.5);return r});scale(m,-16)}
   const O=[new Float32Array(n),new Float32Array(n)],at=1-Math.exp(-1/(SR*.012)),re=1-Math.exp(-1/(SR*.22)),rm=1-Math.exp(-1/(SR*.01));let p=0,env=0
