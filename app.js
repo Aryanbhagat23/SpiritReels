@@ -174,7 +174,7 @@ badge: ${BADGES.join(', ')} (on the chest)
 size: ${Object.keys(SIZES).join(', ')}
 voice: ${Object.keys(VOICE_NAMES).join(', ')}
 extra: ${EXTRAS.join(', ')} (one or more, separated by commas)
-music: funny, happy or dark (none only if I ask for no music)
+music: funny, happy, dark or aura (slow and heavy, for powers) (none only if I ask for no music)
 
 Format:
 title: ...

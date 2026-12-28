@@ -10,7 +10,7 @@ export const ACTIONS=['idle','walk','run','talk','sad','punch','sweep','shock','
 // a person can do these while they speak
 const WHILE=new Set(['wave','laugh','cry','cheer','clap','dance','think','shrug','bow','salute','sit','sneak','shiver','ready','cast','soar'])
 export const FX=['number','redlight','bell','door','monster','flash','rain','dog','broom','crowd','switch','nowall','spirit','aura','kneeling','hollows','eye','blink','tears','giant','hand','slash','impact','speed','versus','drop','calm','slow','crater','ufo','money','hands','shield','portal','lightning','snow','embers','petals','confetti']
-export const MUSIC=['dark','funny','happy','none']
+export const MUSIC=['dark','aura','funny','happy','none']
 export const COLORS=['red','blue','gold','green','purple','white']
 export const CAMERAS=['push','wide','close','closeside','low','orbit','side','top','bell','wall','sky','behind','spin','rise','crash','pull','tilt','fly','eyes','fist']
 export function readStory(text){

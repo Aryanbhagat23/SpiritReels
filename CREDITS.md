@@ -15,3 +15,5 @@
 The characters, places, stories, music and sound effects were made for this project.
 
 SpiritReels is an independent project. It is not made, sponsored or approved by Roblox.
+
+“Moonfall Aura (Slowed)” by Leozu (`music/aura.mp3` and the full song next to it) was made for this project with code; it uses no other recording. You may use it in your videos and edits, also on channels that earn money. Please credit: Music: Moonfall Aura (Slowed) by Leozu - youtube.com/@leozzu. Do not upload the song by itself or claim it as yours.

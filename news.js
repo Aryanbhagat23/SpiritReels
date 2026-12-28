@@ -1,6 +1,7 @@
 // The update line at the top of the page. Only the big new things, newest first. Small fixes do not belong here.
 // date (year-month-day), a short title, one short sentence, and where a tap goes.
 export const NEWS=[
+  {date:'2026-12-28',title:'Free music: Moonfall Aura',text:'A dark, slowed song. Listen, download it, or put it in your video.',go:'#song'},
   {date:'2026-12-28',title:'Objects in your story',text:'Write “I found a red sword” and he holds it. 12 objects, from a pizza to a car. A subscriber asked for this.',go:'#wordbox'},
   {date:'2026-12-27',title:'Design your own character',text:'Tap to choose the hair, clothes and voice. Watch them move in 3D.',go:'#studio'},
   {date:'2026-12-27',title:'New worlds and moves',text:'8 new backgrounds, 24 new moves, and magic hands, shields and portals.',go:'#wordbox'},
