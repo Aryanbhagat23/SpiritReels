@@ -1,6 +1,8 @@
 // The free song near the top of the page: node test/song.mjs [folder for pictures]
 import {createRequire} from 'node:module';import fs from 'node:fs';import {serve} from './serve.mjs';const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT||'playwright')
 const s=await serve(0),b=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--ignore-gpu-blocklist','--enable-unsafe-swiftshader']}),U=`http://127.0.0.1:${s.address().port}/`;let bad=0;const ok=(n,v)=>{if(!v)bad++;console.log(v?'ok  ':'FAIL',n)}
+// Our host sends browsers in a circle when a file name has brackets
+ok('no file name with brackets',!fs.readdirSync(new URL('..',import.meta.url),{recursive:true}).some(f=>/[()\[\]]/.test(f)&&!/^(\.git|node_modules)/.test(f)))
 for(const [name,o] of [['computer',{viewport:{width:1280,height:800}}],['phone',{viewport:{width:360,height:740},isMobile:true,hasTouch:true}]]){const c=await b.newContext({...o,permissions:['clipboard-read','clipboard-write']}),p=await c.newPage();p.on('pageerror',e=>ok(name+': no error: '+e.message,false));await p.addInitScript(()=>localStorage.setItem('spiritreel.subscribe',Date.now()))
   const got=[];p.on('request',r=>{if(/music\//.test(r.url()))got.push(r.url())});await p.goto(U+'?testreview');await p.waitForFunction(()=>window.pageReady&&window.songReady);ok(name+': no song is loaded before a press',!got.length)
   if(process.argv[2])for(const [n,q] of [['top',0],['song',1]]){await p.evaluate(q=>q&&document.getElementById('song').scrollIntoView({block:'center',behavior:'instant'}),q);await p.waitForTimeout(500);await p.screenshot({path:`${process.argv[2]}/${name}-${n}.png`})}
