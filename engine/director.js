@@ -13,6 +13,16 @@ export const FX=['number','redlight','bell','door','monster','flash','rain','dog
 export const MUSIC=['dark','aura','funny','happy','none']
 export const COLORS=['red','blue','gold','green','purple','white']
 export const CAMERAS=['push','wide','close','closeside','low','orbit','side','top','bell','wall','sky','behind','spin','rise','crash','pull','tilt','fly','eyes','fist']
+// Where a person stands [left-right, front-back] and where they look
+export const SPOTS={left:[-2.6,0],middle:[0,0],right:[2.6,0],frontleft:[-2.2,1.9],front:[0,1.9],frontright:[2.2,1.9],backleft:[-3.3,-4],back:[0,-4],backright:[3.3,-4]}
+export const LOOKS={camera:0,left:-1.25,right:1.25,away:Math.PI}
+// How many people are in the background
+export const BACKS=['none','few','many','crowd']
+export const MOODS=['neutral','happy','sad','angry','shock']
+// How a line is said. A quote with a feeling gets one by itself.
+export const TONES=['plain','happy','excited','sad','crying','angry','shout','scared','whisper','calm']
+const FEELS={happy:'happy',sad:'sad',angry:'angry',shock:'scared'}
+export const PEOPLE=4 // in one scene
 export function readStory(text){
   text=text.replace(/^\uFEFF/,'').replace(/\r/g,'').replace(/^\s*```\w*\s*$/gm,'')
   const cut=text.search(/^---\s*$/m),meta={}
@@ -60,19 +70,26 @@ export function direct(lines,chars=[]){
     if(t.time){if(!TIMES.includes(t.time))throw Error(`Line ${li+1+chars.length}: unknown time "${t.time}". Use ${TIMES.join(', ')}.`);st.time=t.time}
     if(t.cam&&!CAMERAS.includes(t.cam))throw Error(`Line ${li+1+chars.length}: unknown camera "${t.cam}". Use ${CAMERAS.join(', ')}.`)
     const who=t.who?t.who.split(','):people(l,own);for(const w of who)if(!CAST.includes(w))throw Error(`Line ${li+1+chars.length}: unknown character "${w}". Use ${CAST.join(', ')}.`)
+    const row=Math.max(1,who.length),each=(k,list,n)=>{const v=t[k]?t[k].split(','):[];for(const x of v)if(!list.includes(x))throw Error(`Line ${li+1+chars.length}: unknown ${n} "${x}". Use ${list.join(', ')}.`);return v}
+    if(who.length>PEOPLE)throw Error(`Line ${li+1+chars.length}: a scene can have ${PEOPLE} people.`)
+    const at=each('at',['auto',...Object.keys(SPOTS)],'position').slice(0,row),look=each('look',['auto',...Object.keys(LOOKS)],'direction').slice(0,row),[bn]=each('back',BACKS,'background people'),[bd]=each('backdo',ACTIONS,'action'),[bm]=each('backmood',MOODS,'feeling'),[tone]=each('tone',TONES,'way of speaking')
+    const more={li,...(at.length?{at}:{}),...(look.length?{look}:{}),...(bn||bd||bm?{back:{n:bn||'few',act:bd||'idle',mood:bm||''}}:{})},ml=(t.mood||'').split(',')
     for(const f of (t.fx||'').split(','))if(f&&f!=='none'&&!FX.includes(f.split(':')[0]))throw Error(`Line ${li+1+chars.length}: unknown effect "${f}". Use ${FX.join(', ')}.`)
     for(const f of (t.fx||'').split(','))if(/^(spirit|aura|hands|shield)/.test(f)){const [,c,w]=f.match(/^\w+:(\w+)@(\w+)$/)||[];if(!COLORS.includes(c)||!CAST.includes(w))throw Error(`Line ${li+1+chars.length}: write "${f.split(':')[0]}" as ${f.split(':')[0]}:blue@leo. Colours: ${COLORS.join(', ')}.`)}
     const seen=t.item?{rest:l}:findItems(l);let items=[];if(t.item)try{items=readItems(t.item,CAST)}catch(e){throw Error(`Line ${li+1+chars.length}: ${e.message}`)}
     const dos=t.do?t.do.split(','):[];for(const a of dos)if(!ACTIONS.includes(a))throw Error(`Line ${li+1+chars.length}: unknown action "${a}". Use ${ACTIONS.join(', ')}.`)
     const fxs=t.fx?t.fx.split(',').filter(x=>x!=='none'):null,once=['drop','calm','blink','hand','slash','impact','flash']
-    if(!l.trim()){const h=+t.hold;if(!(h>=.3&&h<=6))throw Error(`Line ${li+1+chars.length}: a line without words needs hold=1.5 (seconds, 0.3 to 6).`);const a=dos.length?dos:['idle'];out.push({text:'',hold:h,quote:false,voice:'narrator',place:st.place,time:st.time,who,act:a[0],acts:a,mood:t.mood||'',fx:fxs||[],items,cam:t.cam||CAMS[c++%CAMS.length]});return}
+    if(!l.trim()){const h=+t.hold;if(!(h>=.3&&h<=6))throw Error(`Line ${li+1+chars.length}: a line without words needs hold=1.5 (seconds, 0.3 to 6).`);const a=dos.length?dos:['idle'];out.push({...more,text:'',hold:h,quote:false,voice:'narrator',place:st.place,time:st.time,who,act:a[0],acts:a,mood:t.mood||'',fx:fxs||[],items,cam:t.cam||CAMS[c++%CAMS.length]});return}
     const units=[];for(const part of l.split(/([“"][^”"]+[”"])/)){if(!part.trim())continue;const q=/^[“"]/.test(part.trim())
       const clean=part.replace(/[“”"]/g,'').trim();if(!/\w/.test(clean))continue
       for(const s of clean.match(/[^.!?…]+[.!?…]*/g)||[clean]){const x=s.trim();if(!/\w/.test(x))continue;const p=units.at(-1);if(p&&p.q===q&&(x.length<14||p.x.length<14)&&p.x.length+x.length<46)p.x+=' '+x;else units.push({x,q})}}
     const spk=t.says||people(l,own).find(w=>w!=='leo')||'leo';if(spk!=='spirit'&&!CAST.includes(spk))throw Error(`Line ${li+1+chars.length}: unknown speaker "${spk}".`)
-    units.forEach((u,i)=>{const far=spk==='spirit',on=u.q&&!far,ac=on?[WHILE.has(dos[Math.max(0,who.indexOf(spk))]??'')?dos[Math.max(0,who.indexOf(spk))]:'talk']:dos.length?dos:[act(l)],cam=((i===0||far)&&t.cam)||(on?(c%2?'close':'closeside'):CAMS[c%CAMS.length]);c++;if(!t.item)for(const x of findItems(u.x).items)if(items.length<3&&!items.some(o=>o.k===x.k))items=[...items,{...x,w:u.q?'':owner(u.x.slice(0,x.i),who,own)}]
-      out.push({text:u.x,quote:u.q,voice:u.q?spk:'narrator',place:st.place,time:st.time,who:on?[spk]:who,carry:!on&&i>0&&ac.some(a=>['fall','turn','kneel','land','powerup','float','fly','jump'].includes(a)),
-        act:ac[0],acts:ac,mood:t.mood||(u.q&&['sad','shock'].includes(dos[0])?dos[0]:''),fx:fxs?fxs.filter(f=>i===0||!once.includes(f)):effects(seen.rest),items,cam:!t.cam&&!on&&items.some(x=>['car','chest'].includes(x.k))&&!['push','wide','side'].includes(cam)?'push':cam})})})
+    units.forEach((u,i)=>{const far=spk==='spirit',on=u.q&&!far,ac=on?[WHILE.has(dos[Math.max(0,who.indexOf(spk))]??'')?dos[Math.max(0,who.indexOf(spk))]:'talk']:dos.length?dos:[act(l)],all=on&&t.show==='all'&&who.length>(who.includes(spk)?1:0),cast=all?who.includes(spk)?who:[spk,...who].slice(0,PEOPLE):who,cam=((i===0||far)&&t.cam)||(all?'push':on?(c%2?'close':'closeside'):CAMS[c%CAMS.length]);c++;if(!t.item)for(const x of findItems(u.x).items)if(items.length<3&&!items.some(o=>o.k===x.k))items=[...items,{...x,w:u.q?'':owner(u.x.slice(0,x.i),who,own)}]
+      const nth=Math.max(0,who.indexOf(spk)),one=on&&!all?{at:at[nth]?[at[nth]]:undefined,look:look[nth]?[look[nth]]:undefined}:all&&cast!==who?{at:at.length?['front',...at]:undefined,look:look.length?['camera',...look]:undefined}:{}
+      if(all){const said=ac[0];ac.splice(0,1,...cast.map(w=>w===spk?said:dos[who.indexOf(w)]||'idle'))}
+      const tn=tone||(on?FEELS[ml[nth]||ml[0]]:'')
+      out.push({...more,...one,...(tn&&tn!=='plain'&&!far?{tone:tn}:{}),text:u.x,quote:u.q,voice:u.q?spk:'narrator',place:st.place,time:st.time,who:all?cast:on?[spk]:who,carry:!on&&i>0&&ac.some(a=>['fall','turn','kneel','land','powerup','float','fly','jump'].includes(a)),
+        act:ac[0],acts:ac,mood:(all&&cast!==who&&t.mood?','+t.mood:on&&!all&&t.mood?ml[nth]||ml[0]:t.mood)||(u.q&&['sad','shock'].includes(dos[0])?dos[0]:''),fx:fxs?fxs.filter(f=>i===0||!once.includes(f)):effects(seen.rest),items,cam:!t.cam&&!on&&items.some(x=>['car','chest'].includes(x.k))&&!['push','wide','side'].includes(cam)?'push':cam})})})
   // "as" lets one of your own people take somebody's part without changing the story
   const as=Object.fromEntries(chars.filter(c=>c.as).map(c=>[c.as,c.name])),to=w=>Object.hasOwn(as,w)?as[w]:w
   if(chars.some(c=>c.as))for(const s of out){s.who=[...new Set(s.who.map(to))];s.voice=to(s.voice);s.fx=s.fx.map(f=>f.replace(/@(\w+)$/,(m,w)=>'@'+to(w)));s.items=s.items.map(x=>({...x,w:to(x.w)}))}

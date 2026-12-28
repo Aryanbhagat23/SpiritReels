@@ -1,6 +1,9 @@
 // The update line at the top of the page. Only the big new things, newest first. Small fixes do not belong here.
 // date (year-month-day), a short title, one short sentence, and where a tap goes.
 export const NEWS=[
+  {date:'2026-12-28',title:'Build your story with scene cards',text:'Tap to choose the place, the words and the camera. Control every person, not only the hero.',go:'#make'},
+  {date:'2026-12-28',title:'Make a thumbnail',text:'Pick a character, a face and a place, add big words, and download it for YouTube or Shorts.',go:'#thumb'},
+  {date:'2026-12-28',title:'Gods, new voices and feelings',text:'22 ready-made characters, 9 new voices, and voices that whisper, cry or shout.',go:'#studio'},
   {date:'2026-12-28',title:'Free music: Moonfall Aura',text:'A dark, slowed song. Listen, download it, or put it in your video.',go:'#song'},
   {date:'2026-12-28',title:'Objects in your story',text:'Write “I found a red sword” and he holds it. 12 objects, from a pizza to a car. A subscriber asked for this.',go:'#wordbox'},
   {date:'2026-12-27',title:'Design your own character',text:'Tap to choose the hair, clothes and voice. Watch them move in 3D.',go:'#studio'},

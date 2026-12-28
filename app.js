@@ -4,8 +4,10 @@ import {setupRecorder} from './record.js'
 import * as maker from './maker.js'
 const {make,previews,canMake,warm=()=>{},early,setLight=()=>{},VOICE_MB=63,PHONE,readStory,direct,time,Stopped,whyNot=()=>'This browser cannot save videos. Open this page in Chrome.'}=maker
 import {setupStudio,MOVES,moveName} from './studio.js'
+import {setupBuilder} from './builder.js'
+import {setupThumb} from './thumb.js'
 import {COLOR_NAMES,SKINS,STYLES,WEARS,HATS,SIZES,VOICE_NAMES,EXTRAS,BADGES} from './engine/custom.js'
-import {PLACES,TIMES,ACTIONS,CAMERAS,CAST,COLORS} from './engine/director.js';import {ITEM_NAMES} from './engine/items.js'
+import {PLACES,TIMES,ACTIONS,CAMERAS,CAST,COLORS,SPOTS,LOOKS,BACKS,TONES} from './engine/director.js';import {ITEM_NAMES} from './engine/items.js'
 const $=id=>document.getElementById(id),store={get(k){try{return JSON.parse(localStorage.getItem('spiritreel.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('spiritreel.'+k,JSON.stringify(v))}catch{}}}
 const STARTERS=[['The door that was not there',null],['I borrowed the moon (magic and own characters)','41 borrowed the moon'],['The Boy With No Spirit, part 1','11 no spirit part 1'],['Count Mine (a full fight)','21 count mine'],['The Boy With No Spirit, part 3 (big fight)','13 no spirit part 3'],['I sold my brother to aliens (own characters)','31 sold my brother'],['My brother returned me to the shop (funny rant)','51 returned me'],['One lie','01 one lie'],['The red streetlight','02 the red streetlight'],['My level says zero','03 my level says zero']]
 const FIRST=`title: The Door That Was Not There | Part 1
@@ -25,7 +27,7 @@ const setText=t=>{let m={meta:{},lines:[],chars:[]};try{m=readStory(t)}catch{};e
 let extra={};const one=x=>x.replace(/\s+/g,' ').trim()
 function full(){const m={...extra,title:one($('title').value),series:one($('series').value),part:$('series').value.trim()?($('part').value||'1'):'',music:$('tune').value==='dark'?'':$('tune').value,voice:$('teller').value==='classic'?'':$('teller').value};return Object.entries(m).filter(([,v])=>v).map(([k,v])=>`${k}: ${v}`).join('\n')+'\n---\n'+$('story').value}
 function changed(){const t=$('story').value.trim();if(!t){$('count').textContent='';return}try{const {meta,lines,chars}=readStory(full()),n=time(direct(lines,chars),meta);$('count').textContent=`About ${Math.round(n)} seconds`+(n>60?'. Shorter stories usually hold people better.':'')}catch(e){$('count').textContent=e.message}clearTimeout(rt);rt=setTimeout(()=>{mine?.refresh();people()},250)}
-var rt,mine,studio,whoBox;let st;const typed=()=>{changed();clearTimeout(st);$('saved').textContent='';st=setTimeout(()=>{store.set('draft',full());$('saved').textContent='Saved in this browser'},500)}
+var rt,mine,studio,whoBox,builder,thumb;let st;const typed=()=>{changed();clearTimeout(st);$('saved').textContent='';st=setTimeout(()=>{store.set('draft',full());$('saved').textContent='Saved in this browser'},500)}
 // The last choice counts: "No music" takes away a music file that was picked before.
 $('tune').addEventListener('input',()=>{if($('tune').value==='none')$('music').value=''})
 for(const k of ['title','series','part','tune','teller','story'])$(k).addEventListener('input',typed)
@@ -96,9 +98,13 @@ const ITEMW=ITEM_NAMES
 const WORDS=`Only use these words:
 place: ${PLACES.join(', ')}
 time: ${TIMES.join(', ')} (blood is a red sky)
-who: ${CAST.join(', ')} (1 to 3, separated by commas; hollow is the masked monster). says can also be spirit (a deep voice from the sky)
+who: ${CAST.join(', ')} (1 to 4, separated by commas; hollow is the masked monster). says can also be spirit (a deep voice from the sky)
 do: ${ACTIONS.join(', ')}
-mood: neutral, happy, sad, angry, shock
+mood: neutral, happy, sad, angry, shock (one for each person, in the same order as who)
+tone: ${TONES.join(', ')} (how a line in quotes is said; only when the feeling matters)
+at: ${Object.keys(SPOTS).join(', ')} (optional, where each person stands, in the same order as who)
+look: ${Object.keys(LOOKS).join(', ')} (optional, where each person looks)
+back: ${BACKS.join(', ')} (optional, people in the background; backdo is their action and backmood their mood)
 fx: ${FXW.join(', ')}, none. spirit, aura, hands (glowing hands) and shield need a colour and a character. Colours: ${COLORS.join(', ')}
 cam: ${CAMERAS.join(', ')}
 item: ${ITEMW.join(', ')} (a thing the person holds, wears or stands next to; only when the story has it). A colour and an owner are optional: item=sword:red@leo. Write it on every line where it should be seen.
@@ -194,7 +200,7 @@ const el2=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e}
 // an effect like "aura:blue@leo" goes to the first person of the line
 function forMe(x){if(!x.includes('@'))return x;const a=$('story'),t=a.value,s=t.lastIndexOf('\n',a.selectionStart-1)+1,m=t.slice(s).split('\n')[0].match(/\bwho=(\w+)/);return m?x.replace(/@\w+$/,'@'+m[1]):x}
 // your own characters also get a button under "Who"
-function people(){if(!whoBox)return;let c=[];try{c=readStory(full()).chars.filter(c=>!c.as)}catch{return}whoBox.querySelectorAll('.own').forEach(b=>b.remove());whoBox.prepend(...c.map(({name})=>{const b=el2('button',name);b.type='button';b.className='own';b.onclick=()=>{put('who',name);b.textContent='Added';setTimeout(()=>b.textContent=name,700)};return b}));studio?.roles()}
+function people(){if(!whoBox)return;let c=[];try{c=readStory(full()).chars.filter(c=>!c.as)}catch{return}whoBox.querySelectorAll('.own').forEach(b=>b.remove());whoBox.prepend(...c.map(({name})=>{const b=el2('button',name);b.type='button';b.className='own';b.onclick=()=>{put('who',name);b.textContent='Added';setTimeout(()=>b.textContent=name,700)};return b}));studio?.roles();builder?.refresh();thumb?.people()}
 // ---- word buttons: put a direction into the line under the cursor
 const GROUPS=[['Background','place',PLACES],['Time','time',TIMES],['Who','who',CAST],...MOVES.map(([n,l])=>['Moves: '+n.toLowerCase(),'do',l]),['Object','item',ITEMW],['Effect','fx',FXW],['Camera','cam',CAMERAS]]
 function put(k,v){const a=$('story'),t=a.value,own=/^\s*character\s*:/i;let c=a.selectionStart,s=t.lastIndexOf('\n',c-1)+1;while(own.test(t.slice(s))&&t.indexOf('\n',s)>=0)c=s=t.indexOf('\n',s)+1;const e=(t.indexOf('\n',c)+1||t.length+1)-1;let l=t.slice(s,e);const m=l.match(/^\[([^\]]*)\]\s*/);let p=m?m[1].split(/\s+/).filter(Boolean):[];const body=m?l.slice(m[0].length):l,i=p.findIndex(x=>x.startsWith(k+'=')),list=['who','do','fx','item'].includes(k)
@@ -202,7 +208,12 @@ function put(k,v){const a=$('story'),t=a.value,own=/^\s*character\s*:/i;let c=a.
   l=(p.length?`[${p.join(' ')}] `:'')+body;a.value=t.slice(0,s)+l+t.slice(e);const q=s+l.length;a.setSelectionRange(q,q);store.set('mine',true);typed();$('now').textContent='Your line: '+l;$('now').hidden=false}
 const nice=(k,x)=>k==='do'?moveName(x):x.replace(/[:@]/g,' ')
 for(const [n,k,v] of GROUPS){const d=document.createElement('div'),h=document.createElement('h3'),r=document.createElement('div');h.textContent=n;for(const x of v){const b=document.createElement('button');b.type='button';const t=el2('span',nice(k,x));if(k==='place'){const i=PLACES.indexOf(x),pic=el2('i','');pic.style.backgroundPosition=`${i%5*25}% ${Math.floor(i/5)*50}%`;b.className='pic';b.append(pic)}b.append(t);b.onclick=()=>{put(k,k==='fx'?forMe(x):x);t.textContent='Added';setTimeout(()=>t.textContent=nice(k,x),700)};r.append(b)}d.append(h,r);if(k==='who')whoBox=r;$('words').append(d)}
-studio=setupStudio({story:$('story'),changed(){store.set('mine',true);typed();people()},addMove(a){put('do',a)},goPreview(){$('make').scrollIntoView({behavior:'smooth'});if(!busy)$('look').click()}});people()
+studio=setupStudio({story:$('story'),changed(){store.set('mine',true);typed();people()},addMove(a){put('do',a)},goPreview(){$('make').scrollIntoView({behavior:'smooth'});if(!busy)$('look').click()}})
+// ---- scene cards, ideas and thumbnails
+builder=setupBuilder({story:$('story'),full,changed(){store.set('mine',true);typed()},busy:()=>busy,phone:PHONE,picture:maker.picture,stage:show,moves:MOVES,moveName,hit,saved:()=>store.get('mine'),load(k,v){if(k==='story'){setText(v);store.set('mine',false);store.set('draft',full());$('starter').selectedIndex=-1}else store.set(k,v)},note(t,bad){$('cnote').textContent=t;$('cnote').className='small'+(bad?' bad':'')}})
+if(store.get('cards'))builder.show(true,true)
+thumb=setupThumb({busy:()=>busy,poster:maker.poster,hit,full,store});people()
+{let a;const b=$('hearteller'),t=$('teller'),f=()=>b.hidden=t.value==='mine';t.addEventListener('change',f);f();b.onclick=()=>{a?.pause();a=new Audio(`media/voices/${/^(classic|rant|girl|deep|woman)$/.test(t.value)?'t-':''}${t.value}.mp3`);a.play().catch(()=>say('The example could not be played. Try again.',true))}}
 // On GitHub Pages the source link points at the repository by itself.
 if(SOURCE)$('source').href=SOURCE;const gh=location.hostname.match(/^([\w-]+)\.github\.io$/);if(gh){const r=location.pathname.split('/')[1]||location.hostname;$('source').href=`https://github.com/${gh[1]}/${r}`}
 // the sample video only plays while it can be seen

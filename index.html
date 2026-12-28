@@ -6,7 +6,7 @@
 <link rel="icon" href="media/icon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="review.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
 <body>
-<header class="top"><a class="logo" href="#top"><img src="media/icon.svg" alt="" width="30" height="30">SpiritReels</a><nav><a href="#make">Make a video</a><a href="#studio">Characters</a><a href="#song">Free music</a><a href="game/">Make a game</a><a href="#guide">Story guide</a><a href="#questions">Questions</a><a id="source" href="README.md">Source code</a><a class="btn yt subscribe" hidden>Subscribe</a></nav></header>
+<header class="top"><a class="logo" href="#top"><img src="media/icon.svg" alt="" width="30" height="30">SpiritReels</a><nav><a href="#make">Make a video</a><a href="#studio">Characters</a><a href="#thumb">Thumbnails</a><a href="#song">Free music</a><a href="game/">Make a game</a><a href="#guide">Story guide</a><a href="#questions">Questions</a><a id="source" href="README.md">Source code</a><a class="btn yt subscribe" hidden>Subscribe</a></nav></header>
 <aside id="news" class="news" aria-label="Updates" hidden></aside>
 <main id="top">
 <section class="hero"><div><h1>Write a story.<br>Get an animated Short.</h1><p class="lead">Type your script and press one button. SpiritReels adds the block characters, voices, dark music, sound effects and captions, then gives you a vertical video ready to post.</p><p><a class="btn main" href="#make">Make a video</a></p><p class="small">Free and open source. No sign-up. Your story stays on your computer.</p></div>
@@ -19,8 +19,13 @@
 
 <section id="make" class="make"><div class="left"><h2>Make a video</h2>
 <div class="row"><label class="grow">Start from<select id="starter"></select></label><button class="btn" id="ask" type="button">Copy a story prompt for an AI chat</button><button class="btn" id="askfight" type="button">Copy the fight prompt</button><button class="btn" id="askown" type="button">Copy the own-character prompt</button></div>
-<div class="grid"><label class="wide">Video title<input id="title" maxlength="100" autocomplete="off"></label><label>Series name (optional)<input id="series" maxlength="40" autocomplete="off"></label><label>Part<input id="part" type="number" min="1" max="999" inputmode="numeric"></label><label class="wide">Storyteller voice<select id="teller"><option value="classic">Classic</option><option value="rant">Fast rant</option><option value="girl">Fast rant, girl</option><option value="deep">Deep and slow</option><option value="mine">My own voice</option></select></label><label class="wide">Music<select id="tune"><option value="dark">Dark</option><option value="aura">Moonfall Aura (slowed)</option><option value="funny">Funny</option><option value="happy">Happy</option><option value="none">No music (voices and sounds only)</option></select></label></div>
-<label for="story">Your story, one moment per line</label><textarea id="story" spellcheck="true" maxlength="9000" rows="15"></textarea>
+<div class="grid"><label class="wide">Video title<input id="title" maxlength="100" autocomplete="off"></label><label>Series name (optional)<input id="series" maxlength="40" autocomplete="off"></label><label>Part<input id="part" type="number" min="1" max="999" inputmode="numeric"></label><div class="wide hearrow"><label>Storyteller voice<select id="teller"><option value="classic">Classic</option><option value="rant">Fast rant</option><option value="girl">Fast rant, girl</option><option value="deep">Deep and slow</option><option value="woman">Woman</option><option value="grandpa">Grandpa</option><option value="villain">Villain</option><option value="little">Little kid</option><option value="god">Voice of a god</option><option value="mine">My own voice</option></select></label><button class="btn" id="hearteller" type="button">Listen</button></div><label class="wide">Music<select id="tune"><option value="dark">Dark</option><option value="aura">Moonfall Aura (slowed)</option><option value="funny">Funny</option><option value="happy">Happy</option><option value="none">No music (voices and sounds only)</option></select></label></div>
+<div class="ideas"><div class="row"><div class="grow"><b>No idea yet?</b><span class="small">Mix a rule, a hero, a problem and a twist. You get a whole story to change.</span></div><button class="btn" id="ideago" type="button">Give me an idea</button></div>
+<div id="ideabox" hidden><div id="ideaparts" class="iparts" aria-live="polite"></div><div class="row"><button class="btn main" id="ideause" type="button">Use this story</button><button class="btn" id="ideaall" type="button">A different one</button></div></div></div>
+<div class="byrow" role="group" aria-label="How to build the story"><button type="button" id="byword" aria-pressed="true">Write it</button><button type="button" id="bycard" aria-pressed="false">Build it with scene cards</button></div>
+<div id="textbox"><label for="story">Your story, one moment per line</label><textarea id="story" spellcheck="true" maxlength="9000" rows="15"></textarea></div>
+<div id="cardbox" hidden><p class="small">Tap a scene to change it. You can control every person, and the people in the background.</p><ol id="cards" class="cards"></ol><div class="row"><button class="btn" id="cadd" type="button">Add a scene</button><button class="btn" id="cundo" type="button" hidden>Undo</button></div><p id="cnote" class="small" role="status"></p>
+<details class="music castbox"><summary>Add a ready-made character</summary><div id="castbox"></div></details></div>
 <div class="small line"><span id="count"></span><span id="saved"></span></div>
 <div id="mybox" class="mybox" hidden><h3>My own voice</h3>
 <p class="small">Finish your story first, then read it aloud one line at a time. Your recordings stay in this browser. They are never sent to anyone.</p>
@@ -48,6 +53,12 @@
 <div id="sdone" class="sdone" hidden><p id="sdonet" role="status"></p><div class="row"><button class="btn main" id="sprev" type="button">Preview the scenes</button><button class="btn" id="sundo" type="button">Undo</button></div></div></div></div></div>
 <div id="sminebox" hidden><h3>Your saved characters</h3><div id="smine" class="smine"></div></div></section>
 
+<section id="thumb" class="thumb"><h2>Make a thumbnail</h2>
+<p class="lead">Pick a character, a face and a place. Write a few big words. Drag anything to move it.</p>
+<div class="tgrid"><div class="tview"><div class="tbox"><p id="tempty">Your picture appears here.</p><canvas id="tcanvas" width="1280" height="720" hidden aria-label="Your thumbnail. Drag the people, the words or an arrow to move them."></canvas><span id="tload" class="tload" hidden>Drawing…</span></div>
+<div class="row tbar"><button class="btn main" id="tstart" type="button">Start the thumbnail maker</button></div><p id="tsay" class="small" role="status"></p></div>
+<div id="tedit" class="tedit" hidden><div class="row"><button class="btn main" id="tsave" type="button">Download the picture</button><button class="btn" id="trandom" type="button">Surprise me</button><button class="btn" id="tnew" type="button">Start again</button></div><div class="row"><select id="tscene" class="grow" aria-label="A scene of my story" hidden></select><button class="btn" id="tfrom" type="button">Start from a scene in my story</button></div><div id="tform" class="tform"></div></div></div></section>
+
 <section id="guide" class="guide"><h2>How to write a story</h2>
 <p>New here? See <a href="roblox-style-story-videos/">a full example and 10 story ideas</a>.</p>
 <ol class="steps"><li><b>Write plain sentences.</b> Each line is one moment. SpiritReels reads words like “school”, “night” or “ran” and picks a scene.</li><li><b>Put speech in quotes.</b> The character who is named in the line says it, in their own voice.</li><li><b>Direct the big moments.</b> Start a line with square brackets to choose the place, time, people, action, effects and camera.</li><li><b>End on a question.</b> Fill in the series name and part, and the video closes with “Part 2”.</li></ol>
@@ -61,6 +72,12 @@
 <pre class="ex"><code>character: zib skin=green style=none wear=suit top=purple size=big voice=tough extra=antennas
 [place=street time=night who=zib do=stand mood=angry says=zib cam=close] "No refunds."</code></pre>
 <p>You do not have to write this yourself. Press “Copy the own-character prompt”, paste it into an AI chat with your idea, and paste the whole answer into the story box.</p>
+<h3>How to control every person</h3>
+<p>The easy way is “Build it with scene cards”. You can also write it. Each list has one word for every person, in the same order as <code>who</code>. A scene can have four people.</p>
+<pre class="ex"><code>[place=school time=day who=leo,girl,rex do=sit,wave,dance mood=sad,happy,angry at=left,middle,backright look=camera,left,right back=many backdo=clap] Nobody saw it coming.</code></pre>
+<h3>How to put feelings in a voice</h3>
+<p>Speech follows the mood by itself. To choose it, write <code>tone=</code> with happy, excited, sad, crying, angry, shout, scared, whisper, calm or plain.</p>
+<pre class="ex"><code>[place=room time=night who=leo do=stand mood=shock says=leo tone=whisper] "It is under my bed."</code></pre>
 <h3>How to write a fight</h3>
 <p>A fight needs two people, <code>fx=versus</code>, and one action for each of them. Moves work in pairs: one person hits and the other one reacts. Keep the same person first in every line, so they stay on the same side.</p>
 <ul class="pairs"><li><code>do=combo,stagger</code> Seven fast punches and a big one</li><li><code>do=kick,launch</code> A kick that sends them into the air</li><li><code>do=teleport,struck</code> Appears behind them</li><li><code>do=beam,block</code> A beam of energy, and they hold it</li><li><code>do=beam,beam</code> Two beams push each other</li><li><code>do=clash,clash</code> Two fists meet</li><li><code>do=strike,dodge</code> The punches miss</li></ul>

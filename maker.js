@@ -1,7 +1,7 @@
 // Story text in, finished MP4 out. Everything runs in this browser tab.
 import {readStory,direct,words,VOICES} from './engine/director.js'
 import {captions} from './myvoice.js'
-import {resample as faster,tight} from './sound.js'
+import {resample as faster,tight,SOUND} from './sound.js'
 import {Muxer,ArrayBufferTarget} from './vendor/mp4-muxer.mjs'
 export {readStory,direct}
 export const FPS=24,RATE=24000
@@ -25,16 +25,31 @@ export const early=on=>voice({early:1},d=>{if(d.t==='load')on?.(d.got/d.all)})
 export const VOICE_MB=63
 const trim=a=>{let s=0,e=a.length;while(s<e&&Math.abs(a[s])<.012)s++;while(e>s&&Math.abs(a[e-1])<.012)e--;return a.slice(Math.max(0,s-480),Math.min(a.length,e+960))}
 // Who tells the story. "gap" is the longest pause that stays, in seconds. "up" plays the voice faster and higher, like a sped-up tape.
-export const TELLERS={classic:{sid:6,speed:1.12},rant:{sid:5,speed:.88,up:1.28,gap:.13},deep:{sid:10,speed:1.02},girl:{sid:3,speed:.98,up:1.18,gap:.13}}
-export const speak=async(text,who,onLoad,sid,i,teller)=>{const t=who==='narrator'&&Object.hasOwn(TELLERS,teller)?TELLERS[teller]:TELLERS.classic,a=trim((await voice({text,sid:who==='narrator'?t.sid:sid??VOICES[who]??6,speed:who==='spirit'?1.18:who==='narrator'?t.speed:1.05},onLoad,i)).a);if(who!=='narrator')return a;const b=t.up?faster(a,t.up):a;return t.gap?tight(b,t.gap):b}
+export const TELLERS={classic:{sid:6,speed:1.12},rant:{sid:5,speed:.88,up:1.28,gap:.13},deep:{sid:10,speed:1.02},girl:{sid:3,speed:.98,up:1.18,gap:.13},woman:{sid:3,speed:1.08},grandpa:{as:'grandpa'},villain:{as:'villain'},little:{as:'little'},god:{as:'god'}}
+// Voices made from the ones above. k plays it higher (more than 1) or deeper, speed is how fast they talk.
+export const CHANGED={little:{sid:4,speed:.86,k:1.24},grandpa:{sid:10,speed:1,k:.88,fx:'shaky'},grandma:{sid:3,speed:.94,k:.93,fx:'shaky'},villain:{sid:9,speed:1.12,k:.82},robot:{sid:6,speed:1.05,k:.98,fx:'robot'},monster:{sid:10,speed:1.4,k:.68,fx:'growl'},ghost:{sid:1,speed:1,k:1.05,fx:'ghost'},god:{sid:9,speed:1.18,k:.84,fx:'hall'},goddess:{sid:3,speed:1.02,k:.97,fx:'hall'}}
+// Feelings in the voice: [how fast, how high, what else]. The voice itself has only one mood, so the rest is done here.
+export const FEEL={happy:[1.05,1.06],excited:[1.14,1.1,'loud'],sad:[.88,.955,'soft'],crying:[.86,1.03,'sob'],angry:[1.08,.96,'hard'],shout:[1.02,1.07,'shout'],scared:[1.13,1.075,'shiver'],whisper:[.92,1,'whisper'],calm:[.9,.985,'soft']}
+export const speak=async(text,who,onLoad,sid,i,teller,kind,tone)=>{const f=who!=='spirit'&&FEEL[tone];if(!f)return plain(text,who,onLoad,sid,i,teller,kind)
+  // An exclamation mark or a pause also changes the melody of the voice.
+  const x=/^(excited|angry|shout)$/.test(tone)?text.replace(/[.]+$/,'!'):/^(sad|crying|calm)$/.test(tone)?text.replace(/[!]+$/,'.'):text
+  const a=faster(await plain(x,who,onLoad,sid,i,teller,kind,f[0]/f[1]),f[1]);return f[2]?SOUND[f[2]](a):a}
+const plain=async(text,who,onLoad,sid,i,teller,kind,rate=1)=>{const c=CHANGED[who==='narrator'?TELLERS[teller]?.as:kind];if(c){const a=trim((await voice({text,sid:c.sid,speed:c.speed*rate},onLoad,i)).a);return (SOUND[c.fx]||(x=>x))(faster(a,c.k))}const t=who==='narrator'&&Object.hasOwn(TELLERS,teller)?TELLERS[teller]:TELLERS.classic,a=trim((await voice({text,sid:who==='narrator'?t.sid:sid??VOICES[who]??6,speed:(who==='spirit'?1.18:who==='narrator'?t.speed:1.05)*rate},onLoad,i)).a);if(who!=='narrator')return a;const b=t.up?faster(a,t.up):a;return t.gap?tight(b,t.gap):b}
 // What can be done to your own recording, so it can sound different from you.
 export const EFFECTS={none:a=>a,rant:a=>tight(faster(a,1.2),.13),high:a=>faster(a,1.32),deep:a=>faster(a,.84)}
 let scene;export function openScene(){if(PHONE&&!scene)dispatchEvent(new Event('scene-opens'));return scene??=import('./engine/scene.js').catch(e=>{scene=null;throw Error('The 3D scene could not start. '+e.message)})}
 // Gives every shot its start and end time. With no voices yet, times are estimated from the text.
 export function time(shots,meta,len,when){let t=.05;shots.forEach((s,i)=>{const d=s.text?len?.(i)??Math.max(.8,s.text.length/16):s.hold-.09;s.t0=i?t:0;s.t1=t+d+.09;s.caps=[];if(s.text){const ws=words(s.text),tot=ws.reduce((a,w)=>a+w.length+2,0);let c=t;s.caps=ws.map(x=>{const a=c;c+=d*(x.length+2)/tot;return {x,a,b:c}});const o=when?.(i,ws);if(o)s.caps.forEach((x,j)=>{x.a=t+d*o[j];x.b=t+d*(o[j+1]??1)});s.caps.at(-1).b=s.t1}t=s.t1})
   if(meta)shots[0].meta={series:meta.series,part:meta.part,last:meta.last};shots.at(-1).t1=t+=meta?.series?1.7:.7;return t}
+// One 3D scene draws everything, so the pictures wait for each other.
+let queue=Promise.resolve();const turn=f=>{const p=queue.then(f);queue=p.catch(()=>{});return p}
+const small_=(c,w,h)=>{const o=document.createElement('canvas');o.width=w;o.height=h;const g=o.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,w,h);return o}
+// The picture of one line of the story. "still" can say no when something else needs the scene by then.
+export const picture=(text,li,still=()=>true)=>turn(async()=>{if(!still())return null;const {lines,chars}=readStory(text),shots=direct(lines,chars).filter(s=>s.li===li);if(!shots.length)return null;time(shots,null);await openScene();if(!still())return null;window.setStage(W,H);window.setShots(shots,chars);const s=shots[0];return small_(await window.frame(s.t0+(s.t1-s.t0)*.55),270,480)})
+// One free picture in any size, for thumbnails. "people" is the same picture with nothing behind the people.
+export const poster=({shot,chars,w,h},still=()=>true)=>turn(async()=>{if(!still())return null;await openScene();if(!still())return null;window.setStage(w,h);window.setShots([{t0:0,t1:2,caps:[],text:'',quote:false,voice:'narrator',items:[],fx:[],...shot}],chars);const all=small_(await window.frame(shot.when??1.1),w,h),people=window.cutout();window.setStage(W,H);return {all,people}})
 export async function previews(text,onPicture,stopped=()=>false){
-  const {meta,lines,chars}=readStory(text),shots=direct(lines,chars),len=time(shots,meta);await openScene();window.setShots(shots,chars)
+  const {meta,lines,chars}=readStory(text),shots=direct(lines,chars),len=time(shots,meta);await openScene();await queue;window.setStage(W,H);window.setShots(shots,chars)
   for(const [i,s] of shots.entries()){if(stopped())throw new Stopped();const c=await window.frame(s.t0+(s.t1-s.t0)*.55),o=document.createElement('canvas');o.width=270;o.height=480;const g=o.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,270,480);onPicture(o,i,s,shots.length);await rest()}
   return {shots,len}}
 const ch=new MessageChannel(),q=[];ch.port1.onmessage=()=>q.shift()?.();const rest=()=>new Promise(r=>{q.push(r);ch.port2.postMessage(0)})
@@ -94,11 +109,11 @@ export async function make(text,{on=()=>{},stopped=()=>false,own,volume,mine=[],
   // While the voices are made, the scenes get ready and can already be seen.
   let enough=false,show=null,again=false;const look=()=>{if(PHONE||show||slow())return;show=previews(text,(c,i,s,n)=>on('scene',i/n,c),()=>enough||stopped()).catch(()=>{})}
   const ear=setInterval(()=>{if(stopped())closeVoices()},150)
-  const hear=(s,i)=>speak(s.text,s.voice,d=>{if(i)return;look();on('load',d.t==='retry'?null:d.got/d.all,d.starting)},chars.find(c=>c.name===s.voice)?.sid,i,meta.voice)
+  const hear=(s,i)=>speak(s.text,s.voice,d=>{if(i)return;look();on('load',d.t==='retry'?null:d.got/d.all,d.starting)},chars.find(c=>c.name===s.voice)?.sid,i,meta.voice,chars.find(c=>c.name===s.voice)?.voice,s.tone)
   // The voice can fail to start when memory is short. It gets one more chance in a fresh, smaller helper.
   const say=async(s,i)=>{clips.set(s,await hear(s,i).catch(e=>{if(i||again||e instanceof Stopped||/download|too old/.test(e.message))throw e;again=true;lean=true;crew[0]?.lose(new Stopped());return hear(s,i)}));on('voice',clips.size/talk.length)}
   const run=async i=>{while(todo.length){check();const s=todo.shift();try{await say(s,i)}catch(e){if(!i)throw e;todo.unshift(s);return}}}
   try{on('voice',0);look();if(todo.length)await say(todo.shift(),0);const helper=todo.length>3&&await two();await Promise.all([run(0),helper?run(1):0]);await run(0)}finally{clearInterval(ear);enough=true;if(PHONE)closeVoices();else crew[1]?.lose(new Stopped())}
   const real=s=>!clips.has(s)?undefined:clips.get(s).length/(s.voice==='spirit'?.74:1)/RATE+(s.voice==='spirit'?.4:0),len=time(shots,meta,i=>real(shots[i]),(i,ws)=>said.has(shots[i])&&shots[i].voice!=='spirit'?captions(clips.get(shots[i]),ws):null);if(len>180)throw Error(`This story is ${Math.round(len)} seconds long. Keep it under 3 minutes.`)
   check();on('music',0);const silent=!own&&meta.music==='none';if(!own&&!silent&&meta.music&&meta.music!=='dark')own=await tune(meta.music).catch(()=>{plan=true;return undefined});const parts=talk.filter(s=>clips.has(s)).map(s=>({at:s.t0||.05,a:clips.get(s),deep:s.voice==='spirit'})),{ch:sound,lufs}=await mix(shots,len,parts,own,silent?0:volume??(+meta.volume||undefined))
-  await show;check();on('picture',0);await openScene();window.setShots(shots,chars);const blob=await save(len,sound,can,(x,c)=>on('picture',x,c),stopped);return {blob,meta,len,lufs,shots,otherMusic:plan,plain:!last||plainVideo(last),title:meta.title||lines[0].replace(/^\[[^\]]*\]\s*/,'').slice(0,95),caption:(meta.caption||'').replaceAll('\\n','\n')}}
+  await show;check();on('picture',0);await openScene();await queue;window.setStage(W,H);window.setShots(shots,chars);const blob=await save(len,sound,can,(x,c)=>on('picture',x,c),stopped);return {blob,meta,len,lufs,shots,otherMusic:plan,plain:!last||plainVideo(last),title:meta.title||lines[0].replace(/^\[[^\]]*\]\s*/,'').slice(0,95),caption:(meta.caption||'').replaceAll('\\n','\n')}}
