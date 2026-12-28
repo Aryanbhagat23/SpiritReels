@@ -58,4 +58,4 @@ async function say({text,sid,speed}){
   f[s.inputNames[1]]=new ort.Tensor('float32',speaker(sid,Math.min(k.length,STYLE-1)),[1,DIM]);f[s.inputNames[2]]=new ort.Tensor('float32',[speed],[1])
   const r=await s.run(f);return {ph,a:Float32Array.from(r[s.outputNames[0]].data)}}
 let chain=Promise.resolve()
-onmessage=e=>{const {id,...q}=e.data;chain=chain.then(async()=>{try{if(q.early){if(!await older(false))await parts();postMessage({id,t:'done'});return}if(q.warm){ready??=load();await ready;postMessage({id,t:'done'});return}const {a,ph}=await say(q);postMessage({id,t:'done',a,ph},[a.buffer])}catch(x){ready=null;postMessage({id,t:'error',error:String(x?.message||x)})}})}
+onmessage=e=>{const {id,...q}=e.data;chain=chain.then(async()=>{try{if(q.lean&&!ready)ort.env.wasm.numThreads=1;if(q.early){if(!await older(false))await parts();postMessage({id,t:'done'});return}if(q.warm){ready??=load();await ready;postMessage({id,t:'done'});return}const {a,ph}=await say(q);postMessage({id,t:'done',a,ph},[a.buffer])}catch(x){ready=null;postMessage({id,t:'error',error:String(x?.message||x)})}})}
