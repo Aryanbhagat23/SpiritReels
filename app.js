@@ -26,6 +26,8 @@ let extra={};const one=x=>x.replace(/\s+/g,' ').trim()
 function full(){const m={...extra,title:one($('title').value),series:one($('series').value),part:$('series').value.trim()?($('part').value||'1'):'',music:$('tune').value==='dark'?'':$('tune').value,voice:$('teller').value==='classic'?'':$('teller').value};return Object.entries(m).filter(([,v])=>v).map(([k,v])=>`${k}: ${v}`).join('\n')+'\n---\n'+$('story').value}
 function changed(){const t=$('story').value.trim();if(!t){$('count').textContent='';return}try{const {meta,lines,chars}=readStory(full()),n=time(direct(lines,chars),meta);$('count').textContent=`About ${Math.round(n)} seconds`+(n>60?'. Shorter stories usually hold people better.':'')}catch(e){$('count').textContent=e.message}clearTimeout(rt);rt=setTimeout(()=>{mine?.refresh();people()},250)}
 var rt,mine,studio,whoBox;let st;const typed=()=>{changed();clearTimeout(st);$('saved').textContent='';st=setTimeout(()=>{store.set('draft',full());$('saved').textContent='Saved in this browser'},500)}
+// The last choice counts: "No music" takes away a music file that was picked before.
+$('tune').addEventListener('input',()=>{if($('tune').value==='none')$('music').value=''})
 for(const k of ['title','series','part','tune','teller','story'])$(k).addEventListener('input',typed)
 addEventListener('pagehide',()=>store.set('draft',full()))
 STARTERS.forEach(([n],i)=>$('starter').add(new Option(n,i)));$('starter').add(new Option('Empty page','x'))
@@ -72,7 +74,7 @@ $('go').onclick=async()=>{if(!$('story').value.trim())return say('Write a story 
     const r=await make(full(),{own,...voice,stopped:()=>stop,on:(k,x,n)=>{if(stop)return
       if(k==='load'){if(x==null)return say('The connection is slow. Trying again from the same place…');bar(x*.5);if(!n&&x<.999)tab(Math.floor(x*50)+'%');say(n||x>=.999?'Starting the voice…':`Getting the voice: ${mb(x)} of ${VOICE_MB} MB${left_(x)}. This is only needed once.`)}
       if(k==='voice'&&x){next('voices');bar(.05+x*.25);tab(Math.floor(5+x*25)+'%');say(`Recording the voices: ${Math.round(x*100)}%`)}if(k==='voice'&&!x)say('Starting the voice…')
-      if(k==='scene')seen(n);if(k==='music'){bar(.3);say('Making the music…')}
+      if(k==='scene')seen(n);if(k==='music'){bar(.3);say(own||$('tune').value!=='none'?'Making the music…':'Making the sounds…')}
       if(k==='picture'){if(!x){p0=performance.now();next('drawing');say('Drawing the first picture…');return}bar(.3+x*.7);if(n?.getContext&&performance.now()-told>250){told=performance.now();seen(n)}tab(Math.floor(30+x*70)+'%');if(x>.5)next('half-drawn');if(x>.02){const s=(performance.now()-p0)/x*(1-x)/1000;say(`Drawing: ${Math.floor(x*100)}%, ${s>90?`about ${Math.round(s/60)} minutes left`:s>10?`about ${Math.round(s/10)*10} seconds left`:'almost done'}.`+(window.soft?' No graphics card was found, so this is slow.':''))}}}})
     store.set('made',[...used(),Date.now()]);usedOnce();hit('video-finished','Finished a video');if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(r.blob);out=r;$('result').src=url;show($('result'));$('strip').hidden=true;$('save').href=url;$('save').download=(r.title.replace(/[^\p{L}\p{N} _-]+/gu,'').trim().slice(0,60)||'spiritreel')+'.mp4';$('done').hidden=false
     $('note').textContent=`${Math.round(r.len)} seconds, ${(r.blob.size/1e6).toFixed(0)} MB.`+(r.aac?'':' This browser saved the sound in a format that Instagram may refuse. Use Chrome or Edge on Windows or Mac for the standard format.');bar(null);say(`Your video is ready. It took ${Math.max(1,Math.round((performance.now()-t0)/6e4))} min.`);tab('Ready');out.sounded=true
@@ -165,7 +167,7 @@ badge: ${BADGES.join(', ')} (on the chest)
 size: ${Object.keys(SIZES).join(', ')}
 voice: ${Object.keys(VOICE_NAMES).join(', ')}
 extra: ${EXTRAS.join(', ')} (one or more, separated by commas)
-music: funny, happy or dark
+music: funny, happy or dark (none only if I ask for no music)
 
 Format:
 title: ...
