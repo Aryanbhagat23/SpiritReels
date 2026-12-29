@@ -5,6 +5,9 @@ import * as A from './aura.js'
 import {events,rate} from './beats.js'
 import {ITEMS,build} from './items.js'
 import {SPOTS,LOOKS} from './director.js'
+import {pictures} from './pictures.js'
+// First, so that nothing else has started yet when the connection is gone.
+const IM=await pictures()
 let {w:W=1080,h:H=1920}=window.STAGE||{},WIDE=W>H;const out=document.getElementById('c');out.width=W;out.height=H
 const g2=out.getContext('2d'),PLAIN=!!window.PLAIN,R=new T.WebGLRenderer({antialias:!PLAIN,preserveDrawingBuffer:true}),gx=window.GL=R.getContext(),di=gx.getExtension('WEBGL_debug_renderer_info'),soft=/swiftshader|llvmpipe|basic render|software/i.test(gx.getParameter(di?di.UNMASKED_RENDERER_WEBGL:gx.RENDERER))
 window.soft=soft;// LIGHT 1 is for phones, 2 is for a phone that ran out of memory before
@@ -13,7 +16,6 @@ const LIGHT=window.LIGHT|0,lite=LIGHT>1?.5:soft||LIGHT?2/3:1;
 window.setStage=(w=1080,h=1920)=>{if(W===w&&H===h)return;W=w;H=h;WIDE=w>h;out.width=w;out.height=h;g2.imageSmoothingQuality='high';R.setSize(w*lite,h*lite,false);cam.aspect=w/h;cam.updateProjectionMatrix()};R.setSize(W*lite,H*lite,false);let back=null;R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();back={};back.p=new Promise(r=>back.ok=r)});R.domElement.addEventListener('webglcontextrestored',()=>{const b=back;back=null;b?.ok(true)});
 const whole=async()=>{if(back&&!await Promise.race([back.p,new Promise(r=>setTimeout(r,12000))]))throw Object.assign(Error('The graphics of this device ran out of memory. Close other tabs, reload the page and try again.'),{lost:true})};g2.imageSmoothingQuality='high';R.shadowMap.enabled=!PLAIN;R.shadowMap.type=T.PCFShadowMap;R.toneMapping=T.NeutralToneMapping
 await Promise.all(['a','ą','अ'].map(x=>document.fonts.load('800 90px Poppins',x).catch(()=>{})))
-const IM={};await Promise.all(['asphalt','paving','brick','brick2','grass','wood','plaster','roof','planks','square'].flatMap(n=>[n,n+'_n']).concat('cloth','denim','sky_day','sky_dusk').map(n=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{IM[n]=i;ok()};i.onerror=()=>no(Error('missing picture '+n));i.src=new URL('../assets/',import.meta.url)+`${n}.jpg`})))
 // The pictures are 4 MB each once they are open. Phones get smaller copies.
 if(LIGHT)for(const n in IM){const i=IM[n],k=(n.startsWith('sky')?.5:.5)/LIGHT,c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height);IM[n]=c;i.src=''}
 setImages(IM);const S=new T.Scene(),cam=new T.PerspectiveCamera(58,W/H,.1,400),P=town(IM,S,true)

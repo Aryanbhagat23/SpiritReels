@@ -67,6 +67,7 @@ function say(t,bad){$('status').textContent=t;$('status').className=bad?'bad':''
 function bar(x){$('barbox').hidden=x==null;if(x==null)return;$('bar').value=x}
 function lock(b,what=''){busy=b;tabbed.set('busy',b?what:'');stop=false;for(const k of ['look','starter','lang','langexample','clear','unclear','caps'])$(k).disabled=b;$('stop').hidden=!b;mine.lock(b);limits()}
 $('stop').onclick=()=>{stop=true;say('Stopping…')};addEventListener('beforeunload',e=>{if(busy)e.preventDefault()});addEventListener('pagehide',()=>tabbed.set('busy',''));addEventListener('pageshow',e=>{if(e.persisted&&busy)tabbed.set('busy','back')})
+addEventListener('slow-pictures',()=>{if(busy&&!stop)say('The connection is slow. Trying again…')})
 const fail=e=>{bar(null);e instanceof Stopped?say('Stopped. Nothing was saved.'):say(e.message||'Something went wrong. Reload the page and try again.',true);if(!(e instanceof Stopped))console.error(e)}
 const show=el=>{$('empty').hidden=true;$('result').hidden=el!==$('result');$('stage').querySelector('canvas')?.remove();if(el!==$('result')){$('result').pause();$('stage').append(el)}}
 $('look').onclick=async()=>{if(!$('story').value.trim())return say('Write a story first.',true);hit('preview','Previewed the scenes');lock(true,'preview');bar(0);say('Setting up the scenes…');$('strip').replaceChildren();$('done').hidden=true

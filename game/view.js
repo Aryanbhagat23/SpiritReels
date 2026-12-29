@@ -4,7 +4,8 @@ import {LOOK,man,pose,face,setImages} from '../engine/people.js'
 import {town,rnd,LAMP,WIN} from '../engine/town.js'
 import * as A from '../engine/aura.js'
 import {MAPS,LIGHT} from './sim.js'
-const load=async()=>{const I={};await Promise.all(['asphalt','paving','brick','brick2','grass','wood','plaster','roof','planks','square'].flatMap(n=>[n,n+'_n']).concat('cloth','denim','sky_day','sky_dusk').map(n=>new Promise((ok,no)=>{const i=new Image();i.onload=async()=>{await i.decode?.().catch(()=>{});I[n]=i;ok()};i.onerror=()=>no(Error('A picture did not load: '+n));i.src=new URL(`../assets/${n}.jpg`,import.meta.url)})));return I}
+import {pictures} from '../engine/pictures.js'
+const load=async()=>{const I=await pictures();await Promise.all(Object.values(I).map(i=>i.decode?.().catch(()=>{})));return I}
 const rest=()=>new Promise(o=>setTimeout(o)) // lets the page answer clicks and scroll between two pieces of work
 const can=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));return c}
 const TIME={day:{h:[0xdff0ff,0x9a8f80,1.25],s:[0xfff3dc,3.1],p:[16,34,20],env:.85,rot:2.2,fog:[0xbfdcf5,70,230]},dusk:{h:[0xffe2cc,0xa08aa8,1.75],s:[0xffb878,3.4],p:[-16,20,24],env:1.5,rot:2.39,fog:[0xe0a890,55,210]},night:{h:[0x8fa8ff,0x2a2f58,1.15],s:[0xa8bcff,1.5],p:[16,32,16],env:1.2,rot:0,fog:[0x263a70,40,170]},blood:{h:[0xffa8a0,0x5a2030,1.2],s:[0xff8a80,1.9],p:[-14,26,18],env:1.3,rot:0,fog:[0x6a1420,38,160]}}

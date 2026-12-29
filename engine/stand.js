@@ -1,7 +1,7 @@
 // A small stage for one character: used by the character maker. It loads only two pictures, so it starts quickly.
 import * as T from 'three'
 import {man,pose,settle,toss,setImages} from './people.js'
-const load=n=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(Error('A picture could not be loaded. Check your connection and try again.'));i.src=new URL(`../assets/${n}.jpg`,import.meta.url)})
+import {picture as load} from './pictures.js'
 let made=0
 export async function stand(canvas){
   const [cloth,denim]=await Promise.all([load('cloth'),load('denim')]);setImages({cloth,denim});await document.fonts.load('800 90px Poppins')
