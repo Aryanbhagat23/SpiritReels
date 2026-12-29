@@ -1,6 +1,7 @@
 // Counts visits and button presses without cookies, and asks for a star review before a person uses the site a second time.
 import {HOMES,COUNTER,CHANNEL} from './config.js'
 const get=k=>{try{return localStorage.getItem('spiritreel.'+k)}catch{return null}},set=(k,v)=>{try{localStorage.setItem('spiritreel.'+k,v)}catch{}}
+const PRIVACY=new URL('./privacy/',import.meta.url).href
 export const on=!!COUNTER&&(HOMES.includes(location.hostname)||new URLSearchParams(location.search).has('testreview'))
 const wait=[],ready=()=>typeof window.goatcounter?.count==='function'
 const flush=()=>{while(ready()&&wait.length)window.goatcounter.count(wait.shift())}
@@ -16,7 +17,7 @@ function build(){box=document.createElement('dialog');box.className='review';box
 <fieldset><legend class="rv-hide">Your rating</legend><div class="rv-stars">${[1,2,3,4,5].map(i=>`<label><input type="radio" name="rv" value="${i}" required><span aria-hidden="true">★</span><span class="rv-hide">${i} ${i>1?'stars':'star'}, ${WORDS[i]}</span></label>`).join('')}</div></fieldset>
 <p id="rv-word" class="rv-word" aria-hidden="true"></p>
 <label class="rv-label" for="rv-text">What should we add or fix? (optional)</label><textarea id="rv-text" rows="3" maxlength="300" placeholder="More places, new characters, a new power"></textarea>
-<p class="rv-small">Only the site owner reads this. Do not write your name or other private details.</p>
+<p class="rv-small">Only the site owner reads this. Do not write your name or other private details. <a href="${PRIVACY}" target="_blank">Privacy</a></p>
 <div class="rv-acts"><button class="btn" type="button" id="rv-no">Not now</button><button class="btn main" type="submit" id="rv-ok" disabled>Send my review</button></div></form>`
  document.body.append(box)
  const stars=[...box.querySelectorAll('input')],paint=n=>stars.forEach((x,i)=>x.parentNode.classList.toggle('on',i<n)),val=()=>+(stars.find(x=>x.checked)?.value||0)
@@ -31,7 +32,7 @@ export function ask(why='Your rating and ideas decide what gets added next.'){if
 export const gate=async()=>!on||!get('used')||!!get('reviewed')||ask('You already used this once. Rate the site one time, and then you can keep using it.')
 // ---- "Send an idea": a box without stars. The idea arrives in the same list, on a line that starts with "idea:"
 let idea=null
-function buildIdea(){idea=document.createElement('dialog');idea.className='review';idea.setAttribute('aria-labelledby','id-t');idea.innerHTML=`<form><h2 id="id-t">What should we add?</h2><p>A character, a place, a voice, or something that is too hard to use. Every idea helps.</p><label class="rv-label" for="id-text">Your idea</label><textarea id="id-text" rows="4" maxlength="300" required placeholder="A pirate ship with a talking parrot"></textarea><p class="rv-small">Only the site owner reads this. Do not write your name or other private details.</p><p id="id-say" class="rv-word" role="status"></p><div class="rv-acts"><button class="btn" type="button" id="id-no">Close</button><button class="btn main" type="submit" id="id-ok">Send my idea</button></div></form>`
+function buildIdea(){idea=document.createElement('dialog');idea.className='review';idea.setAttribute('aria-labelledby','id-t');idea.innerHTML=`<form><h2 id="id-t">What should we add?</h2><p>A character, a place, a voice, or something that is too hard to use. Every idea helps.</p><label class="rv-label" for="id-text">Your idea</label><textarea id="id-text" rows="4" maxlength="300" required placeholder="A pirate ship with a talking parrot"></textarea><p class="rv-small">Only the site owner reads this. Do not write your name or other private details. <a href="${PRIVACY}" target="_blank">Privacy</a></p><p id="id-say" class="rv-word" role="status"></p><div class="rv-acts"><button class="btn" type="button" id="id-no">Close</button><button class="btn main" type="submit" id="id-ok">Send my idea</button></div></form>`
  document.body.append(idea);const q=x=>idea.querySelector(x),say=t=>q('#id-say').textContent=t;q('#id-no').onclick=()=>idea.close()
  q('form').onsubmit=e=>{e.preventDefault();const t=q('#id-text').value.replace(/\s+/g,' ').trim().slice(0,300);if(t.length<4)return say('Write a few words first.')
   let sent=[];try{sent=JSON.parse(get('ideas')||'[]').filter(x=>Date.now()-x<864e5)}catch{}if(sent.length>=5)return say('You sent five ideas today. Thank you! Come back tomorrow.')

@@ -9,5 +9,7 @@
   Cache-Control: public, max-age=0, must-revalidate, no-transform
 /game/
   Cache-Control: public, max-age=0, must-revalidate, no-transform
+/privacy/
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
 /roblox-style-story-videos/
   Cache-Control: public, max-age=0, must-revalidate, no-transform
