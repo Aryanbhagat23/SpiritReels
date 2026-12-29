@@ -3,6 +3,8 @@
 | What | Source | Licence |
 | --- | --- | --- |
 | Voice model (`voice/`) | [Kokoro-82M v0.19](https://huggingface.co/hexgrad/kLegacy), int8 export by [k2-fsa](https://github.com/k2-fsa/sherpa-onnx). Changed here: eight large weights that were stored in full are now 8-bit, and unused speakers are left out | Apache-2.0 (`voice/LICENSE`) |
+| Voice model for Hindi, Spanish, French, Italian and Portuguese (`voice2/`) | Kokoro-82M v1.0 by hexgrad, int8 export by [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx). Changed here: split into parts by `tools/pack.py`, and only 13 of the speakers | Apache-2.0 (`voice/LICENSE`) |
+| Pronunciation for those languages (`vendor/espeak-ng.js`, `voice2/speech.z`, used by `speech.worker.js`) | [eSpeak NG](https://github.com/espeak-ng/espeak-ng), as the npm package [espeak-ng](https://www.npmjs.com/package/espeak-ng) 1.0.2, unchanged and packed | GPL-3.0 (`vendor/licenses/espeak-ng.txt`) |
 | Pronunciation (`vendor/phonemizer.js`) | [phonemizer.js](https://github.com/xenova/phonemizer.js), which contains [eSpeak NG](https://github.com/espeak-ng/espeak-ng) | Apache-2.0 and GPL-3.0 |
 | 3D (`vendor/three.*`, `vendor/addons`) | [Three.js](https://github.com/mrdoob/three.js) | MIT |
 | Running the voice (`vendor/ort*`) | [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) | MIT |

@@ -3,6 +3,7 @@
 .wrangler
 node_modules
 test
+tools
 .gitignore
 .assetsignore
 .nojekyll

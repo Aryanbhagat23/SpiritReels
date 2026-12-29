@@ -1,6 +1,7 @@
 // Story text in, finished MP4 out. Everything runs in this browser tab.
 import {readStory,direct,words,VOICES} from './engine/director.js'
 import {captions} from './myvoice.js'
+import {CASTS} from './lang.js'
 import {resample as faster,tight,SOUND} from './sound.js'
 import {Muxer,ArrayBufferTarget} from './vendor/mp4-muxer.mjs'
 export {readStory,direct}
@@ -16,13 +17,15 @@ function hire(i){const w=new Worker(new URL('./voice.worker.js',import.meta.url)
   const lose=m=>{if(crew[i]===me)crew[i]=null;w.terminate();for(const j of me.jobs.values())j.no(m);me.jobs.clear()};me.lose=lose
   w.onerror=e=>lose(Error('The voice could not start. '+(e.message||'Reload the page and try again.')))
   w.onmessage=e=>{const d=e.data;if(d.t==='load'||d.t==='retry'){for(const j of me.jobs.values())j.onLoad?.(d);return}const j=me.jobs.get(d.id);me.jobs.delete(d.id);d.t==='error'?j?.no(Error(d.error)):j?.ok(d)};return me}
-const voice=(q,onLoad,i=0)=>new Promise((ok,no)=>{const id=++seq,me=crew[i]||hire(i);me.jobs.set(id,{ok,no,onLoad});me.w.postMessage({id,lean:lean||window.LIGHT>1,small:PHONE||window.LIGHT>0,...q})})
+// In other languages somebody else speaks each part. Their voices are quieter, so they are turned up.
+const voice=async(q,onLoad,i)=>{const c=CASTS[q.lang]?.[q.sid];if(!c)return ask(q,onLoad,i);const r=await ask({...q,sid:c[0],speed:q.speed/c[1]},onLoad,i),a=c[1]===1?r.a:faster(r.a,c[1]);let p=0;for(const x of a)p=Math.max(p,Math.abs(x));const g=p>.05?Math.min(2,.9/p):1;return {...r,a:a.map(x=>x*g)}}
+const ask=(q,onLoad,i=0)=>new Promise((ok,no)=>{const id=++seq,me=crew[i]||hire(i);me.jobs.set(id,{ok,no,onLoad});me.w.postMessage({id,lean:lean||window.LIGHT>1,small:PHONE||window.LIGHT>0,...q})})
 export const closeVoices=()=>{for(const c of [...crew])c?.lose(new Stopped())}
 // Starts getting the voice early, so it is ready sooner.
-export const warm=()=>{voice({warm:1}).catch(()=>{})}
+export const warm=(lang,story)=>{let texts;if(story&&lang!=='en'){const r=readStory(story);texts=direct(r.lines,r.chars).map(s=>s.text).filter(Boolean)}voice({warm:1,lang,texts}).catch(()=>{})}
 // Only downloads the voice, while somebody is still writing. It starts nothing, so it needs almost no memory.
-export const early=on=>voice({early:1},d=>{if(d.t==='load')on?.(d.got/d.all)})
-export const VOICE_MB=63
+export const early=(on,lang)=>voice({early:1,lang},d=>{if(d.t==='load')on?.(d.got/d.all)})
+export const VOICE_MB=63,voiceMB=l=>l&&l!=='en'?75:63
 const trim=a=>{let s=0,e=a.length;while(s<e&&Math.abs(a[s])<.012)s++;while(e>s&&Math.abs(a[e-1])<.012)e--;return a.slice(Math.max(0,s-480),Math.min(a.length,e+960))}
 // Who tells the story. "gap" is the longest pause that stays, in seconds. "up" plays the voice faster and higher, like a sped-up tape.
 export const TELLERS={classic:{sid:6,speed:1.12},rant:{sid:5,speed:.88,up:1.28,gap:.13},deep:{sid:10,speed:1.02},girl:{sid:3,speed:.98,up:1.18,gap:.13},woman:{sid:3,speed:1.08},grandpa:{as:'grandpa'},villain:{as:'villain'},little:{as:'little'},god:{as:'god'}}
@@ -30,11 +33,11 @@ export const TELLERS={classic:{sid:6,speed:1.12},rant:{sid:5,speed:.88,up:1.28,g
 export const CHANGED={little:{sid:4,speed:.86,k:1.24},grandpa:{sid:10,speed:1,k:.88,fx:'shaky'},grandma:{sid:3,speed:.94,k:.93,fx:'shaky'},villain:{sid:9,speed:1.12,k:.82},robot:{sid:6,speed:1.05,k:.98,fx:'robot'},monster:{sid:10,speed:1.4,k:.68,fx:'growl'},ghost:{sid:1,speed:1,k:1.05,fx:'ghost'},god:{sid:9,speed:1.18,k:.84,fx:'hall'},goddess:{sid:3,speed:1.02,k:.97,fx:'hall'}}
 // Feelings in the voice: [how fast, how high, what else]. The voice itself has only one mood, so the rest is done here.
 export const FEEL={happy:[1.05,1.06],excited:[1.14,1.1,'loud'],sad:[.88,.955,'soft'],crying:[.86,1.03,'sob'],angry:[1.08,.96,'hard'],shout:[1.02,1.07,'shout'],scared:[1.13,1.075,'shiver'],whisper:[.92,1,'whisper'],calm:[.9,.985,'soft']}
-export const speak=async(text,who,onLoad,sid,i,teller,kind,tone)=>{const f=who!=='spirit'&&FEEL[tone];if(!f)return plain(text,who,onLoad,sid,i,teller,kind)
+export const speak=async(text,who,onLoad,sid,i,teller,kind,tone,lang)=>{const f=who!=='spirit'&&FEEL[tone];if(!f)return plain(text,who,onLoad,sid,i,teller,kind,1,lang)
   // An exclamation mark or a pause also changes the melody of the voice.
   const x=/^(excited|angry|shout)$/.test(tone)?text.replace(/[.]+$/,'!'):/^(sad|crying|calm)$/.test(tone)?text.replace(/[!]+$/,'.'):text
-  const a=faster(await plain(x,who,onLoad,sid,i,teller,kind,f[0]/f[1]),f[1]);return f[2]?SOUND[f[2]](a):a}
-const plain=async(text,who,onLoad,sid,i,teller,kind,rate=1)=>{const c=CHANGED[who==='narrator'?TELLERS[teller]?.as:kind];if(c){const a=trim((await voice({text,sid:c.sid,speed:c.speed*rate},onLoad,i)).a);return (SOUND[c.fx]||(x=>x))(faster(a,c.k))}const t=who==='narrator'&&Object.hasOwn(TELLERS,teller)?TELLERS[teller]:TELLERS.classic,a=trim((await voice({text,sid:who==='narrator'?t.sid:sid??VOICES[who]??6,speed:(who==='spirit'?1.18:who==='narrator'?t.speed:1.05)*rate},onLoad,i)).a);if(who!=='narrator')return a;const b=t.up?faster(a,t.up):a;return t.gap?tight(b,t.gap):b}
+  const a=faster(await plain(x,who,onLoad,sid,i,teller,kind,f[0]/f[1],lang),f[1]);return f[2]?SOUND[f[2]](a):a}
+const plain=async(text,who,onLoad,sid,i,teller,kind,rate=1,lang)=>{const c=CHANGED[who==='narrator'?TELLERS[teller]?.as:kind];if(c){const a=trim((await voice({text,sid:c.sid,speed:c.speed*rate,lang},onLoad,i)).a);return (SOUND[c.fx]||(x=>x))(faster(a,c.k))}const t=who==='narrator'&&Object.hasOwn(TELLERS,teller)?TELLERS[teller]:TELLERS.classic,a=trim((await voice({text,sid:who==='narrator'?t.sid:sid??VOICES[who]??6,speed:(who==='spirit'?1.18:who==='narrator'?t.speed:1.05)*rate,lang},onLoad,i)).a);if(who!=='narrator')return a;const b=t.up?faster(a,t.up):a;return t.gap?tight(b,t.gap):b}
 // What can be done to your own recording, so it can sound different from you.
 export const EFFECTS={none:a=>a,rant:a=>tight(faster(a,1.2),.13),high:a=>faster(a,1.32),deep:a=>faster(a,.84)}
 let scene;export function openScene(){if(PHONE&&!scene)dispatchEvent(new Event('scene-opens'));return scene??=import('./engine/scene.js').catch(e=>{scene=null;throw Error('The 3D scene could not start. '+e.message)})}
@@ -109,7 +112,7 @@ export async function make(text,{on=()=>{},stopped=()=>false,own,volume,mine=[],
   // While the voices are made, the scenes get ready and can already be seen.
   let enough=false,show=null,again=false;const look=()=>{if(PHONE||show||slow())return;show=previews(text,(c,i,s,n)=>on('scene',i/n,c),()=>enough||stopped()).catch(()=>{})}
   const ear=setInterval(()=>{if(stopped())closeVoices()},150)
-  const hear=(s,i)=>speak(s.text,s.voice,d=>{if(i)return;look();on('load',d.t==='retry'?null:d.got/d.all,d.starting)},chars.find(c=>c.name===s.voice)?.sid,i,meta.voice,chars.find(c=>c.name===s.voice)?.voice,s.tone)
+  const hear=(s,i)=>speak(s.text,s.voice,d=>{if(i)return;look();on('load',d.t==='retry'?null:d.got/d.all,d.starting)},chars.find(c=>c.name===s.voice)?.sid,i,meta.voice,chars.find(c=>c.name===s.voice)?.voice,s.tone,lines.lang)
   // The voice can fail to start when memory is short. It gets one more chance in a fresh, smaller helper.
   const say=async(s,i)=>{clips.set(s,await hear(s,i).catch(e=>{if(i||again||e instanceof Stopped||/download|too old/.test(e.message))throw e;again=true;lean=true;crew[0]?.lose(new Stopped());return hear(s,i)}));on('voice',clips.size/talk.length)}
   const run=async i=>{while(todo.length){check();const s=todo.shift();try{await say(s,i)}catch(e){if(!i)throw e;todo.unshift(s);return}}}

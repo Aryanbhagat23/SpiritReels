@@ -1,0 +1,15 @@
+// Stories in other languages. Needs playwright: node test/langs.mjs
+import {createRequire} from 'node:module';import {serve} from './serve.mjs';import {readStory,direct,words} from '../engine/director.js';import {LANGS,EXAMPLES,langOf} from '../lang.js';const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT||'playwright')
+let bad=0;const ok=(n,x)=>{console.log(x?'ok  ':'FAIL',n);if(!x)bad++}
+for(const l in EXAMPLES){const r=readStory(EXAMPLES[l]),s=direct(r.lines,r.chars);ok(l+': every line is a scene',r.lines.lang===l&&s.length===8&&s.filter(x=>x.text).length===7&&s[1].voice==='girl'&&s[7].voice==='spirit')}
+{const r=readStory('title: x\n---\nमेरा भाई गायब हो गया। वह कहाँ है?\nमाँ ने कहा, "रुको!"');ok('Hindi is noticed without a language line',r.lines.lang==='hi'&&direct(r.lines,r.chars).length===3)}
+ok('language names work',langOf('Hindi')==='hi'&&langOf('español')==='es'&&langOf('')==='en');let e;try{langOf('klingon')}catch(x){e=x.message}ok('an unknown language is explained',/Unknown language/.test(e))
+ok('no lonely last word',words('एक लाल दरवाज़ा आता है।').at(-1)!=='है।')
+const s=await serve(0),b=await chromium.launch({executablePath:process.env.CHROME}),c=await b.newContext({viewport:{width:390,height:844},permissions:['clipboard-read','clipboard-write']}),p=await c.newPage();p.setDefaultTimeout(40000);p.on('pageerror',x=>ok('page error: '+x.message,false));p.on('dialog',d=>d.accept());await p.addInitScript(()=>localStorage.setItem('spiritreel.subscribe',Date.now()));await p.goto(`http://127.0.0.1:${s.address().port}/`);await p.waitForFunction(()=>window.pageReady)
+const v=()=>p.inputValue('#lang'),copied=async()=>{await p.click('#ask');await p.waitForFunction(()=>document.getElementById('ask').textContent==='Copied');const t=await p.evaluate(()=>navigator.clipboard.readText());await p.waitForFunction(()=>document.getElementById('ask').textContent!=='Copied');return t}
+ok('it starts in English, with no note',await v()==='en'&&await p.isHidden('#langbox'));ok('the English prompt is as before',!/Language:/.test(await copied()))
+await p.selectOption('#lang','es');ok('the note comes',/does not translate/.test(await p.textContent('#langnote')));ok('the prompt asks for Spanish',/told in Spanish\./.test(await copied()))
+await p.click('#langexample');ok('the example is in the box',/puerta/.test(await p.inputValue('#story'))&&await v()==='es');await p.waitForTimeout(700);await p.reload();await p.waitForFunction(()=>window.pageReady);ok('the language is remembered',await v()==='es'&&await p.isVisible('#langbox'))
+const heard=p.waitForResponse(/voices\/es-classic\.mp3/);await p.click('#hearteller');ok('Listen speaks Spanish',(await heard).ok())
+await p.selectOption('#lang','en');await p.fill('#story','मेरा भाई गायब हो गया।');ok('typing Hindi letters picks Hindi',await v()==='hi');ok('nothing is too wide',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await p.selectOption('#starter','0');await p.waitForFunction(()=>document.getElementById('lang').value==='en');ok('an English story goes back to English',true)
+console.log(bad?bad+' problems':'all good');process.exit(bad?1:0)

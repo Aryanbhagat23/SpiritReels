@@ -61,6 +61,7 @@ The same file has the address and code of the visitor counter ([GoatCounter](htt
 
 - Chrome or Edge on Windows or Mac works best. A graphics card makes it much faster.
 - The first video downloads about 63 MB for the voice, which the browser keeps. It starts while the visitor writes, but not on mobile data or with data saver on.
+- Stories can also be in Hindi, Spanish, French, Italian and Portuguese: choose the language on the page, or write `language: hindi` above the `---`. Their voices are one more download of about 75 MB. Words in the brackets stay in English.
 - Turn on each platform's AI label when it applies. The voices are computer-made.
 
 ## Update line
