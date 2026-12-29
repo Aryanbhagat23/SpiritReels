@@ -41,6 +41,7 @@ export function readStory(text){
 const has=(s,...w)=>w.some(x=>new RegExp('\\b('+x+')\\b','i').test(s))
 function tags(l){const o={};const m=l.match(/^\[([^\]]*)\]\s*/);if(m)for(const p of m[1].split(/\s+/)){const i=p.indexOf('=');if(i>0)o[p.slice(0,i).toLowerCase()]=p.slice(i+1).toLowerCase()}return [o,m?l.slice(m[0].length):l]}
 function guess(s,st){
+  const was=st.place
   if(has(s,'street','house','houses','outside','road','rain'))st.place='street'
   if(has(s,'bell','mayor','whole town','square'))st.place='plaza'
   if(has(s,'gate','guard','king','army','bridge'))st.place='gate'
@@ -60,8 +61,10 @@ function guess(s,st){
   if(has(s,'battlefield','war camp'))st.place='camp'
   if(has(s,'volcano','lava'))st.place='volcano'
   if(has(s,'on the moon','in space'))st.place='moon'
-  if(has(s,'night','midnight','dark','sleep'))st.time='night'
-  if(has(s,'morning','breakfast','noon','school'))st.time='day'}
+  if(has(s,'night','midnight','tonight','dark','sleep'))st.time='night'
+  if(has(s,'morning','breakfast','noon'))st.time='day'
+  // School is in the day, unless the story says that it is night there.
+  else if(has(s,'school')&&was!=='school'&&!has(s,'night','midnight','tonight','dark'))st.time='day'}
 const KIN=[['mum','mum|mom|mother'],['dad','dad|father'],['brother','brother'],['girl','girl|sister|maya'],['rex','rex|bully|rival'],['mayor','mayor'],['guard','guard|old man']]
 function people(s,own=[]){const w=own.filter(k=>has(s,k));for(const [k,r] of KIN)if(has(s,r))w.push(k)
   if(has(s,'I','me','my','we','our')||!w.length)w.unshift('leo');return w.slice(0,3)}

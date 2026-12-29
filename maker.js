@@ -42,7 +42,8 @@ const plain=async(text,who,onLoad,sid,i,teller,kind,rate=1,lang)=>{const c=CHANG
 export const EFFECTS={none:a=>a,rant:a=>tight(faster(a,1.2),.13),high:a=>faster(a,1.32),deep:a=>faster(a,.84)}
 let scene;export function openScene(){if(PHONE&&!scene)dispatchEvent(new Event('scene-opens'));return scene??=import('./engine/scene.js').catch(e=>{scene=null;throw Error('The 3D scene could not start. '+e.message)})}
 // Gives every shot its start and end time. With no voices yet, times are estimated from the text.
-export function time(shots,meta,len,when){let t=.05;shots.forEach((s,i)=>{const d=s.text?len?.(i)??Math.max(.8,s.text.length/16):s.hold-.09;s.t0=i?t:0;s.t1=t+d+.09;s.caps=[];if(s.text){const ws=words(s.text),tot=ws.reduce((a,w)=>a+w.length+2,0);let c=t;s.caps=ws.map(x=>{const a=c;c+=d*(x.length+2)/tot;return {x,a,b:c}});const o=when?.(i,ws);if(o)s.caps.forEach((x,j)=>{x.a=t+d*o[j];x.b=t+d*(o[j+1]??1)});s.caps.at(-1).b=s.t1}t=s.t1})
+// The line "captions: off" gives a video without words on the picture.
+export function time(shots,meta,len,when){const bare=/^(off|no|none)$/i.test(meta?.captions||'');let t=.05;shots.forEach((s,i)=>{const d=s.text?len?.(i)??Math.max(.8,s.text.length/16):s.hold-.09;s.t0=i?t:0;s.t1=t+d+.09;s.caps=[];if(s.text){const ws=words(s.text),tot=ws.reduce((a,w)=>a+w.length+2,0);let c=t;s.caps=ws.map(x=>{const a=c;c+=d*(x.length+2)/tot;return {x,a,b:c}});const o=when?.(i,ws);if(o)s.caps.forEach((x,j)=>{x.a=t+d*o[j];x.b=t+d*(o[j+1]??1)});s.caps.at(-1).b=s.t1;if(bare)s.caps=[]}t=s.t1})
   if(meta)shots[0].meta={series:meta.series,part:meta.part,last:meta.last};shots.at(-1).t1=t+=meta?.series?1.7:.7;return t}
 // One 3D scene draws everything, so the pictures wait for each other.
 let queue=Promise.resolve();const turn=f=>{const p=queue.then(f);queue=p.catch(()=>{});return p}

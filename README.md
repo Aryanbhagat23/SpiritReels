@@ -43,6 +43,8 @@ Plain sentences work on their own. Square brackets let you direct a line: `place
 
 Choose who tells the story under **Storyteller voice**: Classic, Fast rant, Fast rant girl, or Deep and slow. In a story file this is a line like `voice: rant` above the `---`.
 
+Take the tick away from **Show captions in the video** (or write `captions: off` above the `---`) to get a video without words on the picture. **Clear the story** empties the box, and **Undo** brings it back. `node test/small.mjs` checks both.
+
 Or choose **My own voice** and read the story yourself, one line at a time. You can also add one voice file with a short pause after every line, and SpiritReels cuts it into lines. Lines that you skip use the computer voice. The recordings are kept in your own browser and never sent anywhere. The code is in `record.js` and `myvoice.js`, and `node test/myvoice.mjs record` checks it.
 
 The **character maker** (`studio.js`, drawn by `engine/stand.js`) lets people tap to design a person, see every move and choose a voice. It writes a `character:` line for them. With `as=leo` that person takes Leo's part in the whole story.
