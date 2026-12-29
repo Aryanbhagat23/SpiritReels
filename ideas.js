@@ -1,7 +1,38 @@
 // Story ideas that fit together: a rule for the town, a hero, a problem and a twist. {h} is the hero. Everything here is written for this site.
-export const HEROES=[['leo','Leo, a normal boy'],['girl','Maya, his clever friend'],['brother','The little brother'],['rex','Rex, the school bully'],['ren','Ren, the new student'],['yumi','Yumi, who trains every day'],['shin','Shin, a young ninja']]
+export const HEROES=[['leo','Leo, a normal boy'],['girl','Maya, his clever friend'],['brother','The little brother'],['rex','Rex, the school bully'],['ren','Ren, the new student'],['yumi','Yumi, who trains every day'],['shin','Shin, a young ninja'],['rowan','Rowan, a young knight'],['tobin','Tobin, a poor village boy']]
 const w=(title,rule,open,problems,twists)=>({title,rule,open,problems,twists})
 export const WORLDS=[
+w('The Princess and the Man With No Crown','A princess may only marry a crown',
+ `[place=village time=day who={h} do=walk mood=neutral back=many cam=low] In our kingdom, a princess may only marry a crown.
+[place=garden time=day who={h},elara do=stand,wave mood=shock,happy item=rose:red@{h} cam=wide] And I had nothing but one red rose.
+[place=garden time=day who=elara,{h} do=laugh,shrug mood=happy,happy says=elara tone=happy show=all] "It is the best gift I ever got."`,
+ [['The king says no',`[place=castle time=day who=aldric,{h} do=point,kneel mood=angry,sad back=many backdo=shock says=aldric tone=shout show=all] "You are nobody!"
+[place=castle time=day who=aldric,{h} do=stand,sad mood=angry,sad back=many cam=wide] The king said she would marry in three days.
+[place=balcony time=night who=elara do=cry mood=sad says=elara tone=crying cam=close] "Please do not forget me."`],
+  ['Sent to the war',`[place=palace time=dusk who=aldric,{h} do=point,bow mood=angry,sad item=horse cam=wide] The king found out, and he sent me to the war.
+[place=camp time=storm who={h} do=run mood=angry fx=rain item=spear@{h} back=many backdo=run cam=side] Nobody ever came home from there.
+[place=camp time=night who={h} do=sit mood=sad item=letter@{h} cam=push] Every night, I wrote her a letter.`]],
+ [['He lets her go',`[place=chapel time=day who=elara,cedric do=stand,stand mood=sad,happy back=crowd cam=wide] I came back on her wedding day.
+[place=chapel time=day who=elara,{h} do=cry,stand mood=sad,sad says={h} tone=whisper show=all] "Be happy. That is all I wanted."
+[place=village time=dusk who={h} do=walk mood=sad item=rose:red@{h} fx=petals,calm cam=behind] And I walked home with one red rose.`],
+  ['The letters',`[place=balcony time=night who=elara do=stand mood=sad item=letter@elara cam=push] She got every letter. The king never told me.
+[place=chapel time=day who=elara do=raise mood=angry fx=drop back=crowd backdo=shock says=elara tone=shout cam=low] "I will not marry a crown!"
+[place=village time=dusk who=elara,{h} do=run,shock mood=happy,happy fx=petals cam=push] She came to the village without one.`]]),
+w('Every Kiss Costs One Memory','Every kiss takes one memory',
+ `[place=village time=dusk who={h} do=stand mood=neutral back=few cam=wide] In this kingdom, every kiss takes one memory.
+[place=garden time=night who={h},elara do=stand,wave mood=happy,happy fx=petals cam=push] So I only ever held her hand.`,
+ [['Her last wish',`[place=balcony time=night who=elara,{h} do=stand,shock mood=sad,shock says=elara tone=whisper show=all] "Tomorrow I must marry a prince."
+[place=balcony time=night who=elara do=stand mood=sad says=elara tone=calm cam=close] "Kiss me once. Then only one of us will hurt."
+[place=balcony time=night who={h} do=think mood=sad cam=close] I knew which memory it would take.`],
+  ['She forgot me',`[place=palace time=day who={h},elara do=wave,shrug mood=happy,neutral back=few cam=wide] The next morning, she looked at me like a stranger.
+[place=palace time=day who=elara do=think mood=neutral says=elara cam=close] "Sorry. Do I know you?"
+[place=palace time=day who={h} do=bow mood=sad says={h} tone=calm cam=close] "No, princess. I only guard the door."`]],
+ [['The rose',`[place=chapel time=day who=elara,cedric do=stand,stand mood=neutral,happy back=crowd cam=wide] She married him, and she smiled the whole day.
+[place=garden time=dusk who=elara do=think mood=sad item=rose:red@elara cam=push] But every morning, she finds a red rose.
+[place=garden time=dusk who=elara do=cry mood=sad fx=petals says=elara tone=crying cam=close] "Why does this make me cry?"`],
+  ['It was him',`[place=village time=night who={h} do=sit mood=sad cam=wide] Years later, an old letter fell out of my coat.
+[place=village time=night who={h} do=shock mood=shock item=letter@{h} fx=calm cam=close] It was in my own handwriting.
+[place=village time=night who={h} do=stand mood=sad fx=drop tone=whisper cam=eyes] "You kissed her too. Do not look for her."`]]),
 w('Every Lie Makes You Smaller','Every lie makes you smaller',
  `[place=street time=day who={h} do=walk mood=neutral back=many cam=low] In this town, every lie makes you smaller.
 [place=school time=day who={h},rex do=stand,laugh mood=neutral,happy back=few cam=push] Rex lied about his homework. Now he needs a tiny chair.`,

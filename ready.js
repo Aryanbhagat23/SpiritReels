@@ -1,4 +1,4 @@
-// People who are ready to use. Everyone is our own design. media/ready.jpg has their pictures in this order (node test/ready.mjs draws it).
+// People who are ready to use. Everyone is our own design. media/ready2.jpg has their pictures in this order (node test/ready.mjs draws it).
 export const READY=[
 ['Gods',[
  'sola skin=tan hair=yellow tips=orange style=flame eyes=orange wear=divine top=white legs=white shoes=yellow accent=yellow extra=sunring,marks,shine voice=god',
@@ -24,8 +24,18 @@ export const READY=[
  'otto skin=peach hair=white style=short eyes=blue wear=plaid top=green legs=brown extra=beard,glasses voice=grandpa',
  'ada skin=dark hair=grey style=bun eyes=brown wear=blouse top=purple legs=black extra=glasses,lashes voice=grandma',
  'cole skin=dark hair=black style=short eyes=brown wear=police top=blue legs=navy hat=police voice=man',
- 'basil skin=peach hair=brown style=short eyes=green wear=plain top=white legs=grey hat=chef extra=smirk size=big voice=man']]]
+ 'basil skin=peach hair=brown style=short eyes=green wear=plain top=white legs=grey hat=chef extra=smirk size=big voice=man']],
+['Old kingdom',[
+ 'aldric skin=peach hair=grey style=long eyes=blue wear=royal top=red legs=brown shoes=brown accent=yellow hat=regal extra=beard,cape,fur size=big voice=old',
+ 'maren skin=light hair=brown style=bun eyes=green wear=gown top=purple legs=white accent=yellow hat=regal extra=lashes,fur voice=grandma',
+ 'elara skin=light hair=blond style=flow eyes=blue wear=gown top=pink legs=white accent=yellow hat=tiara extra=lashes,blush voice=girl',
+ 'rowan skin=tan hair=brown style=messy eyes=brown wear=knight top=blue legs=grey shoes=grey accent=white extra=cape voice=boy',
+ 'tobin skin=peach hair=brown style=messy eyes=green wear=tunic top=brown legs=grey shoes=brown accent=green extra=freckles voice=boy',
+ 'bess skin=brown hair=black style=pony eyes=brown wear=maiden top=green legs=brown shoes=brown accent=yellow extra=lashes,blush voice=woman',
+ 'cedric skin=light hair=black style=long eyes=purple wear=royal top=black legs=black accent=purple hat=feather extra=smirk,cape,fur voice=villain',
+ 'bram skin=dark hair=black style=short eyes=brown wear=knight top=red legs=grey shoes=grey accent=yellow hat=knight size=big voice=tough']]]
 export const ALL=READY.flatMap(([,l])=>l)
 export const nameOf=l=>l.split(' ')[0]
-// the place of a picture in media/ready.jpg
-export const picOf=i=>`${i%8*100/7}% ${Math.floor(i/8)*50}%`
+// the place of a picture in media/ready2.jpg, eight in a row
+export const ROWS=Math.ceil(ALL.length/8)
+export const picOf=i=>`${i%8*100/7}% ${Math.floor(i/8)*100/(ROWS-1)}%`

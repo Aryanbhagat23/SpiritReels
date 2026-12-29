@@ -1,6 +1,7 @@
 // The update line at the top of the page. Only the big new things, newest first. Small fixes do not belong here.
 // date (year-month-day), a short title, one short sentence, and where a tap goes.
 export const NEWS=[
+  {date:'2026-12-29',title:'Knights, castles and love stories',text:'An old kingdom: 6 new places, 8 new characters, old clothes, a horse, a spear and a ring.',go:'#make'},
   {date:'2026-12-28',title:'Build your story with scene cards',text:'Tap to choose the place, the words and the camera. Control every person, not only the hero.',go:'#make'},
   {date:'2026-12-28',title:'Make a thumbnail',text:'Pick a character, a face and a place, add big words, and download it for YouTube or Shorts.',go:'#thumb'},
   {date:'2026-12-28',title:'Gods, new voices and feelings',text:'22 ready-made characters, 9 new voices, and voices that whisper, cry or shout.',go:'#studio'},

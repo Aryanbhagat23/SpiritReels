@@ -1,0 +1,19 @@
+title: The Knight Who Said Goodbye
+character: rowan skin=tan hair=brown style=messy eyes=brown wear=knight top=blue legs=grey shoes=grey accent=white extra=cape voice=boy
+character: elara skin=light hair=blond style=flow eyes=blue wear=gown top=pink legs=white accent=yellow hat=tiara extra=lashes,blush voice=girl
+character: aldric skin=peach hair=grey style=long eyes=blue wear=royal top=red legs=brown shoes=brown accent=yellow hat=regal extra=beard,cape,fur size=big voice=old
+character: cedric skin=light hair=black style=long eyes=purple wear=royal top=black legs=black accent=purple hat=feather extra=smirk,cape,fur voice=villain
+---
+[place=palace time=day who=rowan do=stand mood=neutral item=spear@rowan fx=none cam=wide] In our kingdom, a knight may die for the princess. But he may never love her.
+[place=garden time=day who=rowan,elara do=bow,wave mood=happy,happy item=rose:red@rowan fx=none cam=push] I was her knight. Every morning, I brought her one red rose.
+[place=balcony time=night who=elara,rowan do=stand,stand mood=sad,neutral fx=none says=elara show=all tone=calm] "If I had no crown, would you still stay?"
+[place=balcony time=night who=rowan do=stand mood=sad fx=calm says=rowan tone=whisper cam=close] "I never saw the crown."
+[place=castle time=day who=aldric,elara,cedric do=point,shock,bow mood=angry,shock,happy back=many fx=none cam=wide] Then the king promised her to Prince Cedric.
+[place=castle time=day who=aldric do=point mood=angry fx=drop says=aldric tone=shout cam=low] "She will marry a prince. Not a soldier!"
+[place=camp time=storm who=rowan do=run mood=angry item=sword:blue@rowan back=many backdo=run fx=rain,lightning cam=side] And he sent me to a war that nobody comes back from.
+[place=camp time=night who=rowan do=sit mood=sad item=letter@rowan back=few backdo=sit fx=none cam=push] For one hundred nights, I wrote her a letter.
+[place=chapel time=day who=elara,cedric do=stand,stand mood=sad,happy back=crowd fx=none cam=wide] I came home on her wedding day.
+[place=chapel time=day who=elara,rowan do=cry,stand mood=sad,sad fx=calm says=elara show=all tone=crying] "You are late."
+[place=chapel time=day who=rowan do=stand mood=sad fx=none says=rowan tone=whisper cam=close] "I know. Be happy, princess."
+[place=village time=dusk who=rowan do=walk mood=sad item=horse@rowan fx=petals cam=wide] I left my sword at her door, and I walked away.
+[place=garden time=dusk who=elara do=stand mood=sad item=rose:red@elara fx=petals cam=push] She is the queen now. And every morning, there is still one red rose.

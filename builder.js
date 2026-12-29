@@ -1,5 +1,5 @@
 // Scene cards: every line of the story is a card. Tap to choose the place, the people, the words and the camera. The text box stays the real story.
-import {readStory,direct,PLACES,TIMES,CAST,CAMERAS,COLORS,SPOTS,LOOKS,BACKS,MOODS,TONES,PEOPLE} from './engine/director.js'
+import {readStory,direct,PLACES,placeSpot,TIMES,CAST,CAMERAS,COLORS,SPOTS,LOOKS,BACKS,MOODS,TONES,PEOPLE} from './engine/director.js'
 import {ITEM_NAMES,findItems} from './engine/items.js'
 import {COLOR_NAMES,MOST} from './engine/custom.js'
 import {ALL,READY,nameOf,picOf} from './ready.js'
@@ -33,7 +33,7 @@ export function setupBuilder({story,title,full,changed,busy,phone,picture,stage,
   let id=0;const sel=(label,val,opts,go,wide)=>{const s=el('select',{id:'cf'+(++id)});for(const o of opts){if(o.group){const g=el('optgroup',{label:o.group});for(const [v,t] of o.list)g.append(new Option(t,v));s.append(g)}else s.append(new Option(o[1],o[0]))}s.value=val;if(s.selectedIndex<0){s.append(new Option(cap(val),val));s.value=val}s.onchange=()=>go(s.value);return el('label',{className:wide?'wide':''},label,s)}
   const btn=(t,c,go,label)=>{const b=el('button',{type:'button',className:c,textContent:t,onclick:go});if(label)b.setAttribute('aria-label',label);return b}
   const MOVE=[...moves.map(([group,l])=>({group,list:l.map(a=>[a,moveName(a)])}))],COL=[['','Usual colour'],...Object.keys(COLOR_NAMES).map(c=>[c,cap(c)])]
-  const placePic=p=>{const i=PLACES.indexOf(p),e=el('i',{className:'cpic'});e.style.background=`#262e55 url(media/places.jpg) ${i%5*25}% ${Math.floor(i/5)*50}%/500% 300%`;return e}
+  const placePic=p=>{const q=placeSpot(p),e=el('i',{className:'cpic'});e.style.background=`#262e55 url(media/places2.jpg) ${q.at}/${q.size}`;return e}
   const mini=m=>{const c=pics.get(m.line);if(!c)return placePic(m.s.place);const o=el('canvas',{className:'cpic',width:108,height:108});o.getContext('2d').drawImage(c,0,60,270,270,0,0,108,108);return o}
   const about=m=>{const P=people(m),q=talk(m);return [P.map(p=>who_(p.w)).join(', '),cap(m.s.place),q.by!=='narrator'&&q.by!=='mixed'?(q.by==='spirit'?'a voice from the sky speaks':who_(q.by)+' speaks'):''].filter(Boolean).join(', ')}
   function sum(i){const c=box.children[i],m=model[i];if(!c||!m)return;c.querySelector('.csay').textContent=talk(m).words||'(no words)';c.querySelector('.cabout').textContent=about(m)}
