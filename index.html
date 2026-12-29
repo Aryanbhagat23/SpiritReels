@@ -14,7 +14,7 @@
 
 
 <div class="sky"><section class="hero"><h1>Your characters. Your movie.</h1><p class="lead">Pick them, write a story, and get an animated video. Free.</p><p class="row"><a class="btn main" href="#make">Make my video</a><button class="btn" id="showexample" type="button">See an example</button></p></section></div>
-<dialog id="example" class="example" aria-label="Example video"><video class="phone" src="media/sample.mp4" poster="media/sample.jpg" preload="none" muted loop playsinline controls aria-label="Sample: a boy and his giant purple spirit fight a monster"></video><form method="dialog"><button class="btn">Close</button></form></dialog>
+<dialog id="example" class="example" aria-label="Example video"><video class="phone" data-src="media/knight.mp4" poster="media/knight.webp" preload="none" playsinline controls aria-label="Example: a story about a knight and a princess, made with SpiritReels"></video><form method="dialog"><button class="btn">Close</button></form></dialog>
 <section id="worlds"><h2>21 places to film in</h2><div id="worldpics" class="worldpics"></div><button class="btn" id="allworlds" type="button">See all 21 places</button></section>
 <section id="new"><h2>What’s new</h2><div id="newcards" class="newcards"></div></section>
 <section id="make"><h2>The studio</h2><div class="make panel"><div class="left">
@@ -61,10 +61,10 @@
 <div id="sminebox" hidden><h3>Your saved characters</h3><div id="smine" class="smine"></div></div></section>
 
 <section id="thumb" class="thumb"><h2>Make a thumbnail</h2>
-<p class="lead">Pick a character, a face and a place. Write a few big words. Drag anything to move it.</p>
-<div class="tgrid"><div class="tview"><div class="tbox"><p id="tempty">Your picture appears here.</p><canvas id="tcanvas" width="1280" height="720" hidden aria-label="Your thumbnail. Drag the people, the words or an arrow to move them."></canvas><span id="tload" class="tload" hidden>Drawing…</span></div>
-<div class="row tbar"><button class="btn main" id="tstart" type="button">Start the thumbnail maker</button></div><p id="tsay" class="small" role="status"></p></div>
-<div id="tedit" class="tedit" hidden><div class="row"><button class="btn main" id="tsave" type="button">Download the picture</button><button class="btn" id="trandom" type="button">Surprise me</button><button class="btn" id="tnew" type="button">Start again</button></div><div class="row"><select id="tscene" class="grow" aria-label="A scene of my story" hidden></select><button class="btn" id="tfrom" type="button">Start from a scene in my story</button></div><div id="tform" class="tform"></div></div></div></section>
+<p class="lead">Tap a ready-made one and change it, or start your own. Drag the words to move them.</p>
+<div class="tgrid"><div class="tview"><div class="tbox"><p id="tempty" hidden></p><canvas id="tcanvas" width="1280" height="720" hidden aria-label="Your thumbnail. Drag the people, the words or an arrow to move them."></canvas><span id="tload" class="tload" hidden>Drawing…</span></div>
+<div class="row tbar"><button class="btn main" id="tstart" type="button">Make my own</button></div><p id="tsay" class="small" role="status"></p></div>
+<div class="tside"><h3>Ready-made thumbnails</h3><div id="tideas" class="tideas"></div><div id="tedit" class="tedit" hidden><div class="row"><button class="btn main" id="tsave" type="button">Download the picture</button><button class="btn" id="trandom" type="button">Surprise me</button><button class="btn" id="tnew" type="button">Start again</button></div><div class="row"><select id="tscene" class="grow" aria-label="A scene of my story" hidden></select><button class="btn" id="tfrom" type="button">Start from a scene in my story</button></div><div id="tform" class="tform"></div></div></div></div></section>
 
 <section id="song" class="song" aria-label="Free song"><div class="songbox"><img src="media/moonfall.jpg" alt="" width="104" height="104"><button id="songplay" class="songplay" type="button" aria-label="Play Moonfall Aura"></button>
 <div class="songmid"><div class="songtext"><h2>Moonfall Aura (Slowed)</h2><p class="small">Free music for your videos, by Leozu.</p></div><div class="songline"><input id="songbar" type="range" min="0" max="1000" value="0" disabled aria-label="Place in the song"><span id="songtime" class="small">0:00</span></div></div>

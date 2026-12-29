@@ -225,7 +225,7 @@ studio=setupStudio({story:$('story'),changed(){store.set('mine',true);typed();pe
 builder=setupBuilder({story:$('story'),full,changed(){store.set('mine',true);typed()},busy:()=>busy,phone:PHONE,picture:maker.picture,stage:show,moves:MOVES,moveName,hit,saved:()=>store.get('mine'),load(k,v){if(k==='story'){setText(v);store.set('mine',false);store.set('draft',full());$('starter').selectedIndex=-1}else store.set(k,v)},note(t,bad){$('cnote').textContent=t;$('cnote').className='small'+(bad?' bad':'')}})
 if(store.get('cards'))builder.show(true,true)
 home=setupHome({story:$('story'),changed(){store.set('mine',true);typed();people()},busy:()=>busy,hit})
-thumb=setupThumb({busy:()=>busy,poster:maker.poster,hit,full,store});people()
+thumb=setupThumb({busy:()=>busy,poster:maker.poster,hit,full,store,phone:PHONE});people()
 {let a;const b=$('hearteller'),t=$('teller'),f=()=>b.hidden=t.value==='mine';t.addEventListener('change',f);f();b.onclick=()=>{a?.pause();a=new Audio($('lang').value!=='en'?`media/voices/${$('lang').value}-${t.value}.mp3`:`media/voices/${/^(classic|rant|girl|deep|woman)$/.test(t.value)?'t-':''}${t.value}.mp3`);a.play().catch(()=>say('The example could not be played. Try again.',true))}}
 // ---- the language of the story
 {const L=$('lang');let was=L.value;langs=()=>{const l=L.value,n=LANGS[l];$('langbox').hidden=l==='en';$('langnote').textContent=l==='en'?'':`Write the words of your story in ${n}. This page does not translate. Words in [square brackets] stay in English. Places, moves and objects come only from the brackets, or from the scene cards.`;$('langexample').textContent=`Use a ${n} example`.replace('a I','an I')
@@ -236,5 +236,5 @@ thumb=setupThumb({busy:()=>busy,poster:maker.poster,hit,full,store});people()
 // On GitHub Pages the source link points at the repository by itself.
 if(SOURCE)$('source').href=SOURCE;const gh=location.hostname.match(/^([\w-]+)\.github\.io$/);if(gh){const r=location.pathname.split('/')[1]||location.hostname;$('source').href=`https://github.com/${gh[1]}/${r}`}
 // the sample video only plays while it can be seen
-{const v=document.querySelector('video.phone');if(v)new IntersectionObserver(([e])=>{if(e.isIntersecting)v.play().catch(()=>{});else v.pause()},{threshold:.1}).observe(v)}
+
 window.pageReady=true

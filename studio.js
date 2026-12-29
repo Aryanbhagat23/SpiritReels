@@ -2,7 +2,7 @@
 import {readCharacter,COLOR_NAMES,SKINS,STYLES,WEARS,HATS,SIZES,VOICE_NAMES,EXTRAS,BADGES,PANTS,SLEEVES,MOST} from './engine/custom.js'
 import {CAST,readStory,direct} from './engine/director.js'
 import {hit} from './review.js'
-import {READY,nameOf,picOf} from './ready.js'
+import {READY,nameOf,picOf} from './ready.js';import {calm} from './engine/calm.js'
 const $=id=>document.getElementById(id),el=(t,o={},...k)=>{const e=document.createElement(t);for(const x in o)x in e&&x!=='list'?e[x]=o[x]:e.setAttribute(x,o[x]);e.append(...k);return e},cap=s=>s[0].toUpperCase()+s.slice(1)
 const read=k=>{try{return JSON.parse(localStorage.getItem('spiritreel.'+k))}catch{return null}},keep=(k,v)=>{try{localStorage.setItem('spiritreel.'+k,JSON.stringify(v));return true}catch{return false}}
 const NAMES={none:'None',pony:'Ponytail',twin:'Two tails',bob:'Short bob',plain:'Plain',sport:'Sports shirt',hero:'Hero suit',plaid:'Open plaid shirt',stripe:'Stripes',varsity:'Team jacket',top:'Top hat',police:'Police',lashes:'Eyelashes',ears:'Cat ears',mask:'Ninja mask',halo:'Halo',boy:'Boy',old:'Old man',tough:'Tough guy',little:'Little kid',grandpa:'Grandpa',grandma:'Grandma',goddess:'Goddess',divine:'Robe of a god',battle:'Battle armour',royal:'Royal coat',dragon:'Dragon armour',student:'Student',knight:'Knight',gown:'Ball gown',maiden:'Village dress',tunic:'Poor man’s shirt',regal:'Royal crown',hennin:'Pointed princess hat',feather:'Hat with a feather',straw:'Straw hat',fur:'White fur',laurel:'Leaf crown',helmet:'Helmet',flame:'Flame',flow:'Long and flowing',sunring:'Sun ring',orbs:'Thunder orbs',ribbon:'Floating ribbon',shoulders:'Shoulder armour',marks:'Face marks',thirdeye:'Third eye',shine:'Glowing eyes'},say=x=>NAMES[x]||cap(x)
@@ -24,7 +24,7 @@ export function setupStudio({story,changed,addMove,goPreview}){
   const note=(t,bad)=>{$('ssay').textContent=t;$('ssay').className='small'+(bad?' bad':'')}
   async function start(){if(stage||starting)return starting;$('sload').hidden=false;$('sload').textContent='Starting the 3D character…';starting=(async()=>{const m=await import('./engine/stand.js');stage=await m.stand($('scanvas'));$('sload').hidden=true;stage.show(look())})().catch(e=>{starting=null;$('sload').textContent='The 3D character could not start here. '+(e.message||'')});return starting}
   // A phone shows one 3D scene at a time. This one starts again when somebody comes back to it.
-  const watch=()=>new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){o.disconnect();start()}},{rootMargin:'200px'}).observe(box)
+  let near=false;const watch=()=>new IntersectionObserver(async(e,o)=>{near=e.at(-1).isIntersecting;if(!near)return;await calm(6e3);if(near&&!stage){o.disconnect();start()}},{rootMargin:'200px'}).observe(box)
   addEventListener('scene-opens',async()=>{await starting;if(!stage)return;stage.end();stage=starting=null;const old=$('scanvas');old.replaceWith(old.cloneNode(false));$('sload').hidden=false;$('sload').textContent='Tap anything below to see your character again.'})
   const has=x=>c.extra.split(',').includes(x)
   function set(k,v){c[k]=v;show();paint()}

@@ -34,5 +34,8 @@ export function setupHome({story,changed,busy,hit}){
   ALL.forEach((l,i)=>{const n=nameOf(l);const pic=el('i');pic.style.backgroundPosition=picOf(i);const b=el('button',{type:'button',className:'face',onclick:()=>pickStar(n)},pic,cap(n));faces.push([b,n]);$('pickfaces').append(b)})
   const order=[...TOP,...PLACES.filter(p=>!TOP.includes(p))];for(const p of order)for(const [box,far] of [['worldpics',true],['pickplaces',false]]){const b=el('button',{type:'button',className:'world',onclick:()=>pickPlace(p,far)},el('img',{loading:'lazy',decoding:'async',width:480,height:270,alt:'',src:`media/home/${p}.webp`}),el('span',{textContent:PLACE_NAMES[p]||cap(p)}));places.push([b,p]);$(box).append(b)}
   $('allworlds').onclick=()=>{$('worldpics').classList.add('all');$('allworlds').hidden=true}
-  const d=$('example'),v=d.querySelector('video');$('showexample').onclick=()=>{d.showModal();v.play().catch(()=>{});hit('see-example','Watched the example')};d.onclick=e=>{if(e.target===d)d.close()};d.addEventListener('close',()=>v.pause())
+  const d=$('example'),v=d.querySelector('video');let got=null;const play=()=>v.play().catch(()=>{v.muted=true;return v.play()}).catch(()=>{})
+  // Safari only plays a video from a server that can send it in pieces. Ours cannot, so there the whole file is loaded first.
+  const apple=/^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent)||/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1
+  $('showexample').onclick=async()=>{d.showModal();if(!v.src){if(!apple)v.src=v.dataset.src;else{got||=fetch(v.dataset.src).then(r=>{if(!r.ok)throw 0;return r.blob()});try{v.src=URL.createObjectURL(await got)}catch{got=null;v.src=v.dataset.src}}}if(d.open)play();hit('see-example','Watched the example')};d.onclick=e=>{if(e.target===d)d.close()};d.addEventListener('close',()=>v.pause())
   mark();return {mark}}

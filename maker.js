@@ -1,4 +1,5 @@
 // Story text in, finished MP4 out. Everything runs in this browser tab.
+import {calm} from './engine/calm.js'
 import {readStory,direct,words,VOICES} from './engine/director.js'
 import {captions} from './myvoice.js'
 import {online} from './online.js'
@@ -51,12 +52,13 @@ export function time(shots,meta,len,when){const bare=/^(off|no|none)$/i.test(met
 let queue=Promise.resolve();const turn=f=>{const p=queue.then(f);queue=p.catch(()=>{});return p}
 const small_=(c,w,h)=>{const o=document.createElement('canvas');o.width=w;o.height=h;const g=o.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,w,h);return o}
 // The picture of one line of the story. "still" can say no when something else needs the scene by then.
-export const picture=(text,li,still=()=>true)=>turn(async()=>{if(!still())return null;const {lines,chars}=readStory(text),shots=direct(lines,chars).filter(s=>s.li===li);if(!shots.length)return null;time(shots,null);await openScene();if(!still())return null;window.setStage(W,H);window.setShots(shots,chars);const s=shots[0];return small_(await window.frame(s.t0+(s.t1-s.t0)*.55),270,480)})
+export const picture=(text,li,still=()=>true)=>turn(async()=>{if(!still())return null;const {lines,chars}=readStory(text),shots=direct(lines,chars).filter(s=>s.li===li);if(!shots.length)return null;time(shots,null);await openScene();await calm();if(!still())return null;window.setStage(W,H);window.setShots(shots,chars);const s=shots[0];return small_(await window.frame(s.t0+(s.t1-s.t0)*.55),270,480)})
 // One free picture in any size, for thumbnails. "people" is the same picture with nothing behind the people.
+// a smaller size is drawn for trying things out on a phone
 export const poster=({shot,chars,w,h},still=()=>true)=>turn(async()=>{if(!still())return null;await openScene();if(!still())return null;window.setStage(w,h);window.setShots([{t0:0,t1:2,caps:[],text:'',quote:false,voice:'narrator',items:[],fx:[],...shot}],chars);const all=small_(await window.frame(shot.when??1.1),w,h),people=window.cutout();window.setStage(W,H);return {all,people}})
 export async function previews(text,onPicture,stopped=()=>false){
   const {meta,lines,chars}=readStory(text),shots=direct(lines,chars),len=time(shots,meta);await openScene();await queue;window.setStage(W,H);window.setShots(shots,chars)
-  for(const [i,s] of shots.entries()){if(stopped())throw new Stopped();const c=await window.frame(s.t0+(s.t1-s.t0)*.55),o=document.createElement('canvas');o.width=270;o.height=480;const g=o.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,270,480);onPicture(o,i,s,shots.length);await rest()}
+  for(const [i,s] of shots.entries()){if(stopped())throw new Stopped();await calm();const c=await window.frame(s.t0+(s.t1-s.t0)*.55),o=document.createElement('canvas');o.width=270;o.height=480;const g=o.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,270,480);onPicture(o,i,s,shots.length);await rest()}
   return {shots,len}}
 const ch=new MessageChannel(),q=[];ch.port1.onmessage=()=>q.shift()?.();const rest=()=>new Promise(r=>{q.push(r);ch.port2.postMessage(0)})
 const pick=async(E,list)=>{for(const c of list)try{const r=await E.isConfigSupported(c);if(r.supported)return c}catch{}return null}

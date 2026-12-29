@@ -1,0 +1,13 @@
+/* The same look as the front page: blue sky, white, navy boxes. The game itself keeps its dark colours. */
+:root{color-scheme:light;--bg:#fff;--panel:#fff;--line:#c9d6ea;--text:#14204a;--soft:#4d5878;--yellow:#e1264c;--purple:#1f6fd6;--bad:#b3202c}
+.stage{color-scheme:dark;--panel:#22306a;--line:#3d4d92;--text:#fff;--soft:#d6defa;--yellow:#ffe14a;--purple:#8ecbff;color:#fff}
+.btn{border-radius:14px}.btn.main{background:#e1264c;border-color:#e1264c;color:#fff}.btn.main:hover{background:#c51b3f}
+.top{background:#5cc4ff}.logo{font-size:1.4rem}nav{align-items:center}nav a:not(.btn){color:#14204a;font-size:16px;font-weight:600}nav a:not(.btn):hover{text-decoration:underline}nav a.btn{padding:8px 20px;color:#fff;font-size:16px}nav a.btn:hover{color:#fff}.tiny{display:none}
+.stage:not(.on){width:min(calc(100% - 2*clamp(12px,3vw,40px)),1360px);margin:0 auto;border-radius:28px;height:min(70vh,50vw)}main{background:linear-gradient(#5cc4ff,#bfeaff 380px,#fff 620px)}main{padding-top:8px}.stage:not(.on) .card h1{font-size:clamp(2.1rem,5vw,4.2rem)}
+h2{font-size:clamp(1.8rem,3.2vw,2.5rem)}legend{font:800 1.2rem/1.2 Poppins,system-ui,sans-serif}
+.faces button,.cards button,.chips button{border-color:transparent;background:#eef7ff}.faces button{border-radius:16px}.maker button[aria-pressed=true]{border-color:#e1264c;background:#ffe9ed}.maker .chips button[aria-pressed=true]{background:#e1264c;color:#fff}.maker fieldset button:hover{border-color:#8fb6dd}.maker fieldset button[aria-pressed=true]:hover{border-color:#e1264c}.cards b{color:var(--text)}
+.nums input{accent-color:#e1264c}::placeholder{color:#66708f}
+.ai{width:min(calc(100% - 2*clamp(12px,3vw,40px)),1360px);margin:16px auto 56px;padding:clamp(20px,3.5vw,44px);border-radius:28px;background:#14204a;color:#fff;color-scheme:dark;--panel:#22306a;--line:#3d4d92;--text:#fff;--soft:#c8d2f2;--yellow:#ffd23f;--bad:#ffb3ab}.ai .btn:not(.main){color:#fff}.ai ::placeholder{color:#aab6e0}
+.flinks{display:flex;flex-wrap:wrap;gap:8px 22px}footer a{color:#1b5bb5}.linkish{color:#1b5bb5}.review::backdrop{background:#0b1430b8}.rv-stars span[aria-hidden]{color:#c3cfe4}.rv-stars .on span[aria-hidden]{color:#f0a500}
+@media(max-width:860px){nav a:not(.btn){display:none}}
+@media(max-width:640px){nav a.btn:last-child{display:inline-flex}.big{display:none}.tiny{display:inline}.stage:not(.on){height:auto;min-height:68vh;border-radius:22px}.logo{font-size:1.15rem}nav a.btn{min-height:40px;font-size:14px;padding:8px 14px}}
