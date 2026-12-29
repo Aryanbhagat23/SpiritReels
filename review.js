@@ -29,6 +29,15 @@ function build(){box=document.createElement('dialog');box.className='review';box
 export function ask(why='Your rating and ideas decide what gets added next.'){if(!on)return Promise.resolve(true);if(!box)build();if(box.open)return Promise.resolve(false);box.querySelector('#rv-why').textContent=why;box.returnValue='';box.showModal();return new Promise(ok=>box.addEventListener('close',()=>ok(box.returnValue==='sent'),{once:true}))}
 // The first use is open to everyone. The second one needs a review, one time only.
 export const gate=async()=>!on||!get('used')||!!get('reviewed')||ask('You already used this once. Rate the site one time, and then you can keep using it.')
+// ---- "Send an idea": a box without stars. The idea arrives in the same list, on a line that starts with "idea:"
+let idea=null
+function buildIdea(){idea=document.createElement('dialog');idea.className='review';idea.setAttribute('aria-labelledby','id-t');idea.innerHTML=`<form><h2 id="id-t">What should we add?</h2><p>A character, a place, a voice, or something that is too hard to use. Every idea helps.</p><label class="rv-label" for="id-text">Your idea</label><textarea id="id-text" rows="4" maxlength="300" required placeholder="A pirate ship with a talking parrot"></textarea><p class="rv-small">Only the site owner reads this. Do not write your name or other private details.</p><p id="id-say" class="rv-word" role="status"></p><div class="rv-acts"><button class="btn" type="button" id="id-no">Close</button><button class="btn main" type="submit" id="id-ok">Send my idea</button></div></form>`
+ document.body.append(idea);const q=x=>idea.querySelector(x),say=t=>q('#id-say').textContent=t;q('#id-no').onclick=()=>idea.close()
+ q('form').onsubmit=e=>{e.preventDefault();const t=q('#id-text').value.replace(/\s+/g,' ').trim().slice(0,300);if(t.length<4)return say('Write a few words first.')
+  let sent=[];try{sent=JSON.parse(get('ideas')||'[]').filter(x=>Date.now()-x<864e5)}catch{}if(sent.length>=5)return say('You sent five ideas today. Thank you! Come back tomorrow.')
+  if(!ready())return say('It could not be sent. A blocker in your browser may stop it. Write your idea under a video on YouTube.')
+  hit('idea: '+t,'Idea');set('ideas',JSON.stringify([...sent,Date.now()]));q('#id-text').value='';say('Thank you! Your idea was sent.')}}
+for(const b of document.querySelectorAll('.sendidea')){b.hidden=!on;b.onclick=()=>{if(!idea)buildIdea();idea.querySelector('#id-say').textContent='';if(!idea.open)idea.showModal()}}
 // ---- Subscribe buttons, and a request before a video. After a press it stays away for one day
 const SUB=CHANNEL&&CHANNEL+'?sub_confirmation=1',pressed=()=>{set('subscribe',Date.now());hit('subscribe','Pressed Subscribe')}
 for(const a of document.querySelectorAll('.subscribe'))if(SUB){a.href=SUB;a.target='_blank';a.rel='noopener';a.hidden=false;a.addEventListener('click',pressed)}

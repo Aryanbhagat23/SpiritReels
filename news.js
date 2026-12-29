@@ -5,7 +5,6 @@ export const NEWS=[
   {date:'2026-12-29',pic:'media/home/languages.webp',title:'5 more languages',text:'Hindi, Spanish, French, Italian and Portuguese.',go:'#make'},
   {date:'2026-12-29',pic:'media/home/school.webp',title:'Captions on or off',text:'And school is really dark at night now.',go:'#caps'},
   {date:'2026-12-28',title:'Build your story with scene cards',text:'Tap to choose the place, the words and the camera. Control every person, not only the hero.',go:'#make'},
-  {date:'2026-12-28',title:'Make a thumbnail',text:'Tap one of 8 ready-made thumbnails, change the people and the words, and download it.',go:'#thumb'},
   {date:'2026-12-28',title:'Gods, new voices and feelings',text:'22 ready-made characters, 9 new voices, and voices that whisper, cry or shout.',go:'#studio'},
   {date:'2026-12-28',title:'Free music: Moonfall Aura',text:'A dark, slowed song. Listen, download it, or put it in your video.',go:'#song'},
   {date:'2026-12-28',title:'Objects in your story',text:'Write “I found a red sword” and he holds it. 12 objects, from a pizza to a car. A subscriber asked for this.',go:'#wordbox'},

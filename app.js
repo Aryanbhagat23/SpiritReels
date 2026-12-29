@@ -6,7 +6,6 @@ import {LANGS,EXAMPLES} from './lang.js'
 const {make,previews,canMake,warm=()=>{},early,setLight=()=>{},VOICE_MB=63,voiceMB=()=>VOICE_MB,closeVoices=()=>{},PHONE,readStory,direct,time,Stopped,whyNot=()=>'This browser cannot save videos. Open this page in Chrome.'}=maker
 import {setupStudio,MOVES,moveName} from './studio.js'
 import {setupBuilder} from './builder.js'
-import {setupThumb} from './thumb.js'
 import {COLOR_NAMES,SKINS,STYLES,WEARS,HATS,SIZES,VOICE_NAMES,EXTRAS,BADGES} from './engine/custom.js'
 import {setupHome} from './home.js';import {PLACES,placeSpot,TIMES,ACTIONS,CAMERAS,CAST,COLORS,SPOTS,LOOKS,BACKS,TONES} from './engine/director.js';import {ITEM_NAMES} from './engine/items.js'
 const $=id=>document.getElementById(id),store={get(k){try{return JSON.parse(localStorage.getItem('spiritreel.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('spiritreel.'+k,JSON.stringify(v))}catch{}}}
@@ -28,7 +27,7 @@ const setText=t=>{let m={meta:{},lines:[],chars:[]};try{m=readStory(t)}catch{};e
 let extra={};const one=x=>x.replace(/\s+/g,' ').trim()
 function full(){const m={...extra,title:one($('title').value),series:one($('series').value),part:$('series').value.trim()?($('part').value||'1'):'',music:$('tune').value==='dark'?'':$('tune').value,voice:$('teller').value==='classic'?'':$('teller').value,language:$('lang').value==='en'?'':$('lang').value,captions:$('caps').checked?'':'off'};return Object.entries(m).filter(([,v])=>v).map(([k,v])=>`${k}: ${v}`).join('\n')+'\n---\n'+$('story').value}
 function changed(){const t=$('story').value.trim();if(!t){$('count').textContent='';return}try{const {meta,lines,chars}=readStory(full());if(lines.lang!==$('lang').value){$('lang').value=lines.lang;langs?.()}const n=time(direct(lines,chars),meta);$('count').textContent=`About ${Math.round(n)} seconds`+(n>60?'. Shorter stories usually hold people better.':'')}catch(e){$('count').textContent=e.message}clearTimeout(rt);rt=setTimeout(()=>{mine?.refresh();people()},250)}
-var rt,mine,studio,whoBox,builder,thumb,home;let st;let langs;const typed=()=>{changed();clearTimeout(st);$('saved').textContent='';st=setTimeout(()=>{store.set('draft',full());$('saved').textContent='Saved in this browser'},500)}
+var rt,mine,studio,whoBox,builder,home;let st;let langs;const typed=()=>{changed();clearTimeout(st);$('saved').textContent='';st=setTimeout(()=>{store.set('draft',full());$('saved').textContent='Saved in this browser'},500)}
 // The last choice counts: "No music" takes away a music file that was picked before.
 $('tune').addEventListener('input',()=>{if($('tune').value==='none')$('music').value=''})
 for(const k of ['title','series','part','tune','teller','lang','story','caps'])$(k).addEventListener('input',typed)
@@ -212,7 +211,7 @@ const el2=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e}
 // an effect like "aura:blue@leo" goes to the first person of the line
 function forMe(x){if(!x.includes('@'))return x;const a=$('story'),t=a.value,s=t.lastIndexOf('\n',a.selectionStart-1)+1,m=t.slice(s).split('\n')[0].match(/\bwho=(\w+)/);return m?x.replace(/@\w+$/,'@'+m[1]):x}
 // your own characters also get a button under "Who"
-function people(){if(!whoBox)return;let c=[];try{c=readStory(full()).chars.filter(c=>!c.as)}catch{return}whoBox.querySelectorAll('.own').forEach(b=>b.remove());whoBox.prepend(...c.map(({name})=>{const b=el2('button',name);b.type='button';b.className='own';b.onclick=()=>{put('who',name);b.textContent='Added';setTimeout(()=>b.textContent=name,700)};return b}));studio?.roles();builder?.refresh();thumb?.people();home?.mark()}
+function people(){if(!whoBox)return;let c=[];try{c=readStory(full()).chars.filter(c=>!c.as)}catch{return}whoBox.querySelectorAll('.own').forEach(b=>b.remove());whoBox.prepend(...c.map(({name})=>{const b=el2('button',name);b.type='button';b.className='own';b.onclick=()=>{put('who',name);b.textContent='Added';setTimeout(()=>b.textContent=name,700)};return b}));studio?.roles();builder?.refresh();home?.mark()}
 // ---- word buttons: put a direction into the line under the cursor
 const GROUPS=[['Background','place',PLACES],['Time','time',TIMES],['Who','who',CAST],...MOVES.map(([n,l])=>['Moves: '+n.toLowerCase(),'do',l]),['Object','item',ITEMW],['Effect','fx',FXW],['Camera','cam',CAMERAS]]
 function put(k,v){const a=$('story'),t=a.value,own=/^\s*character\s*:/i;let c=a.selectionStart,s=t.lastIndexOf('\n',c-1)+1;while(own.test(t.slice(s))&&t.indexOf('\n',s)>=0)c=s=t.indexOf('\n',s)+1;const e=(t.indexOf('\n',c)+1||t.length+1)-1;let l=t.slice(s,e);const m=l.match(/^\[([^\]]*)\]\s*/);let p=m?m[1].split(/\s+/).filter(Boolean):[];const body=m?l.slice(m[0].length):l,i=p.findIndex(x=>x.startsWith(k+'=')),list=['who','do','fx','item'].includes(k)
@@ -221,11 +220,11 @@ function put(k,v){const a=$('story'),t=a.value,own=/^\s*character\s*:/i;let c=a.
 const nice=(k,x)=>k==='do'?moveName(x):x.replace(/[:@]/g,' ')
 for(const [n,k,v] of GROUPS){const d=document.createElement('div'),h=document.createElement('h3'),r=document.createElement('div');h.textContent=n;for(const x of v){const b=document.createElement('button');b.type='button';const t=el2('span',nice(k,x));if(k==='place'){const pic=el2('i',''),q=placeSpot(x);pic.style.backgroundSize=q.size;pic.style.backgroundPosition=q.at;b.className='pic';b.append(pic)}b.append(t);b.onclick=()=>{put(k,k==='fx'?forMe(x):x);t.textContent='Added';setTimeout(()=>t.textContent=nice(k,x),700)};r.append(b)}d.append(h,r);if(k==='who')whoBox=r;$('words').append(d)}
 studio=setupStudio({story:$('story'),changed(){store.set('mine',true);typed();people()},addMove(a){put('do',a)},goPreview(){$('look').scrollIntoView({behavior:'smooth',block:'center'});if(!busy)$('look').click()}})
-// ---- scene cards, ideas and thumbnails
+// ---- scene cards and ideas
 builder=setupBuilder({story:$('story'),full,changed(){store.set('mine',true);typed()},busy:()=>busy,phone:PHONE,picture:maker.picture,stage:show,moves:MOVES,moveName,hit,saved:()=>store.get('mine'),load(k,v){if(k==='story'){setText(v);store.set('mine',false);store.set('draft',full());$('starter').selectedIndex=-1}else store.set(k,v)},note(t,bad){$('cnote').textContent=t;$('cnote').className='small'+(bad?' bad':'')}})
 if(store.get('cards'))builder.show(true,true)
 home=setupHome({story:$('story'),changed(){store.set('mine',true);typed();people()},busy:()=>busy,hit})
-thumb=setupThumb({busy:()=>busy,poster:maker.poster,hit,full,store,phone:PHONE});people()
+people()
 {let a;const b=$('hearteller'),t=$('teller'),f=()=>b.hidden=t.value==='mine';t.addEventListener('change',f);f();b.onclick=()=>{a?.pause();a=new Audio($('lang').value!=='en'?`media/voices/${$('lang').value}-${t.value}.mp3`:`media/voices/${/^(classic|rant|girl|deep|woman)$/.test(t.value)?'t-':''}${t.value}.mp3`);a.play().catch(()=>say('The example could not be played. Try again.',true))}}
 // ---- the language of the story
 {const L=$('lang');let was=L.value;langs=()=>{const l=L.value,n=LANGS[l];$('langbox').hidden=l==='en';$('langnote').textContent=l==='en'?'':`Write the words of your story in ${n}. This page does not translate. Words in [square brackets] stay in English. Places, moves and objects come only from the brackets, or from the scene cards.`;$('langexample').textContent=`Use a ${n} example`.replace('a I','an I')
