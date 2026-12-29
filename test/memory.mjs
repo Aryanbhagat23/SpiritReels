@@ -14,4 +14,8 @@ await p.close();p=await c.newPage();p.on('pageerror',e=>ok('no error: '+e.messag
 ok('after a crash it says what happened',/ran out of memory/.test(await say()));ok('the story is still there',/found a sword/.test(await p.inputValue('#story')));ok('it uses less memory now',await light()===2)
 await p.evaluate(()=>document.getElementById('look').click());await seen();ok('preview works in the light mode',true);await open();ok('the message comes only once',!/out of memory/.test(await say())&&await light()===2)
 const v=await p.evaluate(async()=>{const m=await import('/maker.js'),n=await m.canMake();return n.v?.width});ok('and it saves 720 wide',v===720||v===undefined);if(v===undefined)console.log('     (no video maker in this test browser)')
+// The second time it must not end in the same place again.
+const die=async f=>{await p.evaluate(f=>{sessionStorage.setItem('spiritreel.busy',f)},f);await p.close();p=await c.newPage();p.on('pageerror',e=>ok('no error: '+e.message,false));await p.goto(u+'test/blank.html');await p.evaluate(f=>sessionStorage.setItem('spiritreel.busy',f),f);await open()}
+await die('video-voice');ok('the second time in the voice it offers a video without the voice',/without the voice/.test(await say())&&await p.isVisible('#skip')&&await p.evaluate(()=>!window.PLAIN));ok('the story is still there',/found a sword/.test(await p.inputValue('#story')))
+await die('video-drawing');ok('the second time in the drawing it draws in the simplest way',await p.evaluate(()=>window.PLAIN===true));await p.evaluate(()=>document.getElementById('look').click());await seen();ok('and that works',await p.locator('#strip canvas').count()===2)
 await b.close();s.close();console.log(bad?bad+' problems':'all good');process.exit(bad?1:0)

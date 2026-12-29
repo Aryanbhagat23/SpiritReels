@@ -3,7 +3,11 @@ import * as ort from './vendor/ort.wasm.min.mjs'
 import {phonemize} from './vendor/phonemizer.js'
 ort.env.wasm.wasmPaths=new URL('./vendor/',import.meta.url).href;ort.env.wasm.numThreads=self.crossOriginIsolated?Math.min(4,navigator.hardwareConcurrency||1):1
 // The voice: the packed size of each part and the place where it ends when unpacked. At the end are the speakers, as half-size numbers.
-const SIZES=[5677248,5232317,5070202,5419413,5218377,5117914,5318372,5495672,5173630,5263402,5257199,5166431],ENDS=[27787264,34603008,40894464,48234496,55574528,62390272,69730304,77594624,84410368,91750400,98041856,104977835],TOTAL=ENDS[11],SPEAKERS=[1,3,4,5,6,9,10],STYLE=511,DIM=256,VOICES=SPEAKERS.length*STYLE*DIM*2
+const GRAPH=144409,SIZES=[5677248,5232317,5070202,5419413,5218377,5117914,5318372,5495672,5173630,5263402,5257199,5166431],ENDS=[27787264,34603008,40894464,48234496,55574528,62390272,69730304,77594624,84410368,91750400,98041856,104977835],TOTAL=ENDS[11],SPEAKERS=[1,3,4,5,6,9,10],STYLE=511,DIM=256,VOICES=SPEAKERS.length*STYLE*DIM*2
+// Gives memory back at once, without waiting for the browser to tidy up.
+const drop=b=>{try{b.transfer(0)}catch{}}
+// On phones the voice is loaded in a way that needs less memory.
+let small=false
 const url=f=>new URL('./voice/'+f,import.meta.url).href,pause=ms=>new Promise(r=>setTimeout(r,ms)),name=(i,n='small')=>`${n}${String(i).padStart(2,'0')}.z`
 const box=n=>caches.open(n).catch(()=>null)
 // Downloads one file. When the connection drops or stalls, it goes on from the same place.
@@ -20,11 +24,11 @@ const seen=SIZES.map(()=>0),sum=SIZES.reduce((a,b)=>a+b,0)
 async function parts(all){
   const c=await box('spiritreel-voice-3'),todo=SIZES.map((_,i)=>i),tell=(i,n)=>{seen[i]=n;postMessage({t:'load',got:seen.reduce((a,b)=>a+b,0),all:sum})}
   const one=async()=>{while(todo.length){const i=todo.shift(),f=name(i),place=all?.subarray(ENDS[i-1]||0,ENDS[i]);let hit=await c?.match(url(f)).catch(()=>null)
-    if(hit){if(!all){tell(i,SIZES[i]);continue}try{await unpack(await hit.arrayBuffer(),place);tell(i,SIZES[i]);continue}catch{await c.delete(url(f)).catch(()=>{})}}
+    if(hit){if(!all){tell(i,SIZES[i]);continue}try{const z=await hit.arrayBuffer();await unpack(z,place);drop(z);tell(i,SIZES[i]);continue}catch{await c.delete(url(f)).catch(()=>{})}}
     if(!all&&!c)return
     let z=await get(f,SIZES[i],n=>tell(i,n));if(all)try{await unpack(z,place)}catch{z=await get(f,SIZES[i],n=>tell(i,n));await unpack(z,place)}
-    try{await c?.put(url(f),new Response(z))}catch{}}}
-  await Promise.all([one(),one(),one(),one()])}
+    try{await c?.put(url(f),new Response(z))}catch{}drop(z.buffer)}}
+  await Promise.all((small&&all?[1]:[1,2,3,4]).map(one))}
 // People who already have the voice in an older, bigger form need no new download. Gives nothing when it is not all there.
 const FIRST=['model.0','model.1','model.2','model.3','voices.bin'],WHOLE=139942881,BIG=5755904,STEP=Math.ceil(WHOLE/12)
 async function older(use){
@@ -39,14 +43,18 @@ async function newest(){
   // Each part goes straight to its place, so the voice is in memory only once.
   const all=new Uint8Array(TOTAL);await parts(all);const v=new Uint16Array(all.slice(TOTAL-VOICES).buffer)
   return {model:all.subarray(0,TOTAL-VOICES),speaker:(sid,row)=>{const at=(Math.max(0,SPEAKERS.indexOf(sid))*STYLE+row)*DIM;return Float32Array.from(v.subarray(at,at+DIM),half)}}}
+// graph.z is the plan of the voice without its numbers. The numbers are read from the download itself, so they are in memory once and not three times.
+async function graph(){const c=await box('spiritreel-voice-plan'),u=url('graph.z'),hit=await c?.match(u).catch(()=>null);if(hit)return hit.arrayBuffer();const z=await get('graph.z',GRAPH,()=>{});await c?.put(u,new Response(z)).catch(()=>{});return z}
 let ready
 async function load(){
   if(typeof DecompressionStream==='undefined')throw Error('This browser is too old for the voice. Update it, or use Chrome or Edge.')
-  const tok=fetch(url('tokens.txt')).then(r=>{if(!r.ok)throw 0;return r.text()}).catch(async()=>new TextDecoder().decode(await get('tokens.txt',1078,()=>{})));tok.catch(()=>{});const {model,speaker}=await older(true)||await newest()
+  const tok=fetch(url('tokens.txt')).then(r=>{if(!r.ok)throw 0;return r.text()}).catch(async()=>new TextDecoder().decode(await get('tokens.txt',1078,()=>{})));tok.catch(()=>{});const old=await older(true),{model,speaker}=old||await newest()
   const ids={};for(const l of (await tok).split('\n')){const m=l.match(/^(.) (\d+)\s*$/u);if(m)ids[m[1]]=+m[2]}
   postMessage({t:'load',got:1,all:1,starting:true})
   // The setting unpacks the small numbers once at the start. Without it that happens again for every sentence.
-  return {s:await ort.InferenceSession.create(model,{executionProviders:['wasm'],extra:{session:{disable_quant_qdq:'1'}}}),ids,speaker}}
+  const go={executionProviders:['wasm'],...(small?{enableCpuMemArena:false,enableMemPattern:false}:{}),extra:{session:{disable_quant_qdq:'1',...(small?{disable_prepacking:'1'}:{})}}}
+  const plan=old?null:await graph().then(async z=>new Uint8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())).catch(()=>null)
+  const s=await (plan?ort.InferenceSession.create(plan,{...go,externalData:[{path:'w',data:model}]}):ort.InferenceSession.create(model,go));drop(model.buffer);return {s,ids,speaker}}
 async function sounds(text,british){
   const o=[];for(const part of text.replace(/[‘’]/g,"'").replace(/…/g,'...').split(/([,.!?;:]+)/)){if(!part)continue;if(/^[,.!?;:]+$/.test(part)){o.push(part[0]+' ');continue}
     if(/\w/.test(part))o.push((await phonemize(part.trim(),british?'en':'en-us')).join(' '))}
@@ -58,4 +66,4 @@ async function say({text,sid,speed}){
   f[s.inputNames[1]]=new ort.Tensor('float32',speaker(sid,Math.min(k.length,STYLE-1)),[1,DIM]);f[s.inputNames[2]]=new ort.Tensor('float32',[speed],[1])
   const r=await s.run(f);return {ph,a:Float32Array.from(r[s.outputNames[0]].data)}}
 let chain=Promise.resolve()
-onmessage=e=>{const {id,...q}=e.data;chain=chain.then(async()=>{try{if(q.lean&&!ready)ort.env.wasm.numThreads=1;if(q.early){if(!await older(false))await parts();postMessage({id,t:'done'});return}if(q.warm){ready??=load();await ready;postMessage({id,t:'done'});return}const {a,ph}=await say(q);postMessage({id,t:'done',a,ph},[a.buffer])}catch(x){ready=null;postMessage({id,t:'error',error:String(x?.message||x)})}})}
+onmessage=e=>{const {id,...q}=e.data;chain=chain.then(async()=>{try{if(!ready){small=!!(q.small||q.lean);if(q.lean)ort.env.wasm.numThreads=1}if(q.early){if(!await older(false)){await graph().catch(()=>{});await parts()}postMessage({id,t:'done'});return}if(q.warm){ready??=load();await ready;postMessage({id,t:'done'});return}const {a,ph}=await say(q);postMessage({id,t:'done',a,ph},[a.buffer])}catch(x){ready=null;postMessage({id,t:'error',error:String(x?.message||x)})}})}

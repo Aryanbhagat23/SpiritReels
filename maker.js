@@ -16,7 +16,7 @@ function hire(i){const w=new Worker(new URL('./voice.worker.js',import.meta.url)
   const lose=m=>{if(crew[i]===me)crew[i]=null;w.terminate();for(const j of me.jobs.values())j.no(m);me.jobs.clear()};me.lose=lose
   w.onerror=e=>lose(Error('The voice could not start. '+(e.message||'Reload the page and try again.')))
   w.onmessage=e=>{const d=e.data;if(d.t==='load'||d.t==='retry'){for(const j of me.jobs.values())j.onLoad?.(d);return}const j=me.jobs.get(d.id);me.jobs.delete(d.id);d.t==='error'?j?.no(Error(d.error)):j?.ok(d)};return me}
-const voice=(q,onLoad,i=0)=>new Promise((ok,no)=>{const id=++seq,me=crew[i]||hire(i);me.jobs.set(id,{ok,no,onLoad});me.w.postMessage({id,lean,...q})})
+const voice=(q,onLoad,i=0)=>new Promise((ok,no)=>{const id=++seq,me=crew[i]||hire(i);me.jobs.set(id,{ok,no,onLoad});me.w.postMessage({id,lean:lean||window.LIGHT>1,small:PHONE||window.LIGHT>0,...q})})
 export const closeVoices=()=>{for(const c of [...crew])c?.lose(new Stopped())}
 // Starts getting the voice early, so it is ready sooner.
 export const warm=()=>{voice({warm:1}).catch(()=>{})}
