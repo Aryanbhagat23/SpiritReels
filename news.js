@@ -1,8 +1,9 @@
 // The update line at the top of the page. Only the big new things, newest first. Small fixes do not belong here.
-// date (year-month-day), a short title, one short sentence, and where a tap goes.
+// date (year-month-day), a short title, one short sentence, where a tap goes and, for the three at the front, a picture.
 export const NEWS=[
-  {date:'2026-12-29',title:'Stories in 5 more languages',text:'Hindi, Spanish, French, Italian and Portuguese, with voices and captions.',go:'#make'},
-  {date:'2026-12-29',title:'Knights, castles and love stories',text:'An old kingdom: 6 new places, 8 new characters, old clothes, a horse, a spear and a ring.',go:'#make'},
+  {date:'2026-12-29',pic:'media/home/palace.webp',title:'The old kingdom',text:'Kings, knights, a horse and a ring.',go:'#make'},
+  {date:'2026-12-29',pic:'media/home/languages.webp',title:'5 more languages',text:'Hindi, Spanish, French, Italian and Portuguese.',go:'#make'},
+  {date:'2026-12-29',pic:'media/home/school.webp',title:'Captions on or off',text:'And school is really dark at night now.',go:'#caps'},
   {date:'2026-12-28',title:'Build your story with scene cards',text:'Tap to choose the place, the words and the camera. Control every person, not only the hero.',go:'#make'},
   {date:'2026-12-28',title:'Make a thumbnail',text:'Pick a character, a face and a place, add big words, and download it for YouTube or Shorts.',go:'#thumb'},
   {date:'2026-12-28',title:'Gods, new voices and feelings',text:'22 ready-made characters, 9 new voices, and voices that whisper, cry or shout.',go:'#studio'},
@@ -15,8 +16,10 @@ export const NEWS=[
   {date:'2026-12-22',title:'Make a 3D game',text:'Build a chase game and share it with a link.',go:'game/'}]
 const box=document.getElementById('news'),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e}
 const day=d=>new Date(d+'T12:00:00').toLocaleDateString('en',{month:'short',day:'numeric'})
+const link=(n,c)=>{const a=el('a',c);a.href=n.go;a.onclick=()=>{const d=document.querySelector(n.go[0]==='#'?n.go:'#x');if(d?.tagName==='DETAILS')d.open=true};return a}
 if(box&&NEWS.length){const id=NEWS[0].date+NEWS[0].title;let seen='';try{seen=localStorage.getItem('spiritreel.news')||''}catch{}
-  const top=el('div','newsline'),a=el('a','newest'),b=el('button','newsmore','What’s new'),l=el('ul','newslist');a.href=NEWS[0].go;a.append(el('b',seen===id?'tag old':'tag',seen===id?'Latest':'New'),el('span','',NEWS[0].title));top.append(a,b);b.type='button';l.id='newslist';l.hidden=true
-  for(const n of NEWS){const i=el('li'),c=el('a'),d=el('time','',day(n.date));d.dateTime=n.date;c.href=n.go;c.append(d,el('b','',n.title),el('span','',n.text));c.onclick=()=>{open(false);const d=document.querySelector(n.go[0]==='#'?n.go:'#x');if(d?.tagName==='DETAILS')d.open=true};i.append(c);l.append(i)}
-  const open=o=>{l.hidden=!o;b.textContent=o?'Close':'What’s new';b.setAttribute('aria-expanded',String(o))};open(false);b.setAttribute('aria-controls','newslist');b.onclick=()=>open(l.hidden)
-  box.append(top,l);box.hidden=false;try{localStorage.setItem('spiritreel.news',id)}catch{}}
+  const a=link(NEWS[0],'newest');a.append(el('b','tag',seen===id?'Latest':'New'),el('span','',NEWS[0].title));box.append(a);box.hidden=false;try{localStorage.setItem('spiritreel.news',id)}catch{}}
+const cards=document.getElementById('newcards')
+if(cards){const text=n=>{const t=el('time','',day(n.date));t.dateTime=n.date;return [t,el('b','',n.title),el('span','',n.text)]}
+  for(const n of NEWS.filter(n=>n.pic)){const c=link(n,'newcard'),i=el('img');i.loading='lazy';i.alt='';i.width=480;i.height=270;i.src=n.pic;c.append(i,...text(n).slice(1));cards.append(c)}
+  const d=el('details','older'),l=el('ul');for(const n of NEWS.filter(n=>!n.pic)){const i=el('li'),c=link(n);c.append(...text(n));i.append(c);l.append(i)}d.append(el('summary','','More updates'),l);cards.after(d)}
