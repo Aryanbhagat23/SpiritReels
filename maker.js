@@ -82,22 +82,25 @@ export function whyNot(){const u=navigator.userAgent,ios=/iPhone|iPad|iPod/.test
   return 'This browser cannot save videos. Open spiritreels.app in the newest Chrome or Edge on a Windows or Mac computer.'}
 // Our own AAC maker (FFmpeg, in a worker). Gives the finished pieces and the header that the file needs.
 async function aac(sound,n){const w=new Worker(new URL('./vendor/aac-encoder.worker.js',import.meta.url));let id=0;const jobs=new Map(),fail=e=>{for(const j of jobs.values())j.no(e);jobs.clear()}
-  w.onmessage=e=>{const j=jobs.get(e.data.id);jobs.delete(e.data.id);e.data.success?j?.ok(e.data.data):j?.no(Error('The sound could not be saved. '+(e.data.error?.message||'')))};w.onerror=e=>fail(Error('The sound could not be saved. Check your connection and try again. '+(e.message||'')))
+  let timer;const alive=()=>{clearTimeout(timer);timer=setTimeout(()=>fail(Error('The sound could not be saved. The sound maker stopped answering.')),40000)};alive()
+  w.onmessage=e=>{alive();const j=jobs.get(e.data.id);jobs.delete(e.data.id);e.data.success?j?.ok(e.data.data):j?.no(Error('The sound could not be saved. '+(e.data.error?.message||'')))};w.onerror=e=>fail(Error('The sound could not be saved. Check your connection and try again. '+(e.message||'')))
   const ask=(type,data,move=[])=>new Promise((ok,no)=>{jobs.set(++id,{ok,no});w.postMessage({id,command:{type,data}},move)})
   try{const {ctx,frameSize:F,extradata}=await ask('init',{numberOfChannels:2,sampleRate:48000,bitrate:192000}),out=[];let wait=[]
     for(let i=0;i<n;i+=F){const d=new Float32Array(F*2);for(let k=0;k<F&&i+k<n;k++){d[2*k]=sound[0][i+k];d[2*k+1]=sound[1][i+k]}wait.push(ask('encode',{ctx,audioData:d.buffer,timestamp:i},[d.buffer]));if(wait.length>63){for(const x of await Promise.all(wait))out.push(...x.packets);wait=[]}}
     for(const x of await Promise.all(wait))out.push(...x.packets);out.push(...(await ask('flush',{ctx})).packets);return {packets:out,description:new Uint8Array(extradata)}
-  }finally{w.terminate()}}
+  }finally{clearTimeout(timer);w.terminate()}}
 // A short break in the connection must not cost somebody a video, so this asks a few times.
 export async function tune(name){let r;for(let i=0;;i++)try{r=await fetch(new URL(`./music/${name}.mp3`,import.meta.url));if(!r.ok)throw 0;r=await r.arrayBuffer();break}catch{if(i>2)throw Error('The music could not be loaded. Check your connection and try again.');await new Promise(o=>setTimeout(o,700*2**i))}const b=await new OfflineAudioContext(2,1,48000).decodeAudioData(r);return [0,1].map(c=>b.getChannelData(c).slice())}
 export const mix=(shots,len,parts,own,volume)=>new Promise((ok,no)=>{const w=new Worker(new URL('./mix.worker.js',import.meta.url),{type:'module'});w.onmessage=e=>{w.terminate();e.data.error?no(Error(e.data.error)):ok(e.data)};w.onerror=e=>{w.terminate();no(Error('The music could not be made. '+(e.message||'')))};w.postMessage({shots,len,parts,own,volume})})
 export async function encode(len,draw,sound,{v,a},on,stopped=()=>false){
   const N=Math.ceil(len*FPS),mux=new Muxer({target:new ArrayBufferTarget(),video:{codec:plainVideo(v)?'avc':/^vp09/.test(v.codec)?'vp9':'av1',width:v.width,height:v.height,frameRate:FPS},audio:{codec:'aac',sampleRate:48000,numberOfChannels:2},fastStart:'in-memory'})
-  let bad;const err=e=>bad=e,ve=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:err}),ae=a?new AudioEncoder({output:(c,m)=>mux.addAudioChunk(c,m),error:err}):null
+  let bad;const err=e=>bad=e,ve=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:err});let ae=null;const native=()=>new AudioEncoder({output:(c,m)=>mux.addAudioChunk(c,m),error:err})
   const little=v.width===W?null:Object.assign(document.createElement('canvas'),{width:v.width,height:v.height}),lg=little?.getContext('2d');if(lg)lg.imageSmoothingQuality='high'
-  try{ve.configure(v);ae?.configure(a);const n=Math.min(sound[0].length,Math.round(N/FPS*48000)),B=4800
-    if(!ae){const {packets,description}=await aac(sound,n),t0=packets[0].pts;packets.forEach((p,i)=>mux.addAudioChunkRaw(new Uint8Array(p.encodedData),'key',Math.round((p.pts-t0)/48000*1e6),Math.round(p.duration/48000*1e6),i?undefined:{decoderConfig:{codec:'mp4a.40.2',sampleRate:48000,numberOfChannels:2,description}}))}
-    else for(let i=0;i<n;i+=B){const k=Math.min(B,n-i),d=new Float32Array(k*2);d.set(sound[0].subarray(i,i+k),0);d.set(sound[1].subarray(i,i+k),k);const x=new AudioData({format:'f32-planar',sampleRate:48000,numberOfFrames:k,numberOfChannels:2,timestamp:Math.round(i/48000*1e6),data:d});ae.encode(x);x.close()}
+  try{ve.configure(v);const n=Math.min(sound[0].length,Math.round(N/FPS*48000)),B=4800
+    // Our own AAC maker is the same on every phone. The one in the phone can give a silent file, so it is only the spare.
+    const made=await aac(sound,n).catch(e=>{if(!a)throw e;console.warn(e);return null})
+    if(made){const {packets,description}=made,t0=packets[0].pts;packets.forEach((p,i)=>mux.addAudioChunkRaw(new Uint8Array(p.encodedData),'key',Math.round((p.pts-t0)/48000*1e6),Math.round(p.duration/48000*1e6),i?undefined:{decoderConfig:{codec:'mp4a.40.2',sampleRate:48000,numberOfChannels:2,description}}))}
+    else{ae=native();ae.configure(a);for(let i=0;i<n;i+=B){const k=Math.min(B,n-i),d=new Float32Array(k*2);d.set(sound[0].subarray(i,i+k),0);d.set(sound[1].subarray(i,i+k),k);const x=new AudioData({format:'f32-planar',sampleRate:48000,numberOfFrames:k,numberOfChannels:2,timestamp:Math.round(i/48000*1e6),data:d});ae.encode(x);x.close()}}
     for(let f=0;f<N;f++){if(stopped())throw new Stopped();if(bad)throw bad;const c=await draw(f/FPS);lg?.drawImage(c,0,0,v.width,v.height);const x=new VideoFrame(little||c,{timestamp:Math.round(f/FPS*1e6),duration:Math.round(1e6/FPS)});ve.encode(x,{keyFrame:f%48===0});x.close();for(const t0=Date.now();ve.encodeQueueSize>3&&!bad;){await new Promise(r=>{ve.addEventListener('dequeue',r,{once:true});setTimeout(r,500);if(ve.encodeQueueSize<=3)r()});if(stopped())throw new Stopped();if(Date.now()-t0>4e4)throw Error('The video encoder stopped answering.')}on?.((f+1)/N,c);await rest()}
     await ve.flush();await ae?.flush();if(bad)throw bad;mux.finalize();return new Blob([mux.target.buffer],{type:'video/mp4'})
   }finally{for(const e of [ve,ae])if(e&&e.state!=='closed')e.close()}}
