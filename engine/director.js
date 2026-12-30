@@ -2,6 +2,7 @@
 import {readCharacter,MOST} from './custom.js'
 import {findItems,readItems} from './items.js'
 import {langOf} from '../lang.js'
+import {mend} from './mend.js'
 export const VOICES={leo:6,mum:3,dad:9,brother:4,girl:1,rex:5,mayor:10,guard:9,monster:10,hollow:5,rival:5,spirit:9,narrator:6}
 const BUILT=Object.keys(VOICES).filter(x=>!['narrator','spirit'].includes(x))
 export const CAST=BUILT
@@ -26,7 +27,17 @@ export const MOODS=['neutral','happy','sad','angry','shock']
 export const TONES=['plain','happy','excited','sad','crying','angry','shout','scared','whisper','calm']
 const FEELS={happy:'happy',sad:'sad',angry:'angry',shock:'scared'}
 export const PEOPLE=4 // in one scene
+// Reads a story. When it has words that the site does not know, they are repaired first and "notes" says what changed.
 export function readStory(text){
+  try{if(messy(text))throw Error('');const s=strict(text);direct(s.lines,s.chars);return {...s,notes:[]}}catch(e){
+    if(/has no lines/.test(e.message))throw e
+    const m=mend(text,{CAST:BUILT,PLACES,TIMES,ACTIONS,FX,MUSIC,COLORS,CAMERAS,SPOTS,LOOKS,BACKS,MOODS,TONES,PEOPLE}),s=strict(m.text)
+    // the last way out: a line that still cannot be read keeps only its words
+    s.lines.forEach((l,i)=>{try{direct([l],s.chars)}catch{s.lines[i]=l.replace(/^\[[^\]]*\]?\s*/,'').trim()||'[hold=1.5]'}})
+    return {...s,notes:m.notes}}}
+// stars, bullets and numbers from an AI chat would be read aloud, and [place: room] would not be seen
+const messy=t=>/\*\*|^[ \t]*(?:[-*•>#]+|\d+[.)])[ \t]*\[|^[ \t]*\[\s*(?:place|time|who|do|mood|cam|fx|says)\s*(?::|\s=)/im.test(t)||/^\s*title\s*:/im.test(t)&&!/^---\s*$/m.test(t)
+export function strict(text){
   text=text.replace(/^\uFEFF/,'').replace(/\r/g,'').replace(/^\s*```\w*\s*$/gm,'')
   const cut=text.search(/^---\s*$/m),meta={}
   if(cut>=0)for(const l of text.slice(0,cut).split('\n')){const m=l.match(/^(\w+)\s*:\s*(.*)$/);if(m)meta[m[1].toLowerCase()]=m[2].trim()}

@@ -1,7 +1,7 @@
 // Checks characters written in a story. With a folder name it also draws every shot (needs playwright): node test/custom.mjs [folder]
-import fs from 'node:fs';import {createRequire} from 'node:module';import {serve} from './serve.mjs';import {readStory,direct,PLACES,ACTIONS} from '../engine/director.js'
+import fs from 'node:fs';import {createRequire} from 'node:module';import {serve} from './serve.mjs';import {readStory,strict,direct,PLACES,ACTIONS} from '../engine/director.js'
 const STUDIO=fs.readFileSync(new URL('../studio.js',import.meta.url),'utf8')
-let bad=0;const ok=(n,v)=>{if(!v)bad++;console.log(v?'ok ':'BAD',n)},error=t=>{try{const s=readStory(t);direct(s.lines,s.chars);return ''}catch(e){return e.message}}
+let bad=0;const ok=(n,v)=>{if(!v)bad++;console.log(v?'ok ':'BAD',n)},error=t=>{try{const s=strict(t);direct(s.lines,s.chars);return ''}catch(e){return e.message}}
 const T=fs.readFileSync(new URL('../stories/31 sold my brother.txt',import.meta.url),'utf8'),one=c=>`title: x\n${c}\n---\n[who=zib] Hello there.`
 {const {meta,lines,chars}=readStory(T),shots=direct(lines,chars);ok('three characters, nine lines',chars.length===3&&lines.length===9&&!('character' in meta));ok('they are in the shots',shots.some(s=>s.who.includes('zib')&&s.voice==='zib'));ok('sizes and voices',chars[1].look.s<1&&chars[1].sid===4)
  const again=readStory(`title: ${meta.title}\n---\n`+[...chars.map(c=>c.line),...lines].join('\n'));ok('character lines also work below the ---',again.chars.length===3&&again.lines.length===9)
