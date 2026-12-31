@@ -9,7 +9,7 @@ export const VOICE_NAMES={boy:6,kid:4,girl:1,woman:3,man:9,tough:5,old:10,little
 export const EXTRAS=['none','glasses','beard','lashes','blush','freckles','scar','smirk','mask','headphones','antennas','horns','ears','crown','halo','cape','wings','tail','scarf','backpack','sunring','orbs','ribbon','shoulders','marks','thirdeye','shine','fur']
 export const BADGES=['none','star','heart','bolt','moon','flame','drop']
 export const PANTS=['plain','jeans','shorts'],SLEEVES=['long','short']
-export const MOST=4
+export const MOST=8
 export const FIELDS=['skin','hair','tips','style','eyes','wear','top','legs','shoes','accent','badge','pants','sleeves','hat','size','voice','extra','as']
 export function readCharacter(text,taken=[],roles=[]){
   const [raw='',...parts]=text.trim().toLowerCase().split(/\s+/),name=raw.replace(/[,;]$/,''),bad=m=>{throw Error(`Character "${name}": ${m}`)}

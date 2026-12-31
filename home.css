@@ -24,3 +24,4 @@ main>section:not(#make) a:not(.btn):not(.newcard):not(.older a),.aslink,.linkish
  .newcards,.older ul{grid-template-columns:1fr;gap:12px}.newcard{display:grid;grid-template-columns:120px 1fr;grid-template-rows:auto 1fr;padding:0}.newcard img{grid-row:span 2;height:100%;min-height:96px}.newcard b,.newcard span{padding:0 14px}.newcard b{margin:14px 0 4px;font-size:18px}.newcard span{padding-bottom:14px;font-size:15px}.panel{margin:0 -6px;padding:18px 14px;border-radius:22px}.pickrow .face{flex-basis:72px}}
 @media(max-width:360px){.top .logo img{display:none}.top nav{gap:7px}.top .btn{padding:8px 10px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){.world img{transition:none;transform:none!important}}
+.inapp{margin:0 0 18px;padding:18px 20px;border-radius:20px;background:#ffd23f;color:#14204a}.inapp[hidden]{display:none}.inapp b{font-size:1.1rem}.inapp p{margin:6px 0 12px}#share{margin-left:0}

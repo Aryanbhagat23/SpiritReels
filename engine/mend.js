@@ -130,7 +130,7 @@ funny: comedy silly
 happy: upbeat cheerful chill lofi
 none: off no silent silence`)
 const KINGDOM={king:'hair=brown wear=royal top=red extra=crown,beard size=big voice=man',queen:'hair=blond style=long wear=gown top=purple hat=tiara voice=woman',prince:'hair=blond style=messy wear=royal top=blue voice=boy',princess:'hair=blond style=long wear=gown top=pink hat=tiara voice=girl',knight:'wear=knight top=blue hat=knight voice=tough',wizard:'hair=white wear=robe top=purple hat=wizard extra=beard voice=old',robot:'skin=grey style=none wear=armor top=grey voice=robot',god:'hair=white style=long wear=divine top=white extra=halo voice=god',dragon:'skin=red wear=dragon top=red extra=horns,wings,tail size=big voice=monster',alien:'skin=green style=none wear=suit top=purple extra=antennas voice=kid'}
-const LOOKS=['hair=black style=spiky wear=jacket top=red voice=boy','hair=blond style=long wear=hoodie top=purple voice=girl','hair=white style=messy wear=robe top=navy voice=tough','hair=red style=short wear=sport top=green voice=man']
+const LOOKS=['hair=black style=spiky wear=jacket top=red voice=boy','hair=blond style=long wear=hoodie top=purple voice=girl','hair=white style=messy wear=robe top=navy voice=tough','hair=red style=short wear=sport top=green voice=man','hair=black style=long wear=jacket top=pink voice=girl','hair=brown style=curly wear=hoodie top=yellow voice=boy','hair=blond style=short wear=suit top=blue voice=man']
 const near=(a,b)=>{if(Math.abs(a.length-b.length)>2)return 9;let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[b.length]}
 // the closest word on the list, or '' when nothing is close
 export function closest(x,list,also={}){
@@ -184,7 +184,7 @@ export function mend(text,D){
   const person=x=>{const n=tidy(x),own=people.map(p=>p.name);if(CAST.includes(x)||own.includes(x))return x;if(!n){if(Object.hasOwn(names,x))return names[x];const y=names[x]=free();say(x,y);return y}
     if(n==='spirit')return 'hollow';if(n==='narrator')return 'leo';if(Object.hasOwn(names,n))return names[n];if(CAST.includes(n)||own.includes(n))return n
     let y=Object.hasOwn(WHO,n)?WHO[n]:'';const typo=[...own,...CAST].find(w=>w.length>3&&near(n,w)<=1);if(!y&&typo)y=typo
-    if(!y&&people.length<MOST&&n.length>1){const k=Object.keys(KINGDOM).find(k=>n===k||n.endsWith(k));people.push({name:n,line:(k?KINGDOM[k]:LOOKS[/a$/.test(n)?1:[0,2,3,0][people.length%4]])});names[n]=n;notes.push(`a new character for “${x}”`);return n}
+    if(!y&&people.length<MOST&&n.length>1){const k=Object.keys(KINGDOM).find(k=>n===k||n.endsWith(k));people.push({name:n,line:(k?KINGDOM[k]:LOOKS[/a$/.test(n)?[1,4][people.filter(p=>/a$/.test(p.name)).length%2]:[0,2,3,5,6][people.length%5]])});names[n]=n;notes.push(`a new character for “${x}”`);return n}
     if(!y)y=free();names[n]=y;say(x,y);return y}
   // ---------- the lines
   const out=lines.map(l=>{const m=l.match(/^\[([^\]]*)\]\s*/);if(!m)return l;let words=l.slice(m[0].length).trim();const o={};for(const [k,v] of pairs(m[1],KEYS,KEY2))if(v)o[k]=v
