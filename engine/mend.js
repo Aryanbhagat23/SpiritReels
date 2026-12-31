@@ -1,10 +1,11 @@
 // Repairs a story that has words the site does not know, so one wrong word does not stop the video.
 // It only runs when the strict reader says no. A story that is fine is never touched.
-import {COLOR_NAMES,SKINS,STYLES,WEARS,HATS,SIZES,VOICE_NAMES,EXTRAS,BADGES,PANTS,SLEEVES,FIELDS,MOST} from './custom.js'
+import {COLOR_NAMES,SKINS,STYLES,WEARS,HATS,SIZES,VOICE_NAMES,EXTRAS,BADGES,PANTS,SLEEVES,FIELDS,MOST,ANIMALS} from './custom.js'
 import {ITEM_NAMES} from './items.js'
 const map=s=>Object.fromEntries(s.trim().split(/\s*\n\s*/).flatMap(l=>{const [to,from]=l.split(/\s*:\s*/);return from.split(/\s+/).map(x=>[x,to])}))
-const PLACE=map(`room: bedroom house home apartment kitchen livingroom hospital office bathroom hotel lab laboratory clinic cafe restaurant library indoors
-school: classroom hallway corridor university college academy gym cafeteria
+const PLACE=map(`room: bedroom house home apartment kitchen livingroom hospital office bathroom hotel lab laboratory clinic library indoors
+school: classroom hallway corridor university college academy gym
+canteen: cafeteria cafe restaurant diner teastall teashop foodcourt dhaba stall
 street: city town alley road alleyway sidewalk neighborhood neighbourhood downtown market park bridge outside outdoors highway playground carnival
 plaza: square mall station airport shop store marketplace
 gate: entrance wall prison portal doorway
@@ -156,7 +157,7 @@ export function mend(text,D){
   const clean=l=>l.replace(/^[\s>#]*(?:[-*•]\s+|\d+[.)]\s+)?/,'').replace(/\*\*|__|`/g,'').replace(/^\*+|\*+$/g,'').trim()
   let raw=text.replace(/^\uFEFF/,'').replace(/\r/g,'').split('\n').map(l=>/^\s*(?:[-*_]\s*){3,}$|^\s*[—–]{1,}\s*$/.test(l)?'---':clean(l))
   {const i=raw.findIndex(l=>/^title\s*[:=]/i.test(l)),j=raw.findIndex(l=>/^\[|^characters?\s*[:=]/i.test(l));if(i>0&&(j<0||i<j)&&!raw.slice(0,i).includes('---'))raw=raw.slice(i)}
-  const HEAD=/^(title|series|part|music|captions?|voice|language)\s*[:=]\s*/i,ruled=raw.includes('---')&&!/^\[/m.test(raw.slice(0,raw.indexOf('---')).join('\n')),head=[],chars=[],lines=[];let body=false
+  const HEAD=/^(title|series|part|music|captions?|voice|language|shape)\s*[:=]\s*/i,ruled=raw.includes('---')&&!/^\[/m.test(raw.slice(0,raw.indexOf('---')).join('\n')),head=[],chars=[],lines=[];let body=false
   for(const l of raw){if(!l||/^```/.test(l))continue;if(l==='---'){body=body||head.length>0||chars.length>0;continue}
     if(/^characters?\s*(?:\d+\s*)?[:=]\s*\S/i.test(l)){chars.push(l.replace(/^characters?\s*(?:\d+\s*)?[:=]\s*/i,''));continue}
     if(!body&&(HEAD.test(l)||ruled&&/^\w+\s*:/.test(l))){const m=l.match(/^(\w+)\s*[:=]\s*/);head.push([m[1].toLowerCase(),l.slice(m[0].length)]);continue}
@@ -169,11 +170,11 @@ export function mend(text,D){
   const people=[],names={},taken=()=>[...CAST,'narrator','spirit',...people.map(p=>p.name)]
   const tidy=x=>x.toLowerCase().replace(/\b(the|a|an|my|mr|mrs|ms|dr|sir|lord)\b\.?/g,' ').replace(/[^a-z]/g,'').slice(0,12)
   const color=(x,k)=>{x=x.toLowerCase();const l=Object.keys(k==='skin'?SKINS:COLOR_NAMES);if(/^#[0-9a-f]{6}$/.test(x))return x;if(/^#[0-9a-f]{3}$/.test(x))return '#'+[...x.slice(1)].map(c=>c+c).join('');const y=closest(x,l,k==='skin'?{pale:'light',white:'light',fair:'light',black:'dark',olive:'tan',medium:'tan',yellow:'gold',pink:'peach'}:INK);say(x,y);return y}
-  const PICK={style:[STYLES,{afro:'curly',straight:'long',ponytail:'pony',pigtails:'twin',wavy:'long',bald:'none',buzz:'short',braids:'twin',ponytails:'twin',wild:'spiky'}],wear:[WEARS,{shirt:'plain',tshirt:'plain',tuxedo:'suit',uniform:'student',coat:'jacket',cloak:'robe',sweater:'hoodie',casual:'plain',skirt:'dress',swimsuit:'sport',tracksuit:'sport',costume:'hero',samurai:'kimono',king:'royal'}],hat:[HATS,{crown:'regal',hat:'cap',witch:'wizard',baseball:'cap'}],size:[Object.keys(SIZES),{tall:'big',large:'big',short:'small',tiny:'small',little:'small',huge:'giant',medium:'normal',average:'normal'}],voice:[Object.keys(VOICE_NAMES),{male:'man',female:'woman',deep:'villain',young:'kid',child:'kid',soft:'girl',evil:'villain',teen:'boy',demon:'monster',hero:'boy',old:'grandpa'}],badge:[BADGES,{lightning:'bolt',fire:'flame'}],pants:[PANTS,{}],sleeves:[SLEEVES,{}]}
+  const PICK={style:[STYLES,{afro:'curly',straight:'long',ponytail:'pony',pigtails:'twin',wavy:'long',bald:'none',buzz:'short',braids:'twin',ponytails:'twin',wild:'spiky'}],wear:[WEARS,{shirt:'plain',tshirt:'plain',tuxedo:'suit',uniform:'student',coat:'jacket',cloak:'robe',sweater:'hoodie',casual:'plain',skirt:'dress',swimsuit:'sport',tracksuit:'sport',costume:'hero',samurai:'kimono',king:'royal'}],hat:[HATS,{crown:'regal',hat:'cap',witch:'wizard',baseball:'cap'}],size:[Object.keys(SIZES),{tall:'big',large:'big',short:'small',tiny:'small',little:'small',huge:'giant',medium:'normal',average:'normal'}],voice:[Object.keys(VOICE_NAMES),{male:'man',female:'woman',deep:'villain',young:'kid',child:'kid',soft:'girl',evil:'villain',teen:'boy',demon:'monster',hero:'boy',old:'grandpa'}],badge:[BADGES,{lightning:'bolt',fire:'flame'}],pants:[PANTS,{}],sleeves:[SLEEVES,{}],animal:[ANIMALS,{snake:'cobra',serpent:'cobra',bird:'pigeon',dove:'pigeon',lioness:'lion',tiger:'lion',cub:'lion',human:'none',person:'none'}]}
   for(const c of chars){const m=c.match(/^["“]?(?:(?:princess|prince|king|queen|captain|sir|lady|lord|dr\.?|mr\.?|mrs\.?)\s+(?=[\p{L}]+(?:[\s,;:("”-]|$)))?([^\s,;:(="”-]+)/iu),ps=pairs(' '+c.slice(m?m[0].length:0),FIELDS,{name:'name',clothes:'wear',outfit:'wear',eye:'eyes',shirt:'top',color:'top',colour:'top',pant:'pants',shoe:'shoes',extras:'extra',haircolor:'hair',hairstyle:'style'});let nm=tidy(ps.find(p=>p[0]==='name')?.[1]||m?.[1]||'');const said=nm,v={}
     if(!ps.length)for(const x of c.toLowerCase().matchAll(/\b([a-z]+)\s+(hair|eyes|skin|shoes|hoodie|jacket|robe|dress|suit|armor|kimono|shirt)\b/g)){const g=closest(x[1],Object.keys(x[2]==='skin'?SKINS:COLOR_NAMES),INK);if(g)v[['hair','eyes','skin','shoes'].includes(x[2])?x[2]:'top']=g;else if(x[2]==='hair'&&STYLES.includes(x[1]))v.style=x[1];if(WEARS.includes(x[2]))v.wear=x[2]}
     if(!ps.length){const y=c.toLowerCase().match(/\b(long|short|spiky|curly|messy)\s+(?:\p{L}+\s+)?hair/u);if(y)v.style=y[1]}
-    for(const [k,x] of ps){if(k==='name'||!x)continue;let y;if(k==='extra')y=list(x).map(e=>closest(e,EXTRAS,{sunglasses:'glasses',goggles:'glasses',earrings:'shine',mustache:'beard',bandage:'scar'})).filter(Boolean).join();else if(k==='as')y=closest(x,CAST,WHO);else if(PICK[k])y=swap(x.split(',')[0],...PICK[k]);else y=color(x.split(',')[0],k);if(y)v[k]=y}
+    for(const [k,x] of ps){if(k==='name'||!x)continue;let y;if(k==='extra')y=list(x).map(e=>closest(e,EXTRAS,{sunglasses:'shades',necklace:'chain',goldchain:'chain',gamcha:'neckcloth',bandana:'neckcloth',goggles:'glasses',earrings:'shine',mustache:'beard',bandage:'scar'})).filter(Boolean).join();else if(k==='as')y=closest(x,CAST,WHO);else if(PICK[k])y=swap(x.split(',')[0],...PICK[k]);else y=color(x.split(',')[0],k);if(y)v[k]=y}
     if(people.length>=MOST||nm.length<2)continue
     if(CAST.includes(nm)&&!v.as&&!people.some(p=>p.v.as===nm)){v.as=nm;nm=('my'+nm).slice(0,12)}else if(taken().includes(nm)){if(people.some(p=>p.name===nm))continue;nm=('my'+nm).slice(0,12);if(taken().includes(nm))continue}
     if(v.as&&people.some(p=>p.v.as===v.as))delete v.as

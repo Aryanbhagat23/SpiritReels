@@ -1,0 +1,18 @@
+title: The Cobra And The Last Samosa
+music: funny
+character: naagesh animal=cobra wear=plain top=#e9e2d0 sleeves=short accent=orange extra=neckcloth,patches voice=old
+character: chotu animal=lion style=none wear=overalls top=red legs=blue shoes=white size=small extra=tail voice=little
+character: gutru animal=pigeon wear=plain top=#d9dfe8 legs=grey accent=red hat=waiter extra=apron,bowtie voice=kid
+---
+[place=canteen time=day who=gutru do=shock mood=shock fx=none says=gutru cam=close] "Nobody move. This is the last samosa."
+[place=canteen time=day who=naagesh,chotu do=stand,stand mood=angry,angry fx=versus cam=eyes hold=1.6]
+[place=canteen time=day who=naagesh,chotu do=point,stand mood=angry,neutral fx=none says=naagesh cam=close] "I came first. I have waited since morning."
+[place=canteen time=day who=chotu,naagesh do=laugh,shock mood=happy,shock fx=none says=chotu cam=close] "Uncle, you are a snake. Snakes drink milk!"
+[place=canteen time=day who=naagesh do=shock mood=shock fx=impact says=naagesh cam=close] "My doctor said samosa!"
+[place=canteen time=day who=chotu,naagesh do=run,shock mood=happy,shock fx=drop,speed cam=side] The little cub took the samosa and ran.
+[place=village time=day who=naagesh,chotu do=run,run mood=angry,happy fx=slow cam=wide] The cobra ran after him, through the whole village.
+[place=village time=dusk who=chotu do=sit mood=sad fx=calm cam=push] Then the cub stopped. He sat down next to a small house.
+[place=village time=dusk who=chotu do=sad mood=sad fx=calm says=chotu tone=whisper cam=close] "It is for my mother. She did not eat today."
+[place=village time=dusk who=naagesh do=cry mood=sad fx=none cam=close] And the angry cobra started to cry.
+[place=canteen time=night who=naagesh,chotu do=cheer,cheer mood=happy,happy back=many backdo=cheer fx=confetti cam=wide] That night, he bought food for everybody.
+[place=canteen time=night who=gutru do=shock mood=shock fx=none says=gutru cam=close] "But nobody move. This is the last chai."

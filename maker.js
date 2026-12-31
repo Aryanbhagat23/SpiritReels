@@ -8,7 +8,12 @@ import {resample as faster,tight,SOUND} from './sound.js'
 import {Muxer,ArrayBufferTarget} from './vendor/mp4-muxer.mjs'
 export {readStory,direct}
 export const FPS=24,RATE=24000
-const {w:W=1080,h:H=1920}=window.STAGE||{}
+let {w:W=1080,h:H=1920}=window.STAGE||{}
+// Tall is for Shorts and Reels, wide is for normal YouTube videos.
+export const shape=wide=>{if(window.STAGE)return;[W,H]=wide?[1920,1080]:[1080,1920]}
+export const isWide=meta=>/^(wide|16:9|landscape|long|horizontal)$/i.test(meta?.shape||'')
+// The longest story, in seconds. A phone keeps the whole video in its memory, so it stops earlier.
+export const longest=()=>PHONE||window.LIGHT?180:300
 export class Stopped extends Error{}
 // Phones have little memory, so they load one big thing at a time and draw smaller.
 export const PHONE=navigator.userAgentData?.mobile??/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
@@ -57,8 +62,8 @@ export const picture=(text,li,still=()=>true)=>turn(async()=>{if(!still())return
 // a smaller size is drawn for trying things out on a phone
 export const poster=({shot,chars,w,h},still=()=>true)=>turn(async()=>{if(!still())return null;await openScene();if(!still())return null;window.setStage(w,h);window.setShots([{t0:0,t1:2,caps:[],text:'',quote:false,voice:'narrator',items:[],fx:[],...shot}],chars);const all=small_(await window.frame(shot.when??1.1),w,h),people=window.cutout();window.setStage(W,H);return {all,people}})
 export async function previews(text,onPicture,stopped=()=>false){
-  const {meta,lines,chars}=readStory(text),shots=direct(lines,chars),len=time(shots,meta);await openScene();await queue;window.setStage(W,H);window.setShots(shots,chars)
-  for(const [i,s] of shots.entries()){if(stopped())throw new Stopped();await calm();const c=await window.frame(s.t0+(s.t1-s.t0)*.55),o=document.createElement('canvas');o.width=270;o.height=480;const g=o.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,270,480);onPicture(o,i,s,shots.length);await rest()}
+  const {meta,lines,chars}=readStory(text),shots=direct(lines,chars),len=time(shots,meta);await openScene();await queue;shape(isWide(meta));window.setStage(W,H);window.setShots(shots,chars)
+  for(const [i,s] of shots.entries()){if(stopped())throw new Stopped();await calm();const c=await window.frame(s.t0+(s.t1-s.t0)*.55),o=document.createElement('canvas');o.width=W>H?480:270;o.height=W>H?270:480;const g=o.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,o.width,o.height);onPicture(o,i,s,shots.length);await rest()}
   return {shots,len}}
 const ch=new MessageChannel(),q=[];ch.port1.onmessage=()=>q.shift()?.();const rest=()=>new Promise(r=>{q.push(r);ch.port2.postMessage(0)})
 const pick=async(E,list)=>{for(const c of list)try{const r=await E.isConfigSupported(c);if(r.supported)return c}catch{}return null}
@@ -112,7 +117,7 @@ let weak=null;const slow=()=>{if(weak===null){const g=document.createElement('ca
 const two=async()=>{if(PHONE||(navigator.deviceMemory??4)<8||(navigator.hardwareConcurrency||2)<6)return false;for(const [c,f] of [['spiritreel-voice-2','part11.z'],['spiritreel-voice-1','model.3']])try{if(await (await caches.open(c)).match(new URL('./voice/'+f,import.meta.url).href))return true}catch{}return false}
 // on(step, fraction 0..1, note). Steps: load, voice, scene, music, picture
 export async function make(text,{on=()=>{},stopped=()=>false,own,volume,mine=[],effect='none',quiet=false}={}){let plan=false
-  const {meta,lines,chars}=readStory(text),shots=direct(lines,chars),can=await canMake();if(!can.ok)throw Error(whyNot())
+  const {meta,lines,chars}=readStory(text);shape(isWide(meta));const shots=direct(lines,chars),can=await canMake();if(!can.ok)throw Error(whyNot())
   const check=()=>{if(stopped())throw new Stopped()},talk=shots.filter(s=>s.text),clips=new Map(),said=new Set()
   // Lines that you recorded need no computer voice.
   talk.forEach((s,i)=>{if(mine[i]){clips.set(s,(EFFECTS[effect]||EFFECTS.none)(mine[i]));said.add(s)}});// Quiet: no computer voice at all, only the captions, the music and the sounds.
@@ -125,6 +130,6 @@ export async function make(text,{on=()=>{},stopped=()=>false,own,volume,mine=[],
   const say=async(s,i)=>{clips.set(s,await hear(s,i).catch(e=>{if(i||again||e instanceof Stopped||/download|too old/.test(e.message))throw e;again=true;lean=true;crew[0]?.lose(new Stopped());return hear(s,i)}));on('voice',clips.size/talk.length)}
   const run=async i=>{while(todo.length){check();const s=todo.shift();try{await say(s,i)}catch(e){if(!i)throw e;todo.unshift(s);return}}}
   try{on('voice',0);look();if(todo.length)await say(todo.shift(),0);const helper=todo.length>3&&await two();await Promise.all([run(0),helper?run(1):0]);await run(0)}finally{clearInterval(ear);enough=true;if(PHONE)closeVoices();else crew[1]?.lose(new Stopped())}
-  const real=s=>!clips.has(s)?undefined:clips.get(s).length/(s.voice==='spirit'?.74:1)/RATE+(s.voice==='spirit'?.4:0),len=time(shots,meta,i=>real(shots[i]),(i,ws)=>said.has(shots[i])&&shots[i].voice!=='spirit'?captions(clips.get(shots[i]),ws):null);if(len>180)throw Error(`This story is ${Math.round(len)} seconds long. Keep it under 3 minutes.`)
+  const real=s=>!clips.has(s)?undefined:clips.get(s).length/(s.voice==='spirit'?.74:1)/RATE+(s.voice==='spirit'?.4:0),len=time(shots,meta,i=>real(shots[i]),(i,ws)=>said.has(shots[i])&&shots[i].voice!=='spirit'?captions(clips.get(shots[i]),ws):null);if(len>longest())throw Error(`This story is ${Math.round(len)} seconds long. Keep it under ${longest()/60} minutes${longest()<300?' on a phone. On a computer it can be 5 minutes':''}.`);if(len>180&&can.v.bitrate>6e6)can.v={...can.v,bitrate:6e6}
   check();on('music',0);const silent=!own&&meta.music==='none';if(!own&&!silent&&meta.music&&meta.music!=='dark')own=await tune(meta.music).catch(()=>{plan=true;return undefined});const parts=talk.filter(s=>clips.has(s)).map(s=>({at:s.t0||.05,a:clips.get(s),deep:s.voice==='spirit'})),{ch:sound,lufs}=await mix(shots,len,parts,own,silent?0:volume??(+meta.volume||undefined))
   await show;check();on('picture',0);await openScene();await queue;window.setStage(W,H);window.setShots(shots,chars);const blob=await save(len,sound,can,(x,c)=>on('picture',x,c),stopped);return {blob,meta,len,lufs,shots,otherMusic:plan,plain:!last||plainVideo(last),title:meta.title||lines[0].replace(/^\[[^\]]*\]\s*/,'').slice(0,95),caption:(meta.caption||'').replaceAll('\\n','\n')}}

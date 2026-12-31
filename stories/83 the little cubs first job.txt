@@ -1,0 +1,30 @@
+title: The Little Cub's First Job
+shape: wide
+music: happy
+character: chotu animal=lion style=none wear=overalls top=red legs=blue shoes=white size=small extra=tail voice=little
+character: rani animal=lion style=none wear=dress top=pink legs=white accent=yellow extra=lashes,patches,tail voice=woman
+character: kaptan animal=pigeon wear=suit top=black legs=black accent=yellow extra=chain,shades voice=tough
+character: naagesh animal=cobra wear=plain top=#e9e2d0 sleeves=short accent=orange extra=neckcloth,patches voice=old
+character: gutru animal=pigeon wear=plain top=#d9dfe8 legs=grey accent=red hat=waiter extra=apron,bowtie voice=kid
+---
+[place=village time=night who=chotu,rani do=stand,sit mood=sad,sad fx=calm cam=wide] In a small village, a little cub lived with his mother.
+[place=village time=night who=rani,chotu do=sad,stand mood=sad,sad fx=none says=rani tone=calm cam=close] "I am not hungry, my son. You eat."
+[place=village time=night who=chotu do=sad mood=sad fx=none cam=close] But he heard her stomach. She was very hungry.
+[place=village time=day who=chotu do=run mood=happy fx=none cam=side] So the next morning, he went to find a job.
+[place=canteen time=day who=chotu,kaptan do=wave,stand mood=happy,neutral fx=none says=chotu cam=close] "Sir! I can work. I am very strong!"
+[place=canteen time=day who=kaptan,chotu do=laugh,stand mood=happy,sad back=many backdo=laugh fx=none says=kaptan cam=close] "You? You are smaller than my teapot!"
+[place=canteen time=day who=naagesh,chotu do=talk,shock mood=neutral,shock fx=none says=naagesh cam=close] "Boss, give him one day. Only one day."
+[place=canteen time=day who=chotu do=sweep mood=happy fx=none cam=push] He cleaned every table. He cleaned them two times.
+[place=canteen time=day who=chotu,gutru do=run,cheer mood=happy,happy back=crowd fx=none cam=wide] He carried forty cups of chai, and not one fell down.
+[place=canteen time=dusk who=chotu do=shock mood=shock item=moneybag@chotu fx=calm cam=close] In the evening, he found a bag under a table.
+[place=canteen time=dusk who=chotu do=shock mood=shock fx=money cam=wide hold=1.8]
+[place=canteen time=dusk who=chotu do=think mood=sad fx=none cam=close] It was full of money. He could buy food for a whole year.
+[place=village time=night who=chotu,rani do=stand,stand mood=sad,neutral fx=calm says=rani tone=calm cam=close] "My son, is this money ours?"
+[place=village time=night who=chotu do=cry mood=sad fx=none says=chotu tone=crying cam=close] "No, mother."
+[place=canteen time=day who=chotu,kaptan do=stand,shock mood=neutral,shock item=moneybag@chotu fx=none cam=wide] So in the morning, he gave the bag back.
+[place=canteen time=day who=kaptan do=shock mood=shock fx=none says=kaptan cam=close] "That is my bag. You could run away with it."
+[place=canteen time=day who=chotu,kaptan do=talk,stand mood=happy,shock fx=none says=chotu cam=close] "I came for a job, sir. Not for a bag."
+[place=canteen time=day who=kaptan do=cry mood=sad fx=calm cam=close] And the hard boss went quiet. He had tears in his eyes.
+[place=canteen time=day who=kaptan,chotu do=point,cheer mood=happy,happy back=many backdo=cheer fx=drop,confetti says=kaptan cam=close] "From today, this little lion is my manager!"
+[place=canteen time=night who=rani,chotu,gutru,naagesh do=sit,cheer,cheer,laugh mood=happy,happy,happy,happy fx=none cam=wide] That night, his mother ate until she was full.
+[place=canteen time=night who=rani,chotu do=stand,stand mood=happy,happy fx=petals says=rani cam=close] "Now I am really not hungry, my son."

@@ -6,8 +6,8 @@ import {mend} from './mend.js'
 export const VOICES={leo:6,mum:3,dad:9,brother:4,girl:1,rex:5,mayor:10,guard:9,monster:10,hollow:5,rival:5,spirit:9,narrator:6}
 const BUILT=Object.keys(VOICES).filter(x=>!['narrator','spirit'].includes(x))
 export const CAST=BUILT
-export const PLACES=['street','room','plaza','gate','school','basement','shrine','forest','beach','rooftop','arena','snow','castle','volcano','moon','palace','village','garden','balcony','chapel','camp']
-// how the picture of a place is found in media/places2.jpg: seven in a row
+export const PLACES=['street','room','plaza','gate','school','basement','shrine','forest','beach','rooftop','arena','snow','castle','volcano','moon','palace','village','garden','balcony','chapel','camp','canteen']
+// how the picture of a place is found in media/places3.jpg: seven in a row
 export const placeSpot=p=>{const i=PLACES.indexOf(p),n=Math.ceil(PLACES.length/7);return {size:`700% ${n*100}%`,at:`${i%7*100/6}% ${Math.floor(i/7)*100/(n-1)}%`}}
 export const TIMES=['day','dusk','night','blood','dream','storm']
 export const ACTIONS=['idle','walk','run','talk','sad','punch','sweep','shock','raise','point','strike','dash','hit','fly','land','jump','float','powerup','kneel','fall','turn','lookup','stand','combo','stagger','block','dodge','kick','launch','clash','beam','teleport','struck','wave','laugh','cry','cheer','clap','dance','spin','think','shrug','bow','salute','sit','sleep','sneak','shiver','throw','ready','backflip','cartwheel','roll','spinkick','uppercut','slam','cast','soar']
@@ -70,6 +70,7 @@ function guess(s,st){
   if(has(s,'balcony'))st.place='balcony'
   if(has(s,'chapel','wedding day','at the altar'))st.place='chapel'
   if(has(s,'battlefield','war camp'))st.place='camp'
+  if(has(s,'canteen','tea stall','chai','samosa'))st.place='canteen'
   if(has(s,'volcano','lava'))st.place='volcano'
   if(has(s,'on the moon','in space'))st.place='moon'
   if(has(s,'night','midnight','tonight','dark','sleep'))st.time='night'

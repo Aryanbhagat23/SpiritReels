@@ -33,7 +33,7 @@ export function setupBuilder({story,title,full,changed,busy,phone,picture,stage,
   let id=0;const sel=(label,val,opts,go,wide)=>{const s=el('select',{id:'cf'+(++id)});for(const o of opts){if(o.group){const g=el('optgroup',{label:o.group});for(const [v,t] of o.list)g.append(new Option(t,v));s.append(g)}else s.append(new Option(o[1],o[0]))}s.value=val;if(s.selectedIndex<0){s.append(new Option(cap(val),val));s.value=val}s.onchange=()=>go(s.value);return el('label',{className:wide?'wide':''},label,s)}
   const btn=(t,c,go,label)=>{const b=el('button',{type:'button',className:c,textContent:t,onclick:go});if(label)b.setAttribute('aria-label',label);return b}
   const MOVE=[...moves.map(([group,l])=>({group,list:l.map(a=>[a,moveName(a)])}))],COL=[['','Usual colour'],...Object.keys(COLOR_NAMES).map(c=>[c,cap(c)])]
-  const placePic=p=>{const q=placeSpot(p),e=el('i',{className:'cpic'});e.style.background=`#262e55 url(media/places2.jpg) ${q.at}/${q.size}`;return e}
+  const placePic=p=>{const q=placeSpot(p),e=el('i',{className:'cpic'});e.style.background=`#262e55 url(media/places3.jpg) ${q.at}/${q.size}`;return e}
   const mini=m=>{const c=pics.get(m.line);if(!c)return placePic(m.s.place);const o=el('canvas',{className:'cpic',width:108,height:108});o.getContext('2d').drawImage(c,0,60,270,270,0,0,108,108);return o}
   // somebody who plays the part of Leo is called by their own name
   const known=w=>{const l=lines().find(l=>/^\s*character\s*:/i.test(l)&&new RegExp(`\\bas=${w}\\b`,'i').test(l));return l?cap(l.replace(/^\s*character\s*:\s*/i,'').split(/\s+/)[0].toLowerCase()):who_(w)}

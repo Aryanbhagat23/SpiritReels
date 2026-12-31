@@ -1,6 +1,6 @@
-// Draws media/ready2.jpg, the small pictures of the ready-made people. Needs playwright: node test/ready.mjs
+// Draws media/ready3.jpg, the small pictures of the ready-made people. Needs playwright: node test/ready.mjs
 import {createRequire} from 'node:module';import fs from 'node:fs';import {serve} from './serve.mjs';import {ALL} from '../ready.js';const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT||'playwright')
-const s=await serve(0),b=await chromium.launch({args:['--ignore-gpu-blocklist','--enable-unsafe-swiftshader']}),p=await b.newPage();p.on('pageerror',e=>console.log(e.message));await p.goto(`http://127.0.0.1:${s.address().port}/test/blank.html`)
+const s=await serve(0),b=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--ignore-gpu-blocklist','--enable-unsafe-swiftshader']}),p=await b.newPage();p.on('pageerror',e=>console.log(e.message));await p.goto(`http://127.0.0.1:${s.address().port}/test/blank.html`)
 const u=await p.evaluate(async A=>{const c=document.getElementById('c');c.style.cssText='width:300px;height:300px';const [{stand},{readCharacter}]=await Promise.all([import('/engine/stand.js'),import('/engine/custom.js')]),st=await stand(c),o=document.createElement('canvas');o.width=1280;o.height=Math.ceil(A.length/8)*160;const g=o.getContext('2d'),B=['#4b6fe8','#7a4fd8','#e0588a','#e8743a','#2fa37a','#c9a227'];
  for(const [i,l] of A.entries()){st.show(readCharacter(l).look);const im=new Image();im.src=st.picture(320);await im.decode();const x=i%8*160,y=(i/8|0)*160;g.fillStyle=B[(i*5)%6];g.fillRect(x,y,160,160);g.save();g.beginPath();g.rect(x,y,160,160);g.clip();g.drawImage(im,x-6,y,172,172);g.restore()}return o.toDataURL('image/jpeg',.86)},ALL)
-fs.writeFileSync(new URL('../media/ready2.jpg',import.meta.url),Buffer.from(u.split(',')[1],'base64'));process.exit()
+fs.writeFileSync(new URL('../media/ready3.jpg',import.meta.url),Buffer.from(u.split(',')[1],'base64'));process.exit()

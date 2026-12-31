@@ -3,13 +3,14 @@ import {hit,used as usedOnce,gate,ask as review,askSubscribe} from './review.js'
 import {setupRecorder} from './record.js'
 import * as maker from './maker.js'
 import {LANGS,EXAMPLES} from './lang.js'
-const {make,previews,canMake,warm=()=>{},early,setLight=()=>{},VOICE_MB=63,voiceMB=()=>VOICE_MB,closeVoices=()=>{},PHONE,readStory,direct,time,Stopped,whyNot=()=>'This browser cannot save videos. Open this page in Chrome.'}=maker
+const {make,previews,canMake,warm=()=>{},early,setLight=()=>{},VOICE_MB=63,voiceMB=()=>VOICE_MB,closeVoices=()=>{},PHONE,isWide=()=>false,longest=()=>180,readStory,direct,time,Stopped,whyNot=()=>'This browser cannot save videos. Open this page in Chrome.'}=maker
 import {setupStudio,MOVES,moveName} from './studio.js'
 import {setupBuilder} from './builder.js'
+import {READY} from './ready.js'
 import {COLOR_NAMES,SKINS,STYLES,WEARS,HATS,SIZES,VOICE_NAMES,EXTRAS,BADGES} from './engine/custom.js'
 import {setupHome} from './home.js';import {PLACES,placeSpot,TIMES,ACTIONS,CAMERAS,CAST,COLORS,SPOTS,LOOKS,BACKS,TONES} from './engine/director.js';import {ITEM_NAMES} from './engine/items.js'
 const $=id=>document.getElementById(id),store={get(k){try{return JSON.parse(localStorage.getItem('spiritreel.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('spiritreel.'+k,JSON.stringify(v))}catch{}}}
-const STARTERS=[['The door that was not there',null],['The knight who said goodbye (a sad love story)','71 the knight who said goodbye'],['I borrowed the moon (magic and own characters)','41 borrowed the moon'],['The Boy With No Spirit, part 1','11 no spirit part 1'],['Count Mine (a full fight)','21 count mine'],['The Boy With No Spirit, part 3 (big fight)','13 no spirit part 3'],['I sold my brother to aliens (own characters)','31 sold my brother'],['My brother returned me to the shop (funny rant)','51 returned me'],['One lie','01 one lie'],['The red streetlight','02 the red streetlight'],['My level says zero','03 my level says zero']]
+const STARTERS=[['The door that was not there',null],['The lion who bought the canteen (funny animals)','81 the lion who bought the canteen'],['The cobra and the last samosa (funny animals)','82 the cobra and the last samosa'],['The little cub’s first job (wide, for YouTube)','83 the little cubs first job'],['The knight who said goodbye (a sad love story)','71 the knight who said goodbye'],['I borrowed the moon (magic and own characters)','41 borrowed the moon'],['The Boy With No Spirit, part 1','11 no spirit part 1'],['Count Mine (a full fight)','21 count mine'],['The Boy With No Spirit, part 3 (big fight)','13 no spirit part 3'],['I sold my brother to aliens (own characters)','31 sold my brother'],['My brother returned me to the shop (funny rant)','51 returned me'],['One lie','01 one lie'],['The red streetlight','02 the red streetlight'],['My level says zero','03 my level says zero']]
 const FIRST=`title: The Door That Was Not There | Part 1
 series: The Hidden Door
 part: 1
@@ -30,16 +31,18 @@ if(INAPP){$('inapp').hidden=false;$('inwhich').textContent=IPHONE?'Safari':'Chro
 let film=null;function sharing(blob,name){film=null;try{const f=new File([blob],name,{type:'video/mp4'});if(PHONE&&navigator.canShare?.({files:[f]}))film=f}catch{}$('share').hidden=!film
   $('savehelp').textContent=!PHONE?'':INAPP&&!film?`Nothing happens when you tap Download? This app cannot save files. Open the page in ${IPHONE?'Safari':'Chrome'} and make the video there.`:film?(IPHONE?'To put it in your photos, tap “Share or save” and choose “Save Video”.':'After you tap Download, look in your Downloads folder. Not there? Tap “Share or save”.'):'After you tap Download, look in your Downloads folder.'}
 $('share').onclick=async()=>{if(!film)return;hit('share-video','Pressed Share or save');try{await navigator.share({files:[film]})}catch(e){if(e.name!=='AbortError')$('savehelp').textContent=INAPP?`This app cannot save the video. Open the page in ${IPHONE?'Safari':'Chrome'} and make it there.`:'The share menu did not open. Tap “Download the video” instead.'}}
-const setText=t=>{let m={meta:{},lines:[],chars:[]};try{m=readStory(t)}catch{};extra=Object.fromEntries(Object.entries(m.meta).filter(([k])=>!['title','series','part','music','voice','language','captions'].includes(k)&&m.meta[k]));$('title').value=m.meta.title||'';$('series').value=m.meta.series||'';$('part').value=m.meta.part||'';$('tune').value=m.meta.music||'dark';$('lang').value=m.lines.lang||'en';if(m.meta.captions)$('caps').checked=!/^(off|no|none)$/i.test(m.meta.captions);$('teller').value=m.meta.voice||($('teller').value==='mine'?'mine':'classic');if(!$('teller').value)$('teller').value='classic';$('story').value=[...m.chars.map(c=>c.line),...m.lines].join('\n');changed()}
+const frame_=()=>$('stage').classList.toggle('wideshot',$('shape').value==='wide')
+const setText=t=>{let m={meta:{},lines:[],chars:[]};try{m=readStory(t)}catch{};extra=Object.fromEntries(Object.entries(m.meta).filter(([k])=>!['title','series','part','music','voice','language','captions','shape'].includes(k)&&m.meta[k]));$('shape').value=isWide(m.meta)?'wide':'tall';frame_();$('title').value=m.meta.title||'';$('series').value=m.meta.series||'';$('part').value=m.meta.part||'';$('tune').value=m.meta.music||'dark';$('lang').value=m.lines.lang||'en';if(m.meta.captions)$('caps').checked=!/^(off|no|none)$/i.test(m.meta.captions);$('teller').value=m.meta.voice||($('teller').value==='mine'?'mine':'classic');if(!$('teller').value)$('teller').value='classic';$('story').value=[...m.chars.map(c=>c.line),...m.lines].join('\n');changed()}
 let extra={},mended=[];const one=x=>x.replace(/\s+/g,' ').trim()
-function full(){const m={...extra,title:one($('title').value),series:one($('series').value),part:$('series').value.trim()?($('part').value||'1'):'',music:$('tune').value==='dark'?'':$('tune').value,voice:$('teller').value==='classic'?'':$('teller').value,language:$('lang').value==='en'?'':$('lang').value,captions:$('caps').checked?'':'off'};return Object.entries(m).filter(([,v])=>v).map(([k,v])=>`${k}: ${v}`).join('\n')+'\n---\n'+$('story').value}
+function full(){const m={...extra,title:one($('title').value),series:one($('series').value),part:$('series').value.trim()?($('part').value||'1'):'',music:$('tune').value==='dark'?'':$('tune').value,voice:$('teller').value==='classic'?'':$('teller').value,language:$('lang').value==='en'?'':$('lang').value,captions:$('caps').checked?'':'off',shape:$('shape').value==='wide'?'wide':''};return Object.entries(m).filter(([,v])=>v).map(([k,v])=>`${k}: ${v}`).join('\n')+'\n---\n'+$('story').value}
 // what was repaired in the story, in plain words
 function told_(n){const b=$('mended');b.hidden=!n.length;if(!n.length)return;b.textContent='Your story works. Small fixes: '+n.slice(0,4).join(', ')+(n.length>4?` and ${n.length-4} more`:'')+'.'}
-function changed(){const t=$('story').value.trim();if(!t){$('count').textContent='';return}try{const {meta,lines,chars,notes}=readStory(full());told_(notes.length?notes:mended);if(lines.lang!==$('lang').value){$('lang').value=lines.lang;langs?.()}const n=time(direct(lines,chars),meta);$('count').textContent=`About ${Math.round(n)} seconds`+(n>60?'. Shorter stories usually hold people better.':'')}catch(e){$('count').textContent=e.message}clearTimeout(rt);rt=setTimeout(()=>{mine?.refresh();people()},250)}
+function changed(){const t=$('story').value.trim();if(!t){$('count').textContent='';return}try{const {meta,lines,chars,notes}=readStory(full());told_(notes.length?notes:mended);if(lines.lang!==$('lang').value){$('lang').value=lines.lang;langs?.()}const n=time(direct(lines,chars),meta);$('count').textContent=`About ${Math.round(n)} seconds`+(n>longest()?`. The limit here is ${longest()/60} minutes.`:n>60&&$('shape').value!=='wide'?'. Shorter stories usually hold people better.':'')}catch(e){$('count').textContent=e.message}clearTimeout(rt);rt=setTimeout(()=>{mine?.refresh();people()},250)}
 var rt,mine,studio,whoBox,builder,home;let st;let langs;const typed=()=>{changed();clearTimeout(st);$('saved').textContent='';st=setTimeout(()=>{store.set('draft',full());$('saved').textContent='Saved in this browser'},500)}
 // The last choice counts: "No music" takes away a music file that was picked before.
 $('tune').addEventListener('input',()=>{if($('tune').value==='none')$('music').value=''})
-for(const k of ['title','series','part','tune','teller','lang','story','caps'])$(k).addEventListener('input',typed)
+$('shape').addEventListener('change',()=>{frame_();hit($('shape').value==='wide'?'shape-wide':'shape-tall','Chose the video shape')})
+for(const k of ['shape','title','series','part','tune','teller','lang','story','caps'])$(k).addEventListener('input',typed)
 addEventListener('pagehide',()=>store.set('draft',full()))
 STARTERS.forEach(([n],i)=>$('starter').add(new Option(n,i)));$('starter').add(new Option('Empty page','x'))
 $('starter').selectedIndex=store.get('draft')?-1:0
@@ -76,7 +79,7 @@ if(died){const v=again&&/voice/.test(died);say(v?'Your browser ran out of memory
 // ---- status
 function say(t,bad){$('status').textContent=t;$('status').className=bad?'bad':''}
 function bar(x){$('barbox').hidden=x==null;if(x==null)return;$('bar').value=x}
-function lock(b,what=''){busy=b;tabbed.set('busy',b?what:'');stop=false;for(const k of ['look','starter','lang','langexample','clear','unclear','caps'])$(k).disabled=b;$('stop').hidden=!b;mine.lock(b);limits()}
+function lock(b,what=''){busy=b;tabbed.set('busy',b?what:'');stop=false;for(const k of ['look','starter','lang','langexample','clear','unclear','caps','shape'])$(k).disabled=b;$('stop').hidden=!b;mine.lock(b);limits()}
 $('stop').onclick=()=>{stop=true;say('Stopping…')};addEventListener('beforeunload',e=>{if(busy)e.preventDefault()});addEventListener('pagehide',()=>tabbed.set('busy',''));addEventListener('pageshow',e=>{if(e.persisted&&busy)tabbed.set('busy','back')})
 addEventListener('slow-pictures',()=>{if(busy&&!stop)say('The connection is slow. Trying again…')})
 const fail=e=>{bar(null);e instanceof Stopped?say('Stopped. Nothing was saved.'):say(e.message||'Something went wrong. Reload the page and try again.',true);if(!(e instanceof Stopped))console.error(e)}
@@ -90,14 +93,14 @@ let pace=[];const left_=x=>{const t=performance.now();if(pace.length&&x<pace.at(
 // Not with mobile data, data saver or a weak connection, and not for somebody who reads the story aloud.
 let begun=false;function soon(){const n=navigator.connection;if(begun||busy||$('teller').value==='mine'||!early||!able||!room()||n?.saveData||n?.type==='cellular'||(PHONE&&n?.type!=='wifi')||/2g|3g/.test(n?.effectiveType||''))return;begun=true
   const tell=t=>{if(!busy)$('early').textContent=t};early(x=>tell(x<.999?`Getting the voice ready while you write: ${mb(x)} of ${all_()} MB`:''),$('lang').value).then(()=>tell('The voice is ready.')).catch(()=>{begun=false;tell('')})}
-for(const k of ['ask','askfight','askown','look'])$(k)?.addEventListener('click',soon);$('story').addEventListener('input',soon)
+for(const k of ['ask','askfight','askown','askpets','look'])$(k)?.addEventListener('click',soon);$('story').addEventListener('input',soon)
 // Somebody who cannot wait for the voice still gets a video, with captions and music.
 let quiet=false,skip=false,waiting;$('skip').onclick=()=>{if(busy){skip=true;$('skipbox').hidden=true;say('Going on without the voice…')}else{quiet=true;hit('without-voice','Made it without the voice');$('go').onclick().finally(()=>quiet=false)}}
 let step='',told=0;addEventListener('pagehide',()=>{if(busy&&step)hit('left-while-'+step,'Left the page: '+step)})
 const NAME=document.title,tab=t=>document.title=t?t+' | SpiritReels':NAME
 $('go').onclick=async()=>{if(!$('story').value.trim())return say('Write a story first.',true);if(!able){hit('cannot-make-'+('VideoEncoder' in window?'no-video-type':'no-encoder'),'This browser cannot save videos');return say(whyNot(),true)}if(!room()){limits();return say($('left').textContent,true)}if(mine.recording())return say('Finish your recording first.',true);try{const r=readStory(full());direct(r.lines,r.chars)}catch(e){return say(e.message,true)}
   if(!await gate())return say('Give a star rating to make your next video.');const voice=await mine.take();lock(true,'video');$('early').textContent='';if(!voice.full&&!quiet)warm($('lang').value,full());await askSubscribe();hit('make-video','Pressed Make my video');bar(0);$('done').hidden=true;const t0=performance.now();let p0=0,wake=null,live=null,v0=null;$('skipbox').hidden=true
-  const next=s=>{if(step!==s){step=s;if(busy)tabbed.set('busy','video-'+s);hit('step-'+s,'Reached: '+s)}},seen=c=>{if(!live){live=document.createElement('canvas');live.width=270;live.height=480;show(live);$('stage').scrollIntoView({block:'nearest',behavior:'smooth'})}live.getContext('2d').drawImage(c,0,0,270,480)}
+  const next=s=>{if(step!==s){step=s;if(busy)tabbed.set('busy','video-'+s);hit('step-'+s,'Reached: '+s)}},seen=n_=>{const c=n_;if(!live){live=document.createElement('canvas');{const w=n_.width>n_.height;live.width=w?480:270;live.height=w?270:480}show(live);$('stage').scrollIntoView({block:'nearest',behavior:'smooth'})}live.getContext('2d').drawImage(c,0,0,live.width,live.height)}
   const lost=()=>say('No internet connection. The download goes on when you are back online.',true);addEventListener('offline',lost)
   try{const file=$('music').files[0];let own;if(file){say('Reading your music…');const x=new OfflineAudioContext(2,1,48000);let b;try{b=await x.decodeAudioData(await file.arrayBuffer())}catch{throw Error('That music file could not be read. Use an MP3, M4A or WAV file.')}own=[...Array(Math.min(2,b.numberOfChannels)).keys()].map(c=>b.getChannelData(c).slice(0,48000*240))}
     wake=await navigator.wakeLock?.request('screen').catch(()=>null);step='voice'
@@ -138,7 +141,7 @@ item: ${ITEMW.join(', ')} (a thing the person holds, wears or stands next to; on
 
 Reply with the story text only.`
 $('rate').onclick=async()=>{if(await review())$('rate').textContent='Thank you for your review'}
-for(const [k,n] of [['ask','copy-story-prompt'],['askown','copy-character-prompt'],['askfight','copy-fight-prompt'],['save','download-video']])$(k).addEventListener('click',()=>hit(n))
+for(const [k,n] of [['ask','copy-story-prompt'],['askown','copy-character-prompt'],['askpets','copy-animal-prompt'],['askfight','copy-fight-prompt'],['save','download-video']])$(k).addEventListener('click',()=>hit(n))
 $('askfight').onclick=e=>copy(e.target,`Write a 25 to 35 second anime-style fight for a vertical video with block characters. My two fighters and the reason they fight: [WRITE YOUR IDEA HERE]
 
 The fight has five parts, in this order:
@@ -184,6 +187,38 @@ part: 1
 [place=street time=blood who=leo,hollow do=strike,hit mood=angry fx=versus,drop,aura:blue@leo cam=spin hold=1.5]
 
 ${WORDS}`)
+$('askpets').onclick=e=>{const w=$('shape').value==='wide';copy(e.target,`Write a story with funny talking animals that live like people. My idea: [WRITE YOUR IDEA HERE]
+
+${w?'It is a wide video of 90 to 150 seconds, with 22 to 34 story lines.':'It is a Short of 30 to 45 seconds, with 10 to 13 story lines.'}
+
+The story has four parts:
+1. Somebody is poor or small, and has one clear problem.
+2. The others laugh, but one friend helps.
+3. Hard work, or one honest choice, changes everything.
+4. The friend from the beginning gets something good. The last line goes back to the first problem.
+
+Rules:
+- Original animals and names only. Do not copy animals from other channels.
+- First, 2 to 4 character lines. The animals are lion, cobra and pigeon. style=none makes a lion without a mane, like a mother or a cub.
+- Poor looks: wear=tunic or wear=plain with extra=neckcloth,patches. Rich looks: wear=suit or wear=royal with extra=chain,shades. A waiter: hat=waiter extra=apron,bowtie.
+- When somebody gets rich, write one more character with a new name for the rich look.
+- Short, simple sentences. Every line starts with directions in square brackets.
+- Speech goes in "quotes" and the line needs says=NAME.
+- Use the canteen and the village most of the time.
+
+A character line looks like these, and uses only words like these:
+${READY.find(g=>g[0]==='Animals')[1].map(l=>'character: '+l).join('\n')}
+voice: ${Object.keys(VOICE_NAMES).join(', ')}
+
+Format:
+title: ...
+${w?'shape: wide\n':''}music: funny
+character: ...
+---
+[place=canteen time=day who=babbar do=walk mood=sad fx=none cam=wide] This lion had only one coin.
+[place=canteen time=day who=babbar do=talk mood=sad fx=none says=babbar cam=close] "One cup of chai, please."
+
+${WORDS.replace('who: ','who: your own characters, or ')}`)}
 $('askown').onclick=e=>copy(e.target,`Write a funny 20 to 30 second Short with block characters that you design. My idea: [WRITE YOUR IDEA HERE]
 
 The story has four parts:

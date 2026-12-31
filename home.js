@@ -4,8 +4,8 @@ import {ALL,nameOf,picOf} from './ready.js'
 import {MOST} from './engine/custom.js'
 const $=id=>document.getElementById(id),cap=t=>t[0].toUpperCase()+t.slice(1)
 const OWN=/^\s*character\s*:/i,ownName=l=>l.replace(OWN,'').trim().split(/\s+/)[0].toLowerCase(),asOf=l=>l.match(/\bas=(\w+)/i)?.[1].toLowerCase()
-export const PLACE_NAMES={street:'Street',room:'Bedroom',plaza:'Town square',gate:'Old gate',school:'School',basement:'Basement',shrine:'Shrine',forest:'Forest',beach:'Beach',rooftop:'Rooftop',arena:'Arena',snow:'Snow',castle:'Throne room',volcano:'Volcano',moon:'Moon',palace:'Palace',village:'Village',garden:'Garden',balcony:'Balcony',chapel:'Chapel',camp:'Knight camp'}
-const TOP=['village','beach','volcano','garden','moon','rooftop','school','snow','arena']
+export const PLACE_NAMES={street:'Street',room:'Bedroom',plaza:'Town square',gate:'Old gate',school:'School',basement:'Basement',shrine:'Shrine',forest:'Forest',beach:'Beach',rooftop:'Rooftop',arena:'Arena',snow:'Snow',castle:'Throne room',volcano:'Volcano',moon:'Moon',palace:'Palace',village:'Village',garden:'Garden',balcony:'Balcony',chapel:'Chapel',camp:'Knight camp',canteen:'Canteen'}
+const TOP=['canteen','village','beach','volcano','garden','moon','rooftop','school','arena']
 // the person with the most scenes has the main part
 export function mainOf(text){try{const {lines,chars}=readStory(text.split('\n').filter(l=>!OWN.test(l)).join('\n')),n={};for(const x of direct(lines,chars))for(const w of new Set(x.who))if(CAST.includes(w))n[w]=(n[w]||0)+1;return Object.entries(n).sort((a,b)=>b[1]-a[1])[0]?.[0]||''}catch{return 'leo'}}
 export const playing=text=>{const l=text.split('\n').find(l=>OWN.test(l)&&asOf(l)&&ALL.some(x=>nameOf(x)===ownName(l)));return l?ownName(l):''}

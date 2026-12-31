@@ -2,7 +2,7 @@
 
 **Write a story. Get an animated Short.**
 
-Type a script, press one button, and SpiritReels makes a vertical 1080 × 1920 video with block characters, voices, dark music, sound effects and captions. It runs completely in the browser: no server, no account, no fees.
+Type a script, press one button, and SpiritReels makes a vertical 1080 × 1920 video (or a wide 1920 × 1080 one) with block characters, voices, dark music, sound effects and captions. It runs completely in the browser: no server, no account, no fees.
 
 ![A scene from a video made with SpiritReels](media/sample.jpg)
 
@@ -38,6 +38,8 @@ Every night at midnight, a red door appears on my street.
 [place=street time=blood who=leo do=powerup fx=drop,spirit:blue@leo cam=rise] So I woke up my spirit.
 [place=street time=blood who=leo,hollow do=strike,hit fx=versus,slash cam=spin hold=1.5]
 ```
+
+A line `shape: wide` under the title makes a wide video. A computer can make 5 minutes, a phone 3 minutes. A character line with `animal=lion`, `animal=cobra` or `animal=pigeon` makes an animal.
 
 Plain sentences work on their own. Square brackets let you direct a line: `place`, `time`, `who`, `do`, `mood`, `fx`, `cam`, and `says` for the speaker. A line without words needs `hold=` and a number of seconds. The site lists every word you can use.
 

@@ -1,9 +1,11 @@
 // The update line at the top of the page. Only the big new things, newest first. Small fixes do not belong here.
 // date (year-month-day), a short title, one short sentence, where a tap goes and, for the three at the front, a picture.
 export const NEWS=[
+  {date:'2026-12-31',pic:'media/home/canteen.webp',title:'Funny animals',text:'A lion, a cobra and a pigeon. Poor or rich, with a canteen.',go:'#studio'},
+  {date:'2026-12-31',pic:'media/home/animals.webp',title:'Wide videos',text:'For normal YouTube videos. On a computer, up to 5 minutes long.',go:'#shape'},
   {date:'2026-12-29',pic:'media/home/palace.webp',title:'The old kingdom',text:'Kings, knights, a horse and a ring.',go:'#make'},
-  {date:'2026-12-29',pic:'media/home/languages.webp',title:'5 more languages',text:'Hindi, Spanish, French, Italian and Portuguese.',go:'#make'},
-  {date:'2026-12-29',pic:'media/home/school.webp',title:'Captions on or off',text:'And school is really dark at night now.',go:'#caps'},
+  {date:'2026-12-29',title:'5 more languages',text:'Hindi, Spanish, French, Italian and Portuguese.',go:'#make'},
+  {date:'2026-12-29',title:'Captions on or off',text:'And school is really dark at night now.',go:'#caps'},
   {date:'2026-12-28',title:'Build your story with scene cards',text:'Tap to choose the place, the words and the camera. Control every person, not only the hero.',go:'#make'},
   {date:'2026-12-28',title:'Gods, new voices and feelings',text:'22 ready-made characters, 9 new voices, and voices that whisper, cry or shout.',go:'#studio'},
   {date:'2026-12-28',title:'Free music: Moonfall Aura',text:'A dark, slowed song. Listen, download it, or put it in your video.',go:'#song'},

@@ -1,4 +1,4 @@
-// People who are ready to use. Everyone is our own design. media/ready2.jpg has their pictures in this order (node test/ready.mjs draws it).
+// People who are ready to use. Everyone is our own design. media/ready3.jpg has their pictures in this order (node test/ready.mjs draws it).
 export const READY=[
 ['Gods',[
  'sola skin=tan hair=yellow tips=orange style=flame eyes=orange wear=divine top=white legs=white shoes=yellow accent=yellow extra=sunring,marks,shine voice=god',
@@ -33,9 +33,18 @@ export const READY=[
  'tobin skin=peach hair=brown style=messy eyes=green wear=tunic top=brown legs=grey shoes=brown accent=green extra=freckles voice=boy',
  'bess skin=brown hair=black style=pony eyes=brown wear=maiden top=green legs=brown shoes=brown accent=yellow extra=lashes,blush voice=woman',
  'cedric skin=light hair=black style=long eyes=purple wear=royal top=black legs=black accent=purple hat=feather extra=smirk,cape,fur voice=villain',
- 'bram skin=dark hair=black style=short eyes=brown wear=knight top=red legs=grey shoes=grey accent=yellow hat=knight size=big voice=tough']]]
+ 'bram skin=dark hair=black style=short eyes=brown wear=knight top=red legs=grey shoes=grey accent=yellow hat=knight size=big voice=tough']],
+['Animals',[
+ 'babbar animal=lion wear=tunic top=#9a7a55 legs=brown shoes=brown accent=red extra=neckcloth,patches,tail voice=man',
+ 'sultan animal=lion wear=royal top=#4a1030 legs=black shoes=black accent=yellow extra=chain,shades,tail voice=man',
+ 'rani animal=lion style=none wear=gown top=pink legs=white accent=yellow hat=tiara extra=lashes,chain,tail voice=woman',
+ 'chotu animal=lion style=none wear=overalls top=red legs=blue shoes=white size=small extra=tail voice=little',
+ 'naagesh animal=cobra wear=plain top=#e9e2d0 sleeves=short accent=orange extra=neckcloth,patches voice=old',
+ 'bhujang animal=cobra wear=suit top=purple accent=yellow hat=top extra=chain voice=villain',
+ 'gutru animal=pigeon wear=plain top=#d9dfe8 legs=grey accent=red hat=waiter extra=apron,bowtie voice=kid',
+ 'kaptan animal=pigeon wear=suit top=black legs=black accent=yellow extra=chain,shades voice=tough']]]
 export const ALL=READY.flatMap(([,l])=>l)
 export const nameOf=l=>l.split(' ')[0]
-// the place of a picture in media/ready2.jpg, eight in a row
+// the place of a picture in media/ready3.jpg, eight in a row
 export const ROWS=Math.ceil(ALL.length/8)
 export const picOf=i=>`${i%8*100/7}% ${Math.floor(i/8)*100/(ROWS-1)}%`

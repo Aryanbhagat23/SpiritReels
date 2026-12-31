@@ -1,0 +1,19 @@
+title: The Lion Who Bought The Canteen
+music: funny
+character: babbar animal=lion wear=tunic top=#9a7a55 legs=brown shoes=brown accent=red extra=neckcloth,patches,tail voice=man
+character: sultan animal=lion wear=royal top=#4a1030 legs=black shoes=black accent=yellow extra=chain,shades,tail voice=man
+character: gutru animal=pigeon wear=plain top=#d9dfe8 legs=grey accent=red hat=waiter extra=apron,bowtie voice=kid
+character: kaptan animal=pigeon wear=suit top=black legs=black accent=yellow extra=chain,shades voice=tough
+---
+[place=canteen time=day who=babbar do=walk mood=sad fx=none cam=wide] This lion had only one coin. And he was very hungry.
+[place=canteen time=day who=babbar,kaptan do=talk,stand mood=sad,neutral fx=none says=babbar cam=close] "Sir, one cup of chai, please."
+[place=canteen time=day who=kaptan,babbar do=laugh,sad mood=happy,sad fx=none says=kaptan cam=close] "One coin? Go and drink the rain!"
+[place=canteen time=day who=kaptan,babbar do=laugh,sad mood=happy,sad back=many backdo=laugh fx=none cam=wide] Everybody laughed at him.
+[place=canteen time=dusk who=gutru,babbar do=talk,shock mood=happy,shock fx=calm says=gutru cam=close] "Take my chai. Pay me when you are rich."
+[place=village time=dusk who=babbar do=run mood=angry fx=none cam=side] So he worked. Day and night. For five years.
+[place=canteen time=day who=kaptan do=shock mood=shock fx=drop cam=close hold=1.2]
+[place=canteen time=day who=sultan do=walk mood=neutral back=many backdo=cheer fx=money,crowd cam=low] Then a rich lion came to the canteen.
+[place=canteen time=day who=kaptan,sultan do=wave,stand mood=happy,neutral fx=none says=kaptan cam=close] "Welcome, sir! What do you want?"
+[place=canteen time=day who=sultan,kaptan do=point,shock mood=neutral,shock fx=impact says=sultan cam=close] "The whole canteen."
+[place=canteen time=day who=sultan,gutru do=point,shock mood=happy,shock fx=confetti cam=wide] He bought it. And he gave the keys to the little pigeon.
+[place=canteen time=day who=gutru,sultan do=cry,stand mood=happy,happy fx=none says=sultan cam=close] "I am rich now. This is for the chai."
