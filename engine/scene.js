@@ -155,7 +155,7 @@ for(const k in nums)nums[k].visible=false
  if(s.cam==='fist'){const o=cast[s.who[1]]||lead,a=lead.g.position,b=o.g.position,f=lead===o?lead.g.rotation.y:Math.atan2(b.x-a.x,b.z-a.z);fv=58;p=[Math.max(s.place==='shrine'?-5.4:-20,Math.min(s.place==='shrine'?5.4:20,a.x-Math.sin(f)*(WIDE?4.4:5.4))),4.6*lead.L.s,a.z+(WIDE?4.6:4.2)];l=[(a.x+b.x*2)/3,(vs?3:2.6)*o.L.s+Math.max(0,o.move?.by||0)*.6,b.z]}
  if(vs&&WIDE&&!cl&&!['behind','fly','sky'].includes(s.cam)){const k=tall?.8:.66;p=p.map((v,i)=>l[i]+(v-l[i])*k);const up=Math.max(...s.who.slice(0,2).map(w=>cast[w].move?.by||0));if(up>1.5){l[1]+=up*.35;p[1]+=up*.25;p[2]+=up*.9}}
  // A wide picture shows more at the sides, so the camera goes nearer.
- if(WIDE&&!vs&&!cl&&!['behind','fly','sky','eyes','fist','bell','wall','crash'].includes(s.cam)&&!['giant','ufo','hand','monster'].some(f=>f in fx)){const k=s.cam==='wide'?.68:.8;p=p.map((v,i)=>l[i]+(v-l[i])*k)}
+ if(WIDE&&!cl&&!['behind','fly','sky','eyes','fist','bell','wall','crash'].includes(s.cam)&&!['giant','ufo','hand','monster'].some(f=>f in fx)){const k=vs?.66:s.cam==='wide'?.68:.8;p=p.map((v,i)=>l[i]+(v-l[i])*k)}
  if(held&&['close','closeside'].includes(s.cam)){fv=47;p[2]+=1.7;l[0]+=held*(s.cam==='closeside'?.95:.7)*lead.L.s;l[1]+=.1}
  {const big=!cl&&!vs&&['push','low','side'].includes(s.cam)&&(s.items||[]).map(x=>ITEMS[x.k].at);if(big&&big.includes('back')){p[2]*=1.3;p[1]+=.8;l[1]-=.3}else if(big&&big.includes('ground')){p[2]*=1.24;p[1]+=.5;l[0]+=.5}}
  const sh=(('flash' in fx||'monster' in fx)?.2*Math.max(.1,1-(t-s.t0)*1.5):0)+shake,lim={room:9.3,school:9,basement:8.5,castle:8.6,chapel:7.6,balcony:9,rooftop:15,arena:17}[s.place]||40;p[0]=Math.max(-lim,Math.min(lim,p[0]))+Math.sin(t*1.1)*.06

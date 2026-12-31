@@ -1,4 +1,4 @@
-// Our own animal people: a lion, a cobra and a pigeon. They use the same body, so every move, place and power works with them.
+// Our own animal people: a lion, a cobra, a pigeon and a cat. They use the same body, so every move, place and power works with them.
 import * as T from 'three'
 export function animal(q,L,{part,std,strands,hm,RB,mix,rnd}){
  const h=q.head,b=q.body,sk=mix(L.skin,L.skin,0),S=(c,r=.55,o={})=>std(c,{roughness:r,...o}),jaw=new T.Group(),V=(...a)=>new T.Vector3(...a),gold=S('#ffc93a',.24,{metalness:.7,emissive:'#6a3a00',emissiveIntensity:.3})
@@ -14,6 +14,14 @@ export function animal(q,L,{part,std,strands,hm,RB,mix,rnd}){
   part(h,RB(.5,.2,.2,.05),S('#5a1220',.6),0,-.4,.62)
   jaw.position.set(0,-.36,.52);ball(jaw,.2,cream,0,-.07,.15,1.15,.5,.95);for(const s of [-1,1]){const t=part(h,new T.ConeGeometry(.034,.11,10),S('#fffdf2',.3),s*.13,-.43,.83);t.rotation.x=Math.PI}
   const g=new T.Mesh(strands([-2,-1,0,1,2].map(i=>({p:[[i*.05,-.1,.2],[i*.07,-.2,.25],[i*.05,-.36+Math.abs(i)*.04,.22]],w:.08,h:.06,c:mix(L.hair,'#f08a2c',.3)}))),hm);if(L.mane)jaw.add(g)
+ }
+ if(L.animal==='cat'){
+  const fur=S(sk,.65),dk=S(L.hair,.7),wh=S('#fbf6ee',.7),pink=S('#f59db0',.6),bl=S('#15151c',.5)
+  for(const s of [-1,1]){const e=part(h,flat([[-.27,0],[-.16,.3],[.03,.62],[.2,.32],[.27,0],[0,-.06],[-.27,0]],.12,.04),fur,s*.42,.6,.02);e.rotation.z=-s*.16;e.scale.x=s;const n=part(h,flat([[-.16,.04],[-.09,.24],[.03,.44],[.12,.24],[.16,.04],[0,0],[-.16,.04]],.03,.02),pink,s*.42,.62,.19);n.rotation.z=-s*.16;n.scale.x=s
+   ball(h,.2,wh,s*.15,-.3,.71,1.05,.78,.72);for(let i=0;i<3;i++){const w=part(h,new T.CylinderGeometry(.011,.005,.62,6),bl,s*.6,-.27-i*.075,.74);w.rotation.z=s*(1.42+i*.13);w.rotation.y=s*.25}
+   for(const y of [-.02,.17])part(h,RB(.07,.075,.42,.03),dk,s*.63,y,.18)}
+  for(const [x,l] of [[-.17,.2],[0,.3],[.17,.2]])part(h,RB(.085,l,.07,.03),dk,x,.62-l/2,.615);part(h,RB(.085,.06,.9,.03),dk,0,.64,.1);for(const s of [-1,1])part(h,RB(.085,.06,.7,.03),dk,s*.17,.64,.15)
+  const no=part(h,RB(.17,.1,.1,.045),pink,0,-.19,.85);no.rotation.x=-.2;part(h,RB(.38,.16,.18,.05),S('#5a1220',.6),0,-.42,.61);jaw.position.set(0,-.38,.52);ball(jaw,.17,wh,0,-.06,.13,1.1,.5,.9);for(const s of [-1,1]){const t=part(h,new T.ConeGeometry(.026,.08,10),wh,s*.09,-.43,.81);t.rotation.x=Math.PI}
  }
  if(L.animal==='cobra'){
   const sc=S(sk,.38),be=S(L.belly||'#f3dc92',.6),dk=S(mix(sk,'#041a20',.45),.45)

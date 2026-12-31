@@ -10,7 +10,7 @@ import {READY} from './ready.js'
 import {COLOR_NAMES,SKINS,STYLES,WEARS,HATS,SIZES,VOICE_NAMES,EXTRAS,BADGES} from './engine/custom.js'
 import {setupHome} from './home.js';import {PLACES,placeSpot,TIMES,ACTIONS,CAMERAS,CAST,COLORS,SPOTS,LOOKS,BACKS,TONES} from './engine/director.js';import {ITEM_NAMES} from './engine/items.js'
 const $=id=>document.getElementById(id),store={get(k){try{return JSON.parse(localStorage.getItem('spiritreel.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('spiritreel.'+k,JSON.stringify(v))}catch{}}}
-const STARTERS=[['The door that was not there',null],['The lion who bought the canteen (funny animals)','81 the lion who bought the canteen'],['The cobra and the last samosa (funny animals)','82 the cobra and the last samosa'],['The little cub’s first job (wide, for YouTube)','83 the little cubs first job'],['The knight who said goodbye (a sad love story)','71 the knight who said goodbye'],['I borrowed the moon (magic and own characters)','41 borrowed the moon'],['The Boy With No Spirit, part 1','11 no spirit part 1'],['Count Mine (a full fight)','21 count mine'],['The Boy With No Spirit, part 3 (big fight)','13 no spirit part 3'],['I sold my brother to aliens (own characters)','31 sold my brother'],['My brother returned me to the shop (funny rant)','51 returned me'],['One lie','01 one lie'],['The red streetlight','02 the red streetlight'],['My level says zero','03 my level says zero']]
+const STARTERS=[['The door that was not there',null],['The day the sun did not come up (wide animal adventure)','84 the day the sun did not come up'],['The lion who bought the canteen (funny animals)','81 the lion who bought the canteen'],['The cobra and the last samosa (funny animals)','82 the cobra and the last samosa'],['The little cub’s first job (wide, for YouTube)','83 the little cubs first job'],['The knight who said goodbye (a sad love story)','71 the knight who said goodbye'],['I borrowed the moon (magic and own characters)','41 borrowed the moon'],['The Boy With No Spirit, part 1','11 no spirit part 1'],['Count Mine (a full fight)','21 count mine'],['The Boy With No Spirit, part 3 (big fight)','13 no spirit part 3'],['I sold my brother to aliens (own characters)','31 sold my brother'],['My brother returned me to the shop (funny rant)','51 returned me'],['One lie','01 one lie'],['The red streetlight','02 the red streetlight'],['My level says zero','03 my level says zero']]
 const FIRST=`title: The Door That Was Not There | Part 1
 series: The Hidden Door
 part: 1
@@ -187,24 +187,25 @@ part: 1
 [place=street time=blood who=leo,hollow do=strike,hit mood=angry fx=versus,drop,aura:blue@leo cam=spin hold=1.5]
 
 ${WORDS}`)
-$('askpets').onclick=e=>{const w=$('shape').value==='wide';copy(e.target,`Write a story with funny talking animals that live like people. My idea: [WRITE YOUR IDEA HERE]
+$('askpets').onclick=e=>{const w=$('shape').value==='wide';copy(e.target,`Write an adventure with funny talking animals that live like people. My idea: [WRITE YOUR IDEA HERE]
 
 ${w?'It is a wide video of 90 to 150 seconds, with 22 to 34 story lines.':'It is a Short of 30 to 45 seconds, with 10 to 13 story lines.'}
 
-The story has four parts:
-1. Somebody is poor or small, and has one clear problem.
-2. The others laugh, but one friend helps.
-3. Hard work, or one honest choice, changes everything.
-4. The friend from the beginning gets something good. The last line goes back to the first problem.
+The story has five parts:
+1. The first line is something impossible, or a big problem for everybody.
+2. A small hero wants to fix it. Nobody believes in him.
+3. He finds a funny friend, who is afraid of one thing.
+4. The villain is stronger. The hero loses first. Then the friend does the thing he is afraid of, and they win.
+5. Everybody is happy. The last line is a new question, so people want part 2.
 
 Rules:
-- Original animals and names only. Do not copy animals from other channels.
-- First, 2 to 4 character lines. The animals are lion, cobra and pigeon. style=none makes a lion without a mane, like a mother or a cub.
-- Poor looks: wear=tunic or wear=plain with extra=neckcloth,patches. Rich looks: wear=suit or wear=royal with extra=chain,shades. A waiter: hat=waiter extra=apron,bowtie.
-- When somebody gets rich, write one more character with a new name for the rich look.
+- Original animals and names only. Do not copy animals from other channels or films.
+- First, 3 or 4 character lines. The animals are lion, cat, cobra and pigeon. style=none makes a lion without a mane, like a cub.
+- Give everybody clothes that fit the story: extra=cape,backpack for a traveller, wear=dragon with extra=horns,cape for a villain, extra=chain,shades for somebody rich, wear=tunic with extra=patches for somebody poor.
+- Go to 3 or 4 different places. Change the time of day too.
 - Short, simple sentences. Every line starts with directions in square brackets.
 - Speech goes in "quotes" and the line needs says=NAME.
-- Use the canteen and the village most of the time.
+- A fight line has two people, fx=versus, one action for each of them, no words and hold=1.8 (seconds).
 
 A character line looks like these, and uses only words like these:
 ${READY.find(g=>g[0]==='Animals')[1].map(l=>'character: '+l).join('\n')}
@@ -215,8 +216,9 @@ title: ...
 ${w?'shape: wide\n':''}music: funny
 character: ...
 ---
-[place=canteen time=day who=babbar do=walk mood=sad fx=none cam=wide] This lion had only one coin.
-[place=canteen time=day who=babbar do=talk mood=sad fx=none says=babbar cam=close] "One cup of chai, please."
+[place=village time=night who=kip do=lookup mood=shock back=few backdo=lookup fx=none cam=push] One morning, the sun did not come up.
+[place=village time=night who=kip do=point mood=angry fx=none says=kip cam=close] "Then I will bring it back!"
+[place=volcano time=blood who=kip,zarok do=uppercut,launch mood=angry,shock fx=versus,aura:gold@kip cam=low hold=1.8]
 
 ${WORDS.replace('who: ','who: your own characters, or ')}`)}
 $('askown').onclick=e=>copy(e.target,`Write a funny 20 to 30 second Short with block characters that you design. My idea: [WRITE YOUR IDEA HERE]

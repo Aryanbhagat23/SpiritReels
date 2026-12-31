@@ -39,6 +39,7 @@ export const READY=[
  'sultan animal=lion wear=royal top=#4a1030 legs=black shoes=black accent=yellow extra=chain,shades,tail voice=man',
  'rani animal=lion style=none wear=gown top=pink legs=white accent=yellow hat=tiara extra=lashes,chain,tail voice=woman',
  'chotu animal=lion style=none wear=overalls top=red legs=blue shoes=white size=small extra=tail voice=little',
+ 'biscuit animal=cat wear=hoodie top=red legs=navy shoes=white accent=yellow size=small extra=tail voice=villain',
  'naagesh animal=cobra wear=plain top=#e9e2d0 sleeves=short accent=orange extra=neckcloth,patches voice=old',
  'bhujang animal=cobra wear=suit top=purple accent=yellow hat=top extra=chain voice=villain',
  'gutru animal=pigeon wear=plain top=#d9dfe8 legs=grey accent=red hat=waiter extra=apron,bowtie voice=kid',

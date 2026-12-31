@@ -39,7 +39,7 @@ Every night at midnight, a red door appears on my street.
 [place=street time=blood who=leo,hollow do=strike,hit fx=versus,slash cam=spin hold=1.5]
 ```
 
-A line `shape: wide` under the title makes a wide video. A computer can make 5 minutes, a phone 3 minutes. A character line with `animal=lion`, `animal=cobra` or `animal=pigeon` makes an animal.
+A line `shape: wide` under the title makes a wide video. A computer can make 5 minutes, a phone 3 minutes. A character line with `animal=lion`, `animal=cat`, `animal=cobra` or `animal=pigeon` makes an animal.
 
 Plain sentences work on their own. Square brackets let you direct a line: `place`, `time`, `who`, `do`, `mood`, `fx`, `cam`, and `says` for the speaker. A line without words needs `hold=` and a number of seconds. The site lists every word you can use.
 

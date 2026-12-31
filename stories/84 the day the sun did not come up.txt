@@ -1,0 +1,30 @@
+title: The Day The Sun Did Not Come Up
+shape: wide
+voice: rant
+character: kip animal=lion style=none eyes=green wear=tunic top=#2f7d4f legs=brown shoes=brown accent=orange size=small extra=cape,backpack,tail voice=little
+character: oren animal=lion hair=white skin=#d9c39a eyes=blue wear=robe top=#3b4a8c accent=yellow extra=tail voice=grandpa
+character: gus animal=pigeon wear=jacket top=orange legs=brown accent=red extra=scarf voice=kid
+character: zarok animal=cobra skin=#5a2d91 eyes=red wear=dragon top=black accent=red extra=horns,cape size=big voice=villain
+---
+[place=village time=night who=kip do=lookup mood=shock back=few backdo=lookup fx=none cam=push] One morning, the sun did not come up.
+[place=village time=night who=oren,kip do=talk,shock mood=sad,shock fx=none says=oren cam=close] "The Snake King stole the Fire Crown. Without it, the night never ends."
+[place=village time=night who=kip do=point mood=angry fx=none says=kip cam=close] "Then I will take it back!"
+[place=village time=night who=kip do=sad mood=sad back=many backdo=laugh fx=none cam=wide] Everybody laughed. He was the smallest lion in the world.
+[place=forest time=night who=kip do=sneak mood=neutral fx=calm cam=side] But at midnight, he walked into the black forest. Alone.
+[place=forest time=night who=kip do=shock mood=shock fx=none cam=push] And something was watching him.
+[place=forest time=night who=gus,kip do=shock,shock mood=shock,shock fx=impact says=gus cam=close] "Please don't eat me!"
+[place=forest time=night who=gus,kip do=shrug,laugh mood=sad,happy fx=none cam=wide] It was only a pigeon. A pigeon who was afraid of flying.
+[place=snow time=storm who=kip,gus do=run,run mood=angry,shock fx=snow,lightning cam=side] Together, they crossed the ice mountain in the storm.
+[place=volcano time=blood who=zarok do=raise mood=angry item=crown@zarok fx=embers cam=low] And there he was. The Snake King, in his volcano.
+[place=volcano time=blood who=zarok,kip do=laugh,ready mood=happy,angry item=crown@zarok fx=embers says=zarok cam=close] "A kitten and a chicken? Is that your army?"
+[place=volcano time=blood who=gus do=point mood=angry fx=embers says=gus cam=close] "I am a pigeon!"
+[place=volcano time=blood who=zarok,kip do=strike,hit mood=angry,shock fx=versus,embers cam=side hold=1.8]
+[place=volcano time=blood who=zarok,kip do=kick,launch mood=angry,shock fx=versus,slow,embers cam=low] One hit, and the little lion flew over the lava.
+[place=volcano time=blood who=gus do=shock mood=shock fx=calm cam=close] The pigeon looked down. He was so afraid.
+[place=volcano time=blood who=gus do=soar mood=angry fx=drop,speed,embers cam=low] And then, he jumped.
+[place=volcano time=blood who=kip do=powerup mood=angry fx=aura:gold@kip,embers cam=rise hold=1.6]
+[place=volcano time=blood who=kip,zarok do=uppercut,launch mood=angry,shock fx=versus,aura:gold@kip,impact cam=low hold=1.8]
+[place=volcano time=dusk who=kip,gus do=cheer,cheer mood=happy,happy item=crown@kip fx=embers says=kip cam=close] "Wake up, sun!"
+[place=village time=day who=kip,gus,oren do=cheer,dance,clap mood=happy,happy,happy back=crowd backdo=cheer fx=confetti cam=wide] And the sun came up. Everybody danced.
+[place=village time=day who=gus,kip do=lookup,cheer mood=shock,happy fx=calm cam=push] But then, the pigeon looked at the sky again.
+[place=village time=day who=gus do=shock mood=shock fx=none says=gus cam=close] "Kip? Why are there two suns?"

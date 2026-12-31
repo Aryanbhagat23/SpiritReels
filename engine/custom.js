@@ -7,9 +7,9 @@ export const HATS=['none','beanie','cap','wizard','cowboy','chef','top','police'
 export const SIZES={small:.78,normal:1,big:1.15,giant:1.42}
 export const VOICE_NAMES={boy:6,kid:4,girl:1,woman:3,man:9,tough:5,old:10,little:4,grandpa:10,grandma:3,villain:9,robot:6,monster:10,ghost:1,god:9,goddess:3}
 export const EXTRAS=['none','glasses','beard','lashes','blush','freckles','scar','smirk','mask','headphones','antennas','horns','ears','crown','halo','cape','wings','tail','scarf','backpack','sunring','orbs','ribbon','shoulders','marks','thirdeye','shine','fur','shades','chain','neckcloth','patches','apron','bowtie']
-export const ANIMALS=['none','lion','cobra','pigeon']
+export const ANIMALS=['none','lion','cat','cobra','pigeon']
 // what an animal looks like when the story does not say it
-const BEAST={lion:{skin:'#e2a23c',eyes:'#7a4a12',hair:'#8f2f16',brow:'#5a1c0c',eyeY:505,eyeK:1.42},cobra:{skin:'#1f9fa0',eyes:'#ffb81f',hair:'#0a3a40',brow:'#0a3a40',eyeY:440,eyeK:1.5,slit:1},pigeon:{skin:'#8b99b3',eyes:'#ff6a1a',hair:'#4c566c',brow:'#2c3344',eyeY:490,eyeK:1.35}}
+const BEAST={cat:{skin:'#8d95a5',eyes:'#4fbf4a',hair:'#454c5c',brow:'#2c313d',eyeY:500,eyeK:1.5,slit:1},lion:{skin:'#e2a23c',eyes:'#7a4a12',hair:'#8f2f16',brow:'#5a1c0c',eyeY:505,eyeK:1.42},cobra:{skin:'#1f9fa0',eyes:'#ffb81f',hair:'#0a3a40',brow:'#0a3a40',eyeY:440,eyeK:1.5,slit:1},pigeon:{skin:'#8b99b3',eyes:'#ff6a1a',hair:'#4c566c',brow:'#2c3344',eyeY:490,eyeK:1.35}}
 export const BADGES=['none','star','heart','bolt','moon','flame','drop']
 export const PANTS=['plain','jeans','shorts'],SLEEVES=['long','short']
 export const MOST=8
