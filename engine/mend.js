@@ -69,7 +69,12 @@ fly: thrown knockback`),MOOD=map(`happy: smile excited joy proud confident love 
 sad: crying cry lonely hurt depressed tired pain guilty disappointed broken
 angry: mad rage furious evil serious determined annoyed hate cold intense menacing
 shock: scared surprised fear shocked afraid worried nervous confused terrified panic
-neutral: calm normal none default plain bored silent thinking`),TONE=map(`plain: normal neutral none serious default cold robotic
+neutral: calm normal none default plain bored silent thinking
+waterfall: waterfalls bawling flood floods
+bigeyes: big_eyes gianteyes giant_eyes eyepop popeyes popping_eyes
+jawdrop: jaw jaw_drop jawdropped gobsmacked
+steam: steaming boiling fuming
+hearts: heart hearteyes heart_eyes inlove lovestruck`),TONE=map(`plain: normal neutral none serious default cold robotic
 happy: cheerful proud kind warm friendly
 excited: energetic hyped
 sad: lonely tired hurt

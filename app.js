@@ -130,7 +130,7 @@ place: ${PLACES.join(', ')}
 time: ${TIMES.join(', ')} (blood is a red sky)
 who: ${CAST.join(', ')} (1 to 4, separated by commas; hollow is the masked monster). says can also be spirit (a deep voice from the sky)
 do: ${ACTIONS.join(', ')}
-mood: neutral, happy, sad, angry, shock (one for each person, in the same order as who)
+mood: neutral, happy, sad, angry, shock (one for each person, in the same order as who). For funny stories there are also waterfall (two waterfalls of tears), bigeyes (the eyes jump out), jawdrop (the mouth falls to the floor), steam (red face, steam from the ears) and hearts (heart eyes)
 tone: ${TONES.join(', ')} (how a line in quotes is said; only when the feeling matters)
 at: ${Object.keys(SPOTS).join(', ')} (optional, where each person stands, in the same order as who)
 look: ${Object.keys(LOOKS).join(', ')} (optional, where each person looks)

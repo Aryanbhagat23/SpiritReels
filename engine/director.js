@@ -22,10 +22,11 @@ export const SPOTS={left:[-2.6,0],middle:[0,0],right:[2.6,0],frontleft:[-2.2,1.9
 export const LOOKS={camera:0,left:-1.25,right:1.25,away:Math.PI}
 // How many people are in the background
 export const BACKS=['none','few','many','crowd']
-export const MOODS=['neutral','happy','sad','angry','shock']
+// The last five are funny faces (gag.js)
+export const MOODS=['neutral','happy','sad','angry','shock','waterfall','bigeyes','jawdrop','steam','hearts']
 // How a line is said. A quote with a feeling gets one by itself.
 export const TONES=['plain','happy','excited','sad','crying','angry','shout','scared','whisper','calm']
-const FEELS={happy:'happy',sad:'sad',angry:'angry',shock:'scared'}
+const FEELS={happy:'happy',sad:'sad',angry:'angry',shock:'scared',waterfall:'crying',bigeyes:'scared',jawdrop:'scared',steam:'angry',hearts:'happy'}
 export const PEOPLE=4 // in one scene
 // Reads a story. When it has words that the site does not know, they are repaired first and "notes" says what changed.
 export function readStory(text){
@@ -98,7 +99,7 @@ export function direct(lines,chars=[]){
     const who=t.who?t.who.split(','):people(l,own);for(const w of who)if(!CAST.includes(w))throw Error(`Line ${li+1+chars.length}: unknown character "${w}". Use ${CAST.join(', ')}.`)
     const row=Math.max(1,who.length),each=(k,list,n)=>{const v=t[k]?t[k].split(','):[];for(const x of v)if(!list.includes(x))throw Error(`Line ${li+1+chars.length}: unknown ${n} "${x}". Use ${list.join(', ')}.`);return v}
     if(who.length>PEOPLE)throw Error(`Line ${li+1+chars.length}: a scene can have ${PEOPLE} people.`)
-    const at=each('at',['auto',...Object.keys(SPOTS)],'position').slice(0,row),look=each('look',['auto',...Object.keys(LOOKS)],'direction').slice(0,row),[bn]=each('back',BACKS,'background people'),[bd]=each('backdo',ACTIONS,'action'),[bm]=each('backmood',MOODS,'feeling'),[tone]=each('tone',TONES,'way of speaking')
+    const at=each('at',['auto',...Object.keys(SPOTS)],'position').slice(0,row),look=each('look',['auto',...Object.keys(LOOKS)],'direction').slice(0,row),[bn]=each('back',BACKS,'background people'),[bd]=each('backdo',ACTIONS,'action'),[bm]=each('backmood',MOODS,'feeling'),[tone]=each('tone',TONES,'way of speaking');each('mood',MOODS,'feeling')
     const more={li,...(at.length?{at}:{}),...(look.length?{look}:{}),...(bn||bd||bm?{back:{n:bn||'few',act:bd||'idle',mood:bm||''}}:{})},ml=(t.mood||'').split(',')
     for(const f of (t.fx||'').split(','))if(f&&f!=='none'&&!FX.includes(f.split(':')[0]))throw Error(`Line ${li+1+chars.length}: unknown effect "${f}". Use ${FX.join(', ')}.`)
     for(const f of (t.fx||'').split(','))if(/^(spirit|aura|hands|shield)/.test(f)){const [,c,w]=f.match(/^\w+:(\w+)@(\w+)$/)||[];if(!COLORS.includes(c)||!CAST.includes(w))throw Error(`Line ${li+1+chars.length}: write "${f.split(':')[0]}" as ${f.split(':')[0]}:blue@leo. Colours: ${COLORS.join(', ')}.`)}
