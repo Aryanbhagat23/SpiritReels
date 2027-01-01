@@ -65,7 +65,7 @@ mine=setupRecorder({text:full,chosen:()=>$('teller').value==='mine',changed(){st
 const used=()=>(store.get('made')||[]).filter(t=>Date.now()-t<HOURS*36e5),room=()=>!VIDEOS||used().length<VIDEOS
 const when=()=>{const m=Math.ceil((Math.min(...used())+HOURS*36e5-Date.now())/6e4);return m>=60?`${Math.floor(m/60)} h ${m%60} min`:`${m} min`}
 function limits(){$('left').textContent=!VIDEOS?'':room()?`${VIDEOS-used().length} of ${VIDEOS} videos left. Previews are unlimited.`:`You have made ${VIDEOS} videos. The next one is ready in ${when()}. You can keep writing and previewing.`;$('go').disabled=busy;$('go').classList.toggle('off',!room()||!able)}
-$('limitq').hidden=!VIDEOS;$('limita').textContent=`You can make ${VIDEOS} videos every ${HOURS} hours on this site. If you want more, download the source code and run your own copy with no limit.`
+$('limitq').hidden=!VIDEOS;$('limita').textContent=`You can make ${VIDEOS} videos every ${HOURS} hours. Previews have no limit. Your phone or computer draws every video itself, so the limit also gives it a break.`
 // When a browser runs out of memory it starts the page again without a word. This tab remembers that it was busy, so we can explain it and use less memory.
 addEventListener('black-picture',e=>hit('black-picture-'+e.detail,'The picture was black: '+e.detail))
 const tabbed={get(k){try{return sessionStorage.getItem('spiritreel.'+k)}catch{return null}},set(k,v){try{v?sessionStorage.setItem('spiritreel.'+k,v):sessionStorage.removeItem('spiritreel.'+k)}catch{}}},died=tabbed.get('busy');tabbed.set('busy','')
