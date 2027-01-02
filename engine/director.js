@@ -1,6 +1,6 @@
 // Reads a story file and turns every sentence into a shot.
 import {readCharacter,MOST} from './custom.js'
-import {findItems,readItems} from './items.js'
+import {findItems,readItems,ITEMS} from './items.js'
 import {langOf} from '../lang.js'
 import {mend} from './mend.js'
 export const VOICES={leo:6,mum:3,dad:9,brother:4,girl:1,rex:5,mayor:10,guard:9,monster:10,hollow:5,rival:5,spirit:9,narrator:6}
@@ -116,7 +116,7 @@ export function direct(lines,chars=[]){
       if(all){const said=ac[0];ac.splice(0,1,...cast.map(w=>w===spk?said:dos[who.indexOf(w)]||'idle'))}
       const tn=tone||(on?FEELS[ml[nth]||ml[0]]:'')
       out.push({...more,...one,...(tn&&tn!=='plain'&&!far?{tone:tn}:{}),text:u.x,quote:u.q,voice:u.q?spk:'narrator',place:st.place,time:st.time,who:all?cast:on?[spk]:who,carry:!on&&i>0&&ac.some(a=>['fall','turn','kneel','land','powerup','float','fly','jump'].includes(a)),
-        act:ac[0],acts:ac,mood:(all&&cast!==who&&t.mood?','+t.mood:on&&!all&&t.mood?ml[nth]||ml[0]:t.mood)||(u.q&&['sad','shock'].includes(dos[0])?dos[0]:''),fx:fxs?fxs.filter(f=>i===0||!once.includes(f)):effects(seen.rest),items,cam:!t.cam&&!on&&items.some(x=>['car','chest'].includes(x.k))&&!['push','wide','side'].includes(cam)?'push':cam})})})
+        act:ac[0],acts:ac,mood:(all&&cast!==who&&t.mood?','+t.mood:on&&!all&&t.mood?ml[nth]||ml[0]:t.mood)||(u.q&&['sad','shock'].includes(dos[0])?dos[0]:''),fx:fxs?fxs.filter(f=>i===0||!once.includes(f)):effects(seen.rest),items,cam:!t.cam&&!on&&items.some(x=>(['car','chest','campfire'].includes(x.k)||ITEMS[x.k].room))&&!['push','wide','side'].includes(cam)?'push':cam})})})
   // "as" lets one of your own people take somebody's part without changing the story
   const as=Object.fromEntries(chars.filter(c=>c.as).map(c=>[c.as,c.name])),to=w=>Object.hasOwn(as,w)?as[w]:w
   if(chars.some(c=>c.as))for(const s of out){s.who=[...new Set(s.who.map(to))];s.voice=to(s.voice);s.fx=s.fx.map(f=>f.replace(/@(\w+)$/,(m,w)=>'@'+to(w)));s.items=s.items.map(x=>({...x,w:to(x.w)}))}

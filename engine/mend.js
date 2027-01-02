@@ -122,7 +122,14 @@ letter: note paper
 spear: staff lance
 car: truck taxi
 rose: flower flowers
-chest: treasure`),WHO=map(`mum: mom mother mommy mama woman
+chest: treasure
+clocktower: clock bigben
+bell: churchbell gong
+statue: monument sculpture
+throne: kingschair
+rocket: spaceship rocketship
+boat: ship sailboat pirateship
+campfire: bonfire`),WHO=map(`mum: mom mother mommy mama woman
 dad: father daddy papa man
 brother: bro son kid boy child littlebrother
 girl: sister daughter maya friend girlfriend heroine
